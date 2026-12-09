@@ -51,6 +51,8 @@ class RunActions(
     val runSettings: () -> Unit,
     val openAnalysis: () -> Unit = {},
     val openJournal: () -> Unit = {},
+    /** A run Pokémon's read-only details, from the party, box and graveyard. */
+    val openPokemon: (String) -> Unit = {},
 )
 
 @Composable
@@ -61,6 +63,7 @@ fun RunHomeScreen(
     onRunSettings: () -> Unit,
     onAnalysis: () -> Unit = {},
     onJournal: () -> Unit = {},
+    onPokemon: (slotKey: String) -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val c = Locke.colors
@@ -83,6 +86,7 @@ fun RunHomeScreen(
         runSettings = onRunSettings,
         openAnalysis = onAnalysis,
         openJournal = onJournal,
+        openPokemon = onPokemon,
     )
 
     Scaffold(

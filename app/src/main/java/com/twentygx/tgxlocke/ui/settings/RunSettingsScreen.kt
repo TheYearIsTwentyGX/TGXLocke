@@ -1,6 +1,7 @@
 package com.twentygx.tgxlocke.ui.settings
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -41,6 +42,7 @@ import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
 import com.twentygx.tgxlocke.ui.components.ToggleRow
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
+import com.twentygx.tgxlocke.ui.sheets.DiscardDialog
 import com.twentygx.tgxlocke.ui.sheets.EndAttemptSheet
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.LockeShapes
@@ -55,6 +57,11 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
     var name by remember(run.id) { mutableStateOf(run.name) }
     var confirmDelete by remember { mutableStateOf(false) }
     var endAttempt by remember { mutableStateOf(false) }
+    // A typed-in name is a draft until Save name; leaving asks before it is lost.
+    val nameDirty = name.trim() != run.name
+    var askDiscard by remember { mutableStateOf(false) }
+    val leave: () -> Unit = { if (nameDirty) { askDiscard = true } else { onBack() } }
+    BackHandler(enabled = nameDirty) { askDiscard = true }
     val undoLabel by vm.undoLabel.collectAsStateWithLifecycle(initialValue = null)
 
     val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -66,7 +73,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
     }
 
     Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState())) {
-        ScreenHeader("Run settings", onBack = onBack, subtitle = run.name)
+        ScreenHeader("Run settings", onBack = leave, subtitle = run.name)
 
         OutlinedTextField(
             value = name,
@@ -171,4 +178,12 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
         )
     }
     if (endAttempt) EndAttemptSheet(s, vm, onDismiss = { endAttempt = false })
+    if (askDiscard) {
+        DiscardDialog(
+            text = "The run keeps its name, ${run.name}.",
+            title = "Discard the new name?",
+            onKeep = { askDiscard = false },
+            onDiscard = { askDiscard = false; onBack() },
+        )
+    }
 }

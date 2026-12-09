@@ -38,9 +38,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.twentygx.tgxlocke.domain.logic.CapCheck
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
 import com.twentygx.tgxlocke.domain.logic.Party
+import com.twentygx.tgxlocke.domain.logic.QuickLevel
 import com.twentygx.tgxlocke.domain.model.Encounter
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.ui.RunActions
@@ -97,7 +97,7 @@ fun PartyTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
         when (view) {
             PartyView.TEAM -> {
                 items(team, key = { "t${it.slotKey}" }) { e ->
-                    MemberRow(state, e, onClick = { actions.openSlot(e.slotKey) })
+                    MemberRow(state, e, onClick = { actions.openPokemon(e.slotKey) }, onLevel = { by -> vm.level(e.slotKey, by) })
                 }
                 items(Party.MAX - team.size, key = { "open$it" }) {
                     OpenSlot(onClick = { view = PartyView.BOX }, hasBox = box.isNotEmpty())
@@ -108,7 +108,7 @@ fun PartyTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
                 items(box, key = { "b${it.slotKey}" }) { e ->
                     MemberRow(
                         state, e,
-                        onClick = { actions.openSlot(e.slotKey) },
+                        onClick = { actions.openPokemon(e.slotKey) },
                         trailing = {
                             IconButton(onClick = {
                                 if (run.team.size >= Party.MAX) swapFor = e.slotKey
@@ -120,7 +120,7 @@ fun PartyTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
             }
             PartyView.GRAVEYARD -> {
                 if (graves.isEmpty()) item { Empty("No one has fallen. Keep it that way.") }
-                items(graves, key = { "g${it.slotKey}" }) { e -> GraveRow(state, e, onClick = { actions.openSlot(e.slotKey) }) }
+                items(graves, key = { "g${it.slotKey}" }) { e -> GraveRow(state, e, onClick = { actions.openPokemon(e.slotKey) }) }
             }
         }
     }
@@ -156,20 +156,28 @@ private fun name(state: RunState, e: Encounter): String =
     e.nickname.ifBlank { e.speciesId?.let(state.data::species)?.name ?: "?" }
 
 @Composable
-private fun MemberRow(state: RunState, e: Encounter, onClick: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+private fun MemberRow(
+    state: RunState,
+    e: Encounter,
+    onClick: () -> Unit,
+    onLevel: ((by: Int) -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val c = Locke.colors
     val species = e.speciesId?.let(state.data::species)
     val check = LevelCaps.check(e.level, state.nextCap)
-    val capsOn = state.run.ruleset.levelCaps != LevelCapScope.OFF
+    val capLevel = state.nextCap?.level?.takeIf { state.run.ruleset.levelCaps != LevelCapScope.OFF }
+    val step = if (onLevel != null) QuickLevel.step(state.run, state.data, e.slotKey) else null
+    val hint = QuickLevel.hint(step, state.data)
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(LockeShapes.slot)
             .background(c.surface)
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = "Open details", onClick = onClick)
             .heightIn(min = 76.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(start = 14.dp, end = if (onLevel != null) 10.dp else 14.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DexToken(species, size = 48.dp)
@@ -180,19 +188,16 @@ private fun MemberRow(state: RunState, e: Encounter, onClick: () -> Unit, traili
                 species?.types?.forEach { TypeChip(it) }
             }
             Text(state.placeName(e.slotKey), style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+            if (hint != null && step != null) {
+                Text("$hint at ${step.to}", style = MaterialTheme.typography.labelMedium, color = c.leaf)
+            }
         }
         Column(horizontalAlignment = Alignment.End) {
             Text("Lv", style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
-            Text(
-                e.level?.toString() ?: "–",
-                style = MaterialTheme.typography.displaySmall,
-                color = when {
-                    !capsOn -> c.ink
-                    check == CapCheck.OVER -> if (state.run.ruleset.hardLevelCaps) c.berry else c.goldInk
-                    check == CapCheck.AT -> c.goldInk
-                    else -> c.ink
-                },
-            )
+            LevelFigure(e.level, check, capLevel, state.run.ruleset.hardLevelCaps)
+        }
+        if (onLevel != null) {
+            LevelUpButton(name(state, e), step, onLevel, Modifier.padding(start = 10.dp))
         }
         trailing?.invoke()
     }

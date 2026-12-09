@@ -137,7 +137,7 @@ private fun Timeline(s: RunState, filter: JournalFilter, onFilter: (JournalFilte
 }
 
 @Composable
-private fun TimelineRow(e: JournalEntry, s: RunState, now: Long, first: Boolean, last: Boolean) {
+internal fun TimelineRow(e: JournalEntry, s: RunState, now: Long, first: Boolean, last: Boolean) {
     val c = Locke.colors
     val dead = e.kind == JournalKind.DIED
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {

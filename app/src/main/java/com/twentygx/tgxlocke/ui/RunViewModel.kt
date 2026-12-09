@@ -9,6 +9,7 @@ import com.twentygx.tgxlocke.domain.logic.LockoutAnalysis
 import com.twentygx.tgxlocke.domain.logic.Journal
 import com.twentygx.tgxlocke.domain.logic.LevelCap
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
+import com.twentygx.tgxlocke.domain.logic.QuickLevel
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RouteEntry
 import com.twentygx.tgxlocke.domain.logic.UndoStep
@@ -78,7 +79,7 @@ class RunViewModel(private val runId: String, private val container: AppContaine
      * An edit the rules may refuse; a refusal becomes a message and changes nothing. An accepted
      * edit is journaled, remembered for undo and offered back to the player.
      */
-    fun edit(stampKey: String? = null, block: (Run, Long) -> Edit) {
+    fun edit(stampKey: String? = null, label: ((before: Run) -> String)? = null, block: (Run, Long) -> Edit) {
         viewModelScope.launch {
             var rejection: String? = null
             var step: UndoStep? = null
@@ -88,7 +89,7 @@ class RunViewModel(private val runId: String, private val container: AppContaine
                 when (val result = block(run, now)) {
                     is Edit.Ok -> {
                         val next = current?.let { s -> Journal.record(run, result.run, s.data, now) { s.placesByKey[it]?.name } } ?: result.run
-                        if (next != run) step = UndoStep(undoLabel(run, next, current?.data), run, next)
+                        if (next != run) step = UndoStep(label?.invoke(run) ?: undoLabel(run, next, current?.data), run, next)
                         next
                     }
                     is Edit.Rejected -> {
@@ -121,6 +122,22 @@ class RunViewModel(private val runId: String, private val container: AppContaine
             }
             _messages.emit(if (restored) "Undone" else "That change can't be undone any more.")
         }
+    }
+
+    /**
+     * The party's quick level button: [by] levels up (or down) under the run's level cap rule.
+     * The Undo snackbar says what the new level brings, or that it passed a soft cap.
+     */
+    fun level(slotKey: String, by: Int) {
+        val data = state.value?.data ?: return
+        edit(
+            stampKey = null,
+            label = { before ->
+                val e = before.encounter(slotKey)
+                val name = e?.nickname?.ifBlank { null } ?: e?.speciesId?.let { data.species(it)?.name } ?: "It"
+                QuickLevel.step(before, data, slotKey, by)?.let { QuickLevel.message(name, it, data) } ?: "Saved"
+            },
+        ) { run, now -> QuickLevel.apply(run, data, slotKey, by, now) }
     }
 
     /** An edit the rules cannot refuse. */

@@ -18,6 +18,7 @@ import androidx.navigation.toRoute
 import com.twentygx.tgxlocke.ui.analysis.TeamAnalysisScreen
 import com.twentygx.tgxlocke.ui.bosses.BossDetailScreen
 import com.twentygx.tgxlocke.ui.journal.JournalScreen
+import com.twentygx.tgxlocke.ui.party.PokemonScreen
 import com.twentygx.tgxlocke.ui.reference.LocalReferenceNav
 import com.twentygx.tgxlocke.ui.reference.LocationScreen
 import com.twentygx.tgxlocke.ui.reference.ReferenceNav
@@ -37,6 +38,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class BossRoute(val runId: String, val bossId: String)
 @Serializable data class RunSettingsRoute(val runId: String)
 @Serializable data class SpeciesRoute(val runId: String, val speciesId: String, val slotKey: String? = null)
+@Serializable data class PokemonRoute(val runId: String, val slotKey: String)
 @Serializable data class LocationRoute(val runId: String, val locationId: String)
 @Serializable data object AppSettingsRoute
 @Serializable data class AnalysisRoute(val runId: String)
@@ -92,7 +94,15 @@ fun AppNavHost(app: AppViewModel) {
                     onRunSettings = { nav.navigate(RunSettingsRoute(route.runId)) },
                     onAnalysis = { nav.navigate(AnalysisRoute(route.runId)) },
                     onJournal = { nav.navigate(JournalRoute(route.runId)) },
+                    onPokemon = { key -> nav.navigate(PokemonRoute(route.runId, key)) },
                 )
+            }
+        }
+        composable<PokemonRoute> { entry ->
+            val route = entry.toRoute<PokemonRoute>()
+            val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
+            CompositionLocalProvider(LocalReferenceNav provides nav.referenceNav(route.runId)) {
+                PokemonScreen(vm = vm, slotKey = route.slotKey, onBack = { nav.popBackStack() })
             }
         }
         composable<SpeciesRoute> { entry ->
