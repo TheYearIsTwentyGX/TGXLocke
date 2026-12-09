@@ -1,0 +1,43 @@
+# TGXLocke
+
+A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app, starting with Pokémon LeafGreen. Everything game-specific is keyed by game id, so FireRed and other games slot in without changing the run model.
+
+## Build
+
+There is no system Java. Source the env first, in the same shell as Gradle:
+
+```bash
+. ./env.sh            # JAVA_HOME (~/.local/jdk), ANDROID_HOME (~/Android/Sdk)
+./gradlew test assembleDebug
+```
+
+- APK: `app/build/outputs/apk/debug/app-debug.apk`.
+- No emulator or system image is installed. To look at the UI, render it on the JVM with Robolectric: `./gradlew :app:testDebugUnitTest -Pscreenshots --tests '*ScreenshotTest*'` writes PNGs of the route, party and bosses tabs (light and dark) to `app/build/screenshots/`. Without `-Pscreenshots` those tests skip.
+- The phone is the only device. Put builds on the user's phone with the TGXCode `install_on_phone` tool.
+- If Gradle fails with `Cannot invoke "java.util.List.get(int)" because "path" is null`, a dependency is missing from the cache and the configuration cache is masking the error. Run once with `--no-configuration-cache` to see the real failure.
+- Toolchain pins (AGP 9.3.1, Kotlin 2.4.10, Gradle 9.5.0, compileSdk 37) match `~/Projects/tgxcode-mobile`. AGP 9 has built-in Kotlin: never apply `org.jetbrains.kotlin.android` or `android { kotlinOptions }`.
+
+## Layout
+
+Everything lives in the `:app` module, `com.twentygx.tgxlocke`:
+
+- `domain/model`: game data models (shaped after `docs/data-schema.md`), plus the run, ruleset and settings models (serializable user data).
+- `domain/logic`: every rule, as pure functions over `Run` and `GameData`. This covers `RouteBuilder` (timeline → places and slots), `Encounters` (gates, dupes, picker candidates and odds), `RunEdits` (encounter, party and run edits returning `Edit.Ok`/`Edit.Rejected`), `LevelCaps`, `RouteFilters` and `RunCodec` (export format).
+- `domain/repo`: the `GameDataRepository` and `RunRepository` interfaces.
+- `data/fake/FakeLeafGreen.kt`: a generated slice of the real LeafGreen JSON (Pallet Town to Cerulean City, plus Pokémon Tower). It backs the app until the JSON loader exists, and it backs the unit tests.
+- `data/store`: the DataStore-backed `RunRepository`. See `docs/architecture.md`.
+- `di/AppContainer.kt`: manual DI. Swap the game data source here.
+- `ui/`: Compose screens by feature (`route`, `party`, `bosses`, `runs`, `settings`, `sheets`), plus `components` and `theme`.
+
+## Conventions
+
+- **Design:** read `docs/design.md` before touching UI. Take colours from `Locke.colors` and type from `MaterialTheme.typography` (the Archivo widths). Encounter state is shown by `StatusNode` shapes. Use sentence case everywhere.
+- **Data contract:** `docs/data-schema.md` is authoritative for game data. Ids are its snake_case strings, and gates are its tokens (`item:old_rod`, `badge:boulder`, `field_move:surf`, `flag:national_dex`). Map new JSON fields onto `domain/model/GameModels.kt` rather than inventing parallel ids.
+- **Rules live in `domain/logic`, with a unit test.** A ruleset toggle must change behaviour through the logic layer. A UI-only check is not enough.
+- **Slot keys:**
+  - A place's id: the location id, or the area id in one-per-area mode.
+  - `<place>#<rod>` for a rod's own slot.
+  - `special:<choice_group or id>` for a special encounter in its own slot.
+  - `starter` for the starter.
+  - Changing the sub-area mode changes keys. Existing encounters stay in the run (party and box read `run.encounters`) but leave the route line.
+- **Feature scope:** `docs/feature-research.md` (nuzlocke.app parity plus the FRLG extras).

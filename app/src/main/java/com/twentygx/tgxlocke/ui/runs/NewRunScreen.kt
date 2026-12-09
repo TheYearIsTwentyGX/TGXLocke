@@ -1,0 +1,153 @@
+package com.twentygx.tgxlocke.ui.runs
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.twentygx.tgxlocke.domain.model.GameData
+import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.Ruleset
+import com.twentygx.tgxlocke.domain.model.RulesetPreset
+import com.twentygx.tgxlocke.ui.AppViewModel
+import com.twentygx.tgxlocke.ui.components.DexToken
+import com.twentygx.tgxlocke.ui.components.GroupHeading
+import com.twentygx.tgxlocke.ui.components.PillSegments
+import com.twentygx.tgxlocke.ui.components.ScreenHeader
+import com.twentygx.tgxlocke.ui.settings.RulesetEditor
+import com.twentygx.tgxlocke.ui.theme.Locke
+import com.twentygx.tgxlocke.ui.theme.LockeShapes
+import kotlinx.coroutines.launch
+
+@Composable
+fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> Unit) {
+    val c = Locke.colors
+    val scope = rememberCoroutineScope()
+    val games = app.games
+    var gameId by rememberSaveable { mutableStateOf(games.first().id.value) }
+    var data by remember { mutableStateOf<GameData?>(null) }
+    LaunchedEffect(gameId) { data = app.gameData(GameId(gameId)) }
+    val gameName = games.first { it.id.value == gameId }.name
+    var name by rememberSaveable { mutableStateOf("") }
+    var starter by rememberSaveable { mutableStateOf<String?>(null) }
+    var ruleset by remember { mutableStateOf(Ruleset.Nuzlocke) }
+    var showRules by rememberSaveable { mutableStateOf(false) }
+    var creating by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().background(c.ground)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            ScreenHeader("New run", onBack = onBack)
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(26) },
+                label = { Text("Run name") },
+                placeholder = { Text("$gameName Nuzlocke") },
+                singleLine = true,
+                shape = LockeShapes.field,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            )
+            GroupHeading("Game")
+            PillSegments(games, games.first { it.id.value == gameId }, { it.name }, { gameId = it.id.value }, Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+            Text(
+                "FireRed and more games come later. Runs are kept per game, so nothing here will need redoing.",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.inkMuted,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+            )
+            GroupHeading("Starter")
+            data?.let { d ->
+                StarterPicker(d, starter, { starter = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            }
+            GroupHeading("Rules")
+            PillSegments(
+                options = RulesetPreset.entries,
+                selected = ruleset.preset,
+                label = { if (it == RulesetPreset.HARDCORE) "Hardcore" else it.label },
+                onSelect = { ruleset = Ruleset.forPreset(it, ruleset) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+            Text(
+                "You can change any rule later in Run settings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.inkMuted,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+            TextButton(onClick = { showRules = !showRules }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                Text(if (showRules) "Hide the rules" else "Adjust the rules", color = c.leaf)
+            }
+            AnimatedVisibility(showRules) {
+                RulesetEditor(ruleset, onChange = { ruleset = it })
+            }
+        }
+        Button(
+            onClick = {
+                creating = true
+                scope.launch {
+                    val id = app.create(name, GameId(gameId), ruleset, starter)
+                    onCreated(id)
+                }
+            },
+            enabled = !creating && data != null,
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp).heightIn(min = 56.dp),
+            shape = LockeShapes.slot,
+            colors = ButtonDefaults.buttonColors(containerColor = c.leaf, contentColor = c.onLeaf),
+        ) { Text("Start run", style = MaterialTheme.typography.labelLarge) }
+    }
+}
+
+/** The three starters as big tokens; the choice also sets which rival teams the run sees. */
+@Composable
+fun StarterPicker(data: GameData, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val c = Locke.colors
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        data.starters.forEach { starter ->
+            val species = data.species(starter)
+            val isSelected = selected == starter
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(LockeShapes.slot)
+                    .background(if (isSelected) c.leafSoft else c.surface)
+                    .then(if (isSelected) Modifier.border(2.dp, c.leaf, LockeShapes.slot) else Modifier)
+                    .selectable(isSelected, role = Role.RadioButton) { onSelect(starter) }
+                    .padding(vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box { DexToken(species, size = 52.dp) }
+                Text(species?.name ?: "?", style = MaterialTheme.typography.titleSmall)
+                Text(species?.types?.first()?.label.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+            }
+        }
+    }
+}

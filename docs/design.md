@@ -1,0 +1,139 @@
+# TGXLocke design: Trail map
+
+The tracker is drawn as a **route line**: the run's places, in progression order, threaded on one vertical line like a transit map. Each stop's node shows its encounter state. Bosses are wider stops, capsules carrying their level cap. The line turns leaf green up to the furthest stop the player has dealt with.
+
+That line is the one memorable element. Everything else stays quiet: a cool lichen ground, pine ink, one typeface, and colour spent only on meaning.
+
+Why a route line: a Nuzlocke run is a sequence of places, and the order is what makes the rules work. "First encounter per area" and "next level cap" are both questions about where you are on the line. The structure carries information, so it is not decoration.
+
+Code: `ui/theme/` holds the tokens below, and `ui/components/` holds the patterns.
+
+## Principles
+
+1. **The line is the interface.** Show progress by position on the line, not with progress bars or percentage rings.
+2. **Shape before colour.** Every encounter state has its own node shape, so the line still reads in greyscale and for colour-blind players.
+3. **Colour means something.** Leaf green means you have it, berry red means it died, gold means the level cap. No gradients, no tinted decoration, and no colour used only for brand.
+4. **Thumb first.** Primary actions sit in the bottom half of the screen: the nav bar, the sheet's status buttons, the full-width create buttons. Logging an encounter takes three taps: the row, the species, then Captured.
+5. **Big numbers, small words.** The one number that matters (the next level cap, or a level) is set huge in condensed type. Labels are short, in sentence case.
+
+## Palette
+
+Source: `ui/theme/Color.kt`, which defines `LockeColors` and `LightLocke`/`DarkLocke`. Read the colours through `Locke.colors`. Material's `colorScheme` is mapped from these colours, so stock M3 components fit in.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| ground | `#ECF0EA` lichen | `#0D1712` forest night | screen background |
+| surface | `#F7F9F5` | `#15211A` | rows, sheets, panels |
+| surfaceRaised | `#FFFFFF` | `#1D2B23` | the selected run, segment track, sheet status bar |
+| ink | `#13251C` pine | `#E1EBE3` | text |
+| inkMuted | `#55665B` | `#9AAB9F` | secondary text, open nodes |
+| line | `#C9D3CB` | `#2E3E34` | the route line, field outlines |
+| lineStrong | = ink | = ink | selected pills, upcoming boss capsules |
+| leaf | `#2E7A4C` | `#7DD29A` | Captured, the travelled line, primary actions |
+| leafSoft | `#D3EBD9` | `#1F3D2A` | selected species and starter |
+| tide | `#2A6A8E` | `#82C2E3` | Received |
+| ochre | `#9A5B22` | `#E0A46A` | Traded |
+| gold / goldInk | `#D4A21C` / `#7D5A00` | `#EBC35C` | Shiny, the level cap, warnings (goldInk is for gold text on light) |
+| berry | `#B0263F` | `#F28196` | Dead, destructive actions |
+| slate | `#7C877F` | `#7F8C84` | Missed, Released |
+
+Type colours (`PokemonType.color()`) are toned down from the games' set so they sit on lichen and pine. They are lightened by 18% in dark mode. They appear only in the dex token, type chips and move dots.
+
+The design avoids violet in its own palette. Violet appears only where a Pokémon type calls for it (Poison, Ghost, Dragon).
+
+## Type
+
+Source: `ui/theme/Type.kt`. The one face is **Archivo**, a variable font bundled at `res/font/archivo.ttf` under the OFL (`docs/licenses/Archivo-OFL.txt`). Its two axes are weight (100–900) and width (62–125). It is used at four widths, the way route signage is:
+
+| Family | Width | Weights | Roles |
+|---|---|---|---|
+| `ArchivoWide` | 118 | 600–800 | headlines, place names, Pokémon names (`headline*`, `titleLarge/Medium`) |
+| `ArchivoText` | 100 | 400–700 | reading text (`body*`, `titleSmall`) |
+| `ArchivoNarrow` | 85 | 500–700 | labels, chips, buttons (`label*`) |
+| `ArchivoCondensed` | 62 | 600–900 | numerals: level cap, levels, counts (`display*`) |
+
+The scale is about 1.25, with a deliberate jump at display size:
+
+- display: 88, 56, 36
+- headline: 30, 24, 20
+- title: 19, 16, 14
+- body: 16, 14, 12
+- label: 15, 13, 11
+
+Labels and displays use tabular figures (`tnum`). Rules:
+
+- Sentence case everywhere. Never all caps, and no letter-spaced eyebrow labels above headings.
+- Don't accent one word of a heading with colour or italics.
+- A number that matters goes in `display*`, and its label sits beside it in `labelLarge`, muted.
+
+## Shape
+
+Source: `ui/theme/Shape.kt`. The radius follows hierarchy, not one value everywhere:
+
+| Token | Radius | For |
+|---|---|---|
+| `sheet` | 28 top | bottom sheets: things you hold |
+| `panel` | 20 | run rows on the run list |
+| `slot` | 16 | team rows, buttons, species rows, boss rows |
+| `field` | 12 | text fields, the nature picker |
+| `chip`/`node` | full | filter pills, segments, route nodes, capsules |
+
+Two shapes carry meaning:
+
+- The **gravestone** (`PartyTab.kt`): 48dp shoulders over a 6dp base, used only for the graveyard.
+- The **dashed slot**: an open team slot.
+
+## Encounter states (the node vocabulary)
+
+`StatusNode` in `ui/components/Tokens.kt`:
+
+| State | Node |
+|---|---|
+| Not yet (no species) | hollow ring, muted |
+| Planned (species set, no status) | ink ring with a centre dot |
+| Captured / Received / Traded | filled with leaf, tide or ochre |
+| Shiny | filled gold with a four-point sparkle cut out |
+| Missed | slate ring with a slash |
+| Dead | berry disc with a white cross |
+| Released (Trash) | slate disc with a bar |
+
+The status sits beside the species as a `StatusLabel` in the same colour. A row whose status is unavailable (Missed, Dead or Released) is drawn at 60% opacity.
+
+## Components and patterns
+
+- **Route line rows** (`RouteTab.kt`). The node column is 56dp wide, with the line at x = 28dp, 4dp wide.
+  - A place's first slot is the title row (68dp minimum, 22dp node, place name in `titleMedium`). Extra slots (rods, gifts, statics, trades) are sub-rows (52dp, 14dp node) labelled "Old Rod: …".
+  - Long-press a place to rename it, add a place after it, or hide it.
+  - Boss stops sit on a `surface` band with a `CapCapsule`. The capsule is gold for the next cap, leafSoft once the boss is beaten, and ink while it is upcoming.
+- **Run header** (`RunHeader.kt`). The run name, in wide type, is the run switcher. Below it is the next level cap as an 88sp condensed gold numeral, with "Level cap" and the boss beside it, then a one-line tally. Custom rules show in a small panel.
+- **Dex token** (`DexToken`). It stands in for sprites: a disc split between the species' types, with the dex number in condensed white. Sprites from the data PR can replace the centre later; keep the type split as the ring.
+- **Encounter sheet** (`sheets/EncounterSheet.kt`).
+  - An empty slot opens on the picker. The order is: gate pills ("Need Old Rod", tap to mark it as obtained), the search field, then species rows sorted reachable first and dupes last. Each row shows its method, rate, "% now" (odds after dupes) and levels.
+  - Choosing a species raises the status bar. A wide primary button picks the slot's natural status (Captured, Received for gifts and the starter, Traded for trades), next to Missed. Under them are text buttons for the other statuses and "Plan it". One tap logs the encounter and closes the sheet.
+  - A filled slot opens on its details: status pills, team, evolve and death actions, nickname, levels, gender, ability, nature, held item, four moves (suggested from the learnset) and Save details.
+- **Death sheet**. It records the cause (Boss, Trainer, Wild or Other), the opponent, the place, the level and an epitaph. The epitaph writes itself until the player edits it. Its button is berry-coloured.
+- **Pills** (`FilterPill`, `PillSegments`). Unselected pills are outlined in surface; the selected pill is filled pine (lineStrong) with ground-coloured text. They are never tinted primary.
+- **Settings rows** (`ToggleRow`, `ChoiceRow`, `ActionRow`, `GroupHeading`). The whole row is the touch target (56dp minimum). Group headings use leaf `titleMedium` and have no divider lines.
+
+## Motion
+
+Source: `ui/theme/Motion.kt`. There is one signature moment, and everything else answers the player's input.
+
+- **Stamp.** When an encounter is logged, edited or ends in death, its node springs from 0.2× to 1× (damping 0.42, stiffness medium-low), with a slight overshoot, like a rubber stamp. Logging also fires a `Confirm` haptic, and death fires `Reject`.
+- **Short transitions.**
+  - Pills and segments cross-fade their colours over 160ms on an emphasized easing.
+  - Screens slide 1/6 of their width while fading over 260ms.
+  - The status bar and the filter rows expand in place.
+- **No ambient motion.** Nothing animates on scroll, idles or loops.
+- **Reduced motion.** When the system animator scale is 0, `LocalReducedMotion` is true. The stamp is then skipped and screen transitions become plain fades.
+
+## Writing
+
+- Name actions by what happens: "Mark as dead", "Save details", "Start run", "Count a wipe", "Add a place after this".
+- Confirmations name the consequence and offer a calm way out: "Keep it".
+- Empty states say what to do next: "The box is empty. Pokémon you catch beyond six land here."
+- Use "Released" in the UI for nuzlocke.app's Trash status. The model keeps `TRASH`.
+
+## Light and dark
+
+Both themes are first-class. Choose one in Settings (Match system, Light or Dark). The window background is set in `values/` and `values-night/` themes so the first frame matches.
