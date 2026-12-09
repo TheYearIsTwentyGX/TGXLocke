@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.twentygx.tgxlocke.domain.logic.RouteEntry
+import com.twentygx.tgxlocke.domain.model.DupesMode
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.ui.RunActions
 import com.twentygx.tgxlocke.ui.RunState
@@ -79,6 +80,15 @@ fun RunHeader(state: RunState, actions: RunActions, modifier: Modifier = Modifie
             color = c.inkMuted,
             modifier = Modifier.padding(top = if (cap == null) 10.dp else 2.dp),
         )
+        // The dupes clause makes some catches cost others: how many new encounters are left to win.
+        if (run.ruleset.dupes != DupesMode.OFF) {
+            val possible = state.lockout.maxEncounters
+            Text(
+                if (possible == 1) "Up to 1 new encounter still possible" else "Up to $possible new encounters still possible",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.inkMuted,
+            )
+        }
         if (run.ruleset.customRules.isNotBlank()) {
             Column(
                 Modifier

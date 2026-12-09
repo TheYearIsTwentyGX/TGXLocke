@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.twentygx.tgxlocke.di.AppContainer
 import com.twentygx.tgxlocke.domain.logic.BackupReason
+import com.twentygx.tgxlocke.domain.logic.NzsavImport
 import com.twentygx.tgxlocke.domain.logic.RunCodec
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.RunImportException
@@ -67,9 +68,21 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { repo.updateSettings { it.copy(theme = mode) } }
 
-    /** Imports an exported run as a new run (a fresh id, so it never overwrites one). */
-    suspend fun import(text: String): Result<Run> = try {
-        val decoded = RunCodec.decode(text)
+    /** An imported run, and what could not be carried over (always empty for TGXLocke's own exports). */
+    data class Imported(val run: Run, val report: List<String>)
+
+    /**
+     * Imports a run as a new run (a fresh id, so it never overwrites one): a TGXLocke
+     * export, or a nuzlocke.app save (`.nzsav`).
+     */
+    suspend fun import(text: String): Result<Imported> = try {
+        val incoming = if (NzsavImport.looksLikeNzsav(text)) {
+            val data = container.gameData.load(NzsavImport.gameOf(text))
+            NzsavImport.import(text, data, UUID.randomUUID().toString(), container.clock()).let { Imported(it.run, it.report) }
+        } else {
+            Imported(RunCodec.decode(text), emptyList())
+        }
+        val decoded = incoming.run
         val existingIds = repo.runs.first().map { it.id }.toSet()
         val run = decoded.copy(
             id = if (decoded.id in existingIds) UUID.randomUUID().toString() else decoded.id,
@@ -79,7 +92,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         container.backups.snapshot(BackupReason.BEFORE_IMPORT)
         repo.save(run)
         repo.setActive(run.id)
-        Result.success(run)
+        Result.success(Imported(run, incoming.report))
     } catch (e: RunImportException) {
         Result.failure(e)
     } catch (e: IllegalArgumentException) {

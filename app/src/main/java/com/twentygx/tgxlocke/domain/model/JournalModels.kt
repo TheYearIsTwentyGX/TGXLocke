@@ -16,6 +16,8 @@ enum class JournalKind {
     TEAM_JOINED,
     TEAM_LEFT,
     ATTEMPT_ENDED,
+    /** The run came in from another tracker; [JournalEntry.detail] names it. */
+    IMPORTED,
 }
 
 /**

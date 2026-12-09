@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.twentygx.tgxlocke.domain.logic.Candidate
 import com.twentygx.tgxlocke.domain.logic.DupesClause
+import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
 import com.twentygx.tgxlocke.domain.logic.Gates
@@ -82,6 +83,8 @@ import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.domain.model.SpecialType
 import com.twentygx.tgxlocke.ui.RunState
 import com.twentygx.tgxlocke.ui.RunViewModel
+import com.twentygx.tgxlocke.ui.components.LockoutLine
+import com.twentygx.tgxlocke.ui.components.SafeMark
 import com.twentygx.tgxlocke.ui.components.DexToken
 import com.twentygx.tgxlocke.ui.components.FilterPill
 import com.twentygx.tgxlocke.ui.components.PillSegments
@@ -138,7 +141,7 @@ fun EncounterSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PickContent(
+internal fun PickContent(
     state: RunState,
     vm: RunViewModel,
     slotKey: String,
@@ -214,10 +217,18 @@ private fun PickContent(
                     }
                 }
             } else {
+                // Lockout marks: costly catches say what they cost; when any do, the rest say "Safe".
+                val anyCostly = encounter?.status == null && candidates.any { !it.isDupe && state.lockout.cost(slotKey, it.species.id, state.data) != null }
                 items(candidates, key = { "c${it.species.id}" }) { cand ->
+                    val cost = if (anyCostly && !cand.isDupe) state.lockout.cost(slotKey, cand.species.id, state.data) else null
                     SpeciesRow(
                         species = cand.species,
                         detail = candidateDetail(cand, state),
+                        lockout = when {
+                            cost != null -> EncounterLockout.speciesWarning(cost, state::slotName)
+                            anyCostly && !cand.isDupe -> ""
+                            else -> null
+                        },
                         isDupe = cand.isDupe,
                         blocked = cand.missing.isNotEmpty(),
                         selected = selected == cand.species.id,
@@ -309,7 +320,17 @@ private fun levels(min: Int?, max: Int?): String = when {
 }
 
 @Composable
-private fun SpeciesRow(species: Species, detail: String, isDupe: Boolean, blocked: Boolean, selected: Boolean, onClick: () -> Unit, onInfo: (() -> Unit)? = null) {
+private fun SpeciesRow(
+    species: Species,
+    detail: String,
+    isDupe: Boolean,
+    blocked: Boolean,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onInfo: (() -> Unit)? = null,
+    /** Null: no lockout mark. Empty: safe. Otherwise what the catch costs. */
+    lockout: String? = null,
+) {
     val c = Locke.colors
     Row(
         Modifier
@@ -330,8 +351,17 @@ private fun SpeciesRow(species: Species, detail: String, isDupe: Boolean, blocke
                     Spacer(Modifier.width(8.dp))
                     Text("Dupe", style = MaterialTheme.typography.labelMedium, color = c.berry)
                 }
+                if (lockout == "") {
+                    Spacer(Modifier.width(8.dp))
+                    SafeMark()
+                    Spacer(Modifier.width(4.dp))
+                    Text("Safe", style = MaterialTheme.typography.labelMedium, color = c.leaf)
+                }
             }
             Text(detail, style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+            if (!lockout.isNullOrEmpty()) {
+                LockoutLine(lockout, Modifier.padding(top = 2.dp), maxLines = 2)
+            }
         }
         if (onInfo != null) {
             IconButton(onClick = onInfo) { Icon(Icons.Filled.Info, contentDescription = "Open ${species.name} in the Dex", tint = c.inkMuted) }

@@ -26,6 +26,8 @@ data class LockoutAnalysis(
     val maxEncounters: Int,
     /** By slot key, only for slots with something to say. */
     val slots: Map<String, SlotLockout>,
+    /** Open slots whose every candidate is already a dupe: nothing new is left there. */
+    val exhausted: Set<String> = emptySet(),
 ) {
     fun slot(key: String): SlotLockout? = slots[key]
 
@@ -115,7 +117,8 @@ object EncounterLockout {
                 result[slots[s].key] = SlotLockout(slots[s].key, costly, last, fams.mapTo(LinkedHashSet()) { families[it] })
             }
         }
-        return LockoutAnalysis(slotFamilies.count { it.isNotEmpty() }, max, result)
+        val exhausted = slots.indices.filter { slotFamilies[it].isEmpty() }.mapTo(HashSet()) { slots[it].key }
+        return LockoutAnalysis(slotFamilies.count { it.isNotEmpty() }, max, result, exhausted)
     }
 
     /**
@@ -142,10 +145,20 @@ object EncounterLockout {
         return "Catching ${orList(species)} here leaves ${andList(shorten(names))} with no new encounters. $advice"
     }
 
+    /** "Only Sandshrew is new here", for a slot down to its last family. */
+    fun lastFamilyNote(slot: PlannedSlot, analysis: LockoutAnalysis, data: GameData): String? {
+        if (slot.key in analysis.exhausted) return "Nothing new left here"
+        val family = analysis.slot(slot.key)?.lastFamily ?: return null
+        val names = slot.candidates.map { it.speciesId }.distinct()
+            .filter { data.familyOf(it) == family }
+            .mapNotNull { data.species(it)?.name }
+        return "Only ${orList(names)} is new here"
+    }
+
     /** The picker's line for one costly species. */
     fun speciesWarning(cost: CatchCost, slotName: (String) -> String): String {
         val names = cost.emptied.map(slotName).distinct()
-        return if (names.isEmpty()) "Costs an encounter further on: other places need it"
+        return if (names.isEmpty()) "Places further on need it"
         else "Leaves ${andList(shorten(names))} with no new encounters"
     }
 

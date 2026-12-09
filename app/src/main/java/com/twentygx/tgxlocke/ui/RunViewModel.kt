@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.twentygx.tgxlocke.di.AppContainer
 import com.twentygx.tgxlocke.domain.logic.Edit
+import com.twentygx.tgxlocke.domain.logic.EncounterLockout
+import com.twentygx.tgxlocke.domain.logic.LockoutAnalysis
 import com.twentygx.tgxlocke.domain.logic.Journal
 import com.twentygx.tgxlocke.domain.logic.LevelCap
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
@@ -34,6 +36,12 @@ data class RunState(
     val placesByKey: Map<String, RouteEntry.Place>,
     val nextCap: LevelCap?,
 ) {
+    /** What each catch would cost the rest of the run; computed on first use, under a millisecond. */
+    val lockout: LockoutAnalysis by lazy { EncounterLockout.analyse(run, data, route) }
+
+    /** A slot as a sentence names it: "Route 9", "Route 6 (Old Rod)". */
+    fun slotName(slotKey: String): String = EncounterLockout.slotName(slotKey, placesByKey)
+
     fun placeName(slotKey: String): String =
         placesByKey[slotKey]?.name ?: run.customLocations.firstOrNull { it.id == slotKey }?.name ?: "Unknown place"
 }

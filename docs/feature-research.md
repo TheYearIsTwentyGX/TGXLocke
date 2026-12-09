@@ -36,6 +36,7 @@ Sources: `domtronn/nuzlocke.app` source (routes, store, settings, states), live 
 - **P0** Three modes: Off, Highlight, Hide (dupes removed from suggestions).
 - **P0** Matching is by evolution line, across Captured/Received/Traded/Dead/Trash. Shiny status is exempt, which acts as a built-in shiny clause.
 - **P1** "Missed Dupes" toggle: missed encounters also count as dupes.
+- **Done (TGXLocke extra)** Lockout warnings: open slots and new families as a bipartite matching; a catch that lowers the most encounters still possible is flagged on the route row and in the picker (`domain/logic/EncounterLockout.kt`, see `docs/design.md`, Encounter lockout).
 
 **Bosses / level caps**
 - **P0** Inline boss cards for gyms, rivals, evil team and (not seen in the truncated data) the Elite Four. Each shows the full team: level, moves (type, power, category, effect), ability, held item, types, base stats.
@@ -54,6 +55,7 @@ Sources: `domtronn/nuzlocke.app` source (routes, store, settings, states), live 
 
 **Share / import / export**
 - **P0** Export and import a save as a QR code or text code.
+- **Done (TGXLocke)** Import a nuzlocke.app save file (`.nzsav`, FireRed and LeafGreen) as a new run, with a report of anything that did not map (`domain/logic/NzsavImport.kt`).
 - **P2** Shareable hosted link (`/drop/[id]`).
 - No accounts or cloud sync: everything lives in localStorage.
 

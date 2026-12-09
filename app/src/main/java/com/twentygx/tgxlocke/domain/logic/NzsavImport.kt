@@ -11,6 +11,8 @@ import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.Gender
+import com.twentygx.tgxlocke.domain.model.JournalEntry
+import com.twentygx.tgxlocke.domain.model.JournalKind
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.domain.model.PokemonType
 import com.twentygx.tgxlocke.domain.model.Ruleset
@@ -40,6 +42,8 @@ data class NzsavResult(
  */
 object NzsavImport {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    const val IMPORTED_FROM = "Imported from nuzlocke.app"
 
     /** nuzlocke.app game keys this importer understands, to our game ids. */
     val games: Map<String, GameId> = mapOf("lg" to GameId.LeafGreen, "fr" to GameId("firered"))
@@ -162,7 +166,13 @@ object NzsavImport {
             customLocations = customs,
             hiddenLocationIds = hidden,
         )
-        return NzsavResult(run, report)
+        // The stored format's history: a journal rebuilt from what the save kept, and a
+        // placeholder for each attempt nuzlocke.app counted but did not record.
+        val withHistory = run.copy(
+            journal = Journal.backfill(run) + JournalEntry(now, JournalKind.IMPORTED, run.attempts, detail = IMPORTED_FROM),
+            attemptHistory = AttemptHistory.backfill(run),
+        )
+        return NzsavResult(withHistory, report)
     }
 
     private fun parse(text: String): JsonObject = try {

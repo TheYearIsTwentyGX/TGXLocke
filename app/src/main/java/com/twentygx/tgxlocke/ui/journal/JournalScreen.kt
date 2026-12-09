@@ -192,7 +192,7 @@ private fun JournalNode(e: JournalEntry) {
         JournalKind.BOSS_UNMARKED -> Canvas(Modifier.size(width = 26.dp, height = 18.dp)) {
             drawRoundRect(c.inkMuted, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2), style = Stroke(2.dp.toPx()))
         }
-        JournalKind.RUN_STARTED, JournalKind.ATTEMPT_ENDED -> Canvas(Modifier.size(16.dp)) {
+        JournalKind.RUN_STARTED, JournalKind.ATTEMPT_ENDED, JournalKind.IMPORTED -> Canvas(Modifier.size(16.dp)) {
             val color = if (e.kind == JournalKind.ATTEMPT_ENDED) c.berry else c.ink
             val m = size.minDimension
             val path = androidx.compose.ui.graphics.Path().apply {
