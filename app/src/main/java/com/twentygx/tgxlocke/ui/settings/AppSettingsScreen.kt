@@ -62,7 +62,7 @@ fun AppSettingsScreen(app: AppViewModel, onBack: () -> Unit, onImported: (String
         }
         GroupHeading("Game data")
         Text(
-            "LeafGreen data in this build is a small sample: a few routes up to Cerulean City, Brock and Misty. The full dataset is on its way.",
+            "LeafGreen data in this build is a small sample: Pallet Town to Cerulean City, plus Pokémon Tower, with the bosses along the way. The full game is on its way.",
             style = MaterialTheme.typography.bodyMedium,
             color = c.inkMuted,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),

@@ -62,7 +62,7 @@ fun DexToken(species: Species?, modifier: Modifier = Modifier, size: Dp = 40.dp,
             }
         }
         Text(
-            text = species?.id?.let { "%03d".format(it) } ?: "?",
+            text = species?.let { "%03d".format(it.dex) } ?: "?",
             color = if (species == null) c.inkMuted else Color.White,
             fontFamily = ArchivoCondensed,
             fontWeight = FontWeight(800),

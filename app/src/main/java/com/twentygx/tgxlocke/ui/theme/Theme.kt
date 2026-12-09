@@ -1,6 +1,7 @@
 package com.twentygx.tgxlocke.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -48,6 +49,9 @@ fun TgxLockeTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () ->
     }
     val reduced = rememberReducedMotion()
     CompositionLocalProvider(LocalLockeColors provides c, LocalReducedMotion provides reduced) {
-        MaterialTheme(colorScheme = scheme, typography = LockeTypography, shapes = LockeMaterialShapes, content = content)
+        MaterialTheme(colorScheme = scheme, typography = LockeTypography, shapes = LockeMaterialShapes) {
+            // Text outside a Surface would otherwise fall back to black, unreadable in dark mode.
+            CompositionLocalProvider(LocalContentColor provides c.ink, content = content)
+        }
     }
 }

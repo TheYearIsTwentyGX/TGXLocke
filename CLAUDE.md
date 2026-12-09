@@ -12,7 +12,8 @@ There is no system Java. Source the env first, in the same shell as Gradle:
 ```
 
 - APK: `app/build/outputs/apk/debug/app-debug.apk`.
-- No emulator or system image is installed. Put builds on the user's phone with the TGXCode `install_on_phone` tool.
+- No emulator or system image is installed. To look at the UI, render it on the JVM with Robolectric: `./gradlew :app:testDebugUnitTest -Pscreenshots --tests '*ScreenshotTest*'` writes PNGs of the route, party and bosses tabs (light and dark) to `app/build/screenshots/`. Without `-Pscreenshots` those tests skip.
+- The phone is the only device. Put builds on the user's phone with the TGXCode `install_on_phone` tool.
 - If Gradle fails with `Cannot invoke "java.util.List.get(int)" because "path" is null`, a dependency is missing from the cache and the configuration cache is masking the error. Run once with `--no-configuration-cache` to see the real failure.
 - Toolchain pins (AGP 9.3.1, Kotlin 2.4.10, Gradle 9.5.0, compileSdk 37) match `~/Projects/tgxcode-mobile`. AGP 9 has built-in Kotlin: never apply `org.jetbrains.kotlin.android` or `android { kotlinOptions }`.
 

@@ -42,6 +42,13 @@ android {
     testOptions {
         unitTests {
             isReturnDefaultValues = true
+            // Robolectric needs merged resources (fonts, themes) for the screenshot test.
+            isIncludeAndroidResources = true
+            all { test ->
+                // ./gradlew :app:testDebugUnitTest -Pscreenshots writes PNGs to app/build/screenshots.
+                test.systemProperty("tgx.screenshots", if (project.hasProperty("screenshots")) "on" else "")
+                test.systemProperty("tgx.screenshotDir", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
+            }
         }
     }
 
@@ -81,4 +88,9 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
