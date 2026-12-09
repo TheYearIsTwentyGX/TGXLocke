@@ -1,0 +1,252 @@
+package com.twentygx.tgxlocke.data.json
+
+import com.twentygx.tgxlocke.domain.model.Area
+import com.twentygx.tgxlocke.domain.model.Badge
+import com.twentygx.tgxlocke.domain.model.BaseStats
+import com.twentygx.tgxlocke.domain.model.Boss
+import com.twentygx.tgxlocke.domain.model.BossGroup
+import com.twentygx.tgxlocke.domain.model.BossPokemon
+import com.twentygx.tgxlocke.domain.model.BossVariant
+import com.twentygx.tgxlocke.domain.model.EncounterMethod
+import com.twentygx.tgxlocke.domain.model.Evolution
+import com.twentygx.tgxlocke.domain.model.EvolutionMethod
+import com.twentygx.tgxlocke.domain.model.FieldMove
+import com.twentygx.tgxlocke.domain.model.Game
+import com.twentygx.tgxlocke.domain.model.GameData
+import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.GenderRule
+import com.twentygx.tgxlocke.domain.model.Item
+import com.twentygx.tgxlocke.domain.model.ItemLocation
+import com.twentygx.tgxlocke.domain.model.ItemMethod
+import com.twentygx.tgxlocke.domain.model.LearnMethod
+import com.twentygx.tgxlocke.domain.model.LearnsetEntry
+import com.twentygx.tgxlocke.domain.model.Location
+import com.twentygx.tgxlocke.domain.model.LocationKind
+import com.twentygx.tgxlocke.domain.model.Move
+import com.twentygx.tgxlocke.domain.model.MoveCategory
+import com.twentygx.tgxlocke.domain.model.PokemonType
+import com.twentygx.tgxlocke.domain.model.Requirement
+import com.twentygx.tgxlocke.domain.model.SpecialEncounter
+import com.twentygx.tgxlocke.domain.model.SpecialType
+import com.twentygx.tgxlocke.domain.model.Species
+import com.twentygx.tgxlocke.domain.model.StoryFlag
+import com.twentygx.tgxlocke.domain.model.Tutor
+import com.twentygx.tgxlocke.domain.model.WildEncounter
+
+/** Decoded files of one game, before mapping. */
+internal class GameFiles(
+    val game: GameFileDto,
+    val types: TypesFileDto,
+    val moves: MovesFileDto,
+    val machines: MachinesFileDto,
+    val abilities: AbilitiesFileDto,
+    val species: SpeciesFileDto,
+    val learnsets: LearnsetsFileDto,
+    val tutors: TutorsFileDto,
+    val locations: LocationsFileDto,
+    val encounters: EncountersFileDto,
+    val specials: SpecialsFileDto,
+    val items: ItemsFileDto,
+    val itemLocations: ItemLocationsFileDto,
+    val trainers: TrainersFileDto,
+    val bosses: BossesFileDto,
+)
+
+/** Data that breaks the contract: a dangling id, an unknown enum value. */
+class GameDataException(message: String) : IllegalStateException(message)
+
+/** Maps the contract's JSON (docs/data-schema.md) onto domain/model. Pure. */
+internal object GameDataMapper {
+    fun map(f: GameFiles): GameData {
+        val g = f.game
+        val machines = f.machines.machines.associate { it.item to it.move }
+        val moves = f.moves.moves.mapNotNull { move(it) }
+        val moveNames = moves.associate { it.id to it.name }
+        val flags = g.storyFlags.map { StoryFlag(it.id, it.name, it.implies, it.unobtainable, it.description) }
+        // Tokens of flags normal play cannot reach: tables behind them (Altering Cave's
+        // Mystery Gift sets) are not encounters a run can have.
+        val unreachable = flags.filter { it.unobtainable }.map { "flag:${it.id}" }.toSet()
+        val trainers = f.trainers.trainers.associateBy { it.id }
+
+        return GameData(
+            game = Game(GameId(g.id), g.name.removePrefix("Pokémon ").trim(), g.region, g.generation),
+            species = f.species.species.map(::species),
+            moves = moves,
+            learnsets = f.learnsets.learnsets.mapValues { (_, l) -> learnset(l, machines) },
+            locations = locations(f, unreachable),
+            specials = f.specials.specials.map(::special),
+            bosses = f.bosses.bosses.map { boss(it, trainers) },
+            badges = g.badges.map { Badge(it.id, it.num, it.name, it.boss) },
+            fieldMoves = g.fieldMoves.map { (id, fm) -> FieldMove(id, moveNames[id] ?: GameData.prettify(id), fm.requires.map(::Requirement)) },
+            storyFlags = flags,
+            itemNames = f.items.items.associate { it.id to it.name },
+            abilityNames = f.abilities.abilities.associate { it.id to it.name },
+            machines = machines,
+            itemLocations = f.itemLocations.itemLocations.map(::itemLocation),
+            starters = g.starters,
+            items = f.items.items.map { Item(it.id, it.name, it.pocket, it.price, it.keyItem, it.description, it.machine?.move, it.unlocks) },
+            tutors = f.tutors.tutors.map { Tutor(it.move, it.location, it.area, it.requires.map(::Requirement), it.oneTime, it.species, it.notes) },
+            typeChart = typeChart(f.types),
+            abilityDescriptions = f.abilities.abilities.mapNotNull { a -> a.description?.let { a.id to it } }.toMap(),
+        )
+    }
+
+    private fun species(s: SpeciesDto) = Species(
+        id = s.id,
+        dex = s.dex,
+        name = s.name,
+        types = s.types.map { type(it, "species ${s.id}") },
+        family = s.family,
+        abilities = s.abilities,
+        evolutions = s.evolutions.map { e ->
+            Evolution(
+                to = e.to,
+                method = enumOf<EvolutionMethod>(e.method, "evolution of ${s.id}"),
+                level = e.level,
+                item = e.item,
+                requiresNationalDex = e.requiresNationalDex,
+                possible = e.possible,
+                condition = e.condition,
+            )
+        },
+        gender = GenderRule.fromFemalePercent(s.femalePercent),
+        baseStats = s.baseStats?.let { BaseStats(it.hp, it.atk, it.def, it.spa, it.spd, it.spe) },
+        evolvesFrom = s.evolvesFrom,
+        frontSprite = s.sprites?.front,
+        iconSprite = s.sprites?.icon,
+        catchRate = s.catchRate,
+        growthRate = s.growthRate,
+        eggGroups = s.eggGroups,
+        evYield = s.evYield,
+        versionExclusive = s.versionExclusive,
+        obtainable = s.obtainable,
+        pokemondbUrl = s.pokemondbUrl,
+    )
+
+    /**
+     * The `mystery` (???) type has no [PokemonType]. Its only move is Curse, a status
+     * move, so the type is shown and never computed with; it is drawn as Ghost, Curse's
+     * type from Gen 5 on. Moves of other unknown types are dropped.
+     */
+    private fun move(m: MoveDto): Move? {
+        val type = PokemonType.fromId(m.type) ?: (if (m.type == "mystery") PokemonType.GHOST else return null)
+        val category = enumOf<MoveCategory>(m.category, "move ${m.id}")
+        return Move(
+            id = m.id,
+            name = m.name,
+            type = type,
+            category = category,
+            power = m.power.takeIf { it > 0 },
+            accuracy = m.accuracy.takeIf { it > 0 },
+            pp = m.pp,
+            priority = m.priority,
+            effectChance = m.effectChance,
+            effect = m.effect,
+            description = m.description,
+        )
+    }
+
+    private fun learnset(l: LearnsetDto, machines: Map<String, String>): List<LearnsetEntry> =
+        l.levelUp.map { (level, move) -> LearnsetEntry(move.content, LearnMethod.LEVEL_UP, level.content.toInt()) } +
+            l.machines.map { tm -> LearnsetEntry(machines[tm] ?: throw GameDataException("Unknown machine $tm"), LearnMethod.MACHINE) } +
+            (l.tutor + l.specialTutor).map { LearnsetEntry(it, LearnMethod.TUTOR) } +
+            l.egg.map { LearnsetEntry(it, LearnMethod.EGG) }
+
+    private fun locations(f: GameFiles, unreachable: Set<String>): List<Location> {
+        // Wild entries per area. A species' gate is its method's, plus the table's, plus
+        // the area's own (Seafoam B3F needs Strength); the location's gate stays on the Location.
+        val areaGates = f.locations.locations.flatMap { it.areas }.associate { it.id to it.requires }
+        val wildByArea = f.encounters.encounters
+            .filter { t -> t.requires.none { it in unreachable } }
+            .groupBy { it.area }
+            .mapValues { (area, tables) ->
+                tables.flatMap { t ->
+                    t.methods.flatMap { m ->
+                        val method = EncounterMethod.fromId(m.method) ?: throw GameDataException("Unknown method ${m.method} in $area")
+                        val gate = (m.requires + t.requires + areaGates[area].orEmpty()).distinct().map(::Requirement)
+                        m.species.map { WildEncounter(it.species, method, it.rate, it.minLevel, it.maxLevel, gate) }
+                    }
+                }
+            }
+        return f.locations.locations.map { l ->
+            val areasById = l.areas.associateBy { it.id }
+            Location(
+                id = l.id,
+                name = l.name,
+                order = l.order,
+                kind = LocationKind.entries.firstOrNull { it.name.equals(l.kind, ignoreCase = true) } ?: LocationKind.OTHER,
+                region = l.region,
+                areas = l.encounterAreas.map { id ->
+                    val a = areasById[id]
+                    Area(id, a?.name ?: GameData.prettify(id), wildByArea[id].orEmpty(), a?.requires.orEmpty().map(::Requirement))
+                },
+                requires = l.requires.map(::Requirement),
+                postgame = l.postgame,
+            )
+        }
+    }
+
+    private fun special(s: SpecialDto) = SpecialEncounter(
+        id = s.id,
+        type = enumOf<SpecialType>(s.type, "special ${s.id}"),
+        name = s.name,
+        locationId = s.location,
+        areaId = s.area,
+        speciesOptions = s.species?.let(::listOf) ?: s.speciesOptions,
+        level = s.level,
+        choiceGroup = s.choiceGroup,
+        requires = s.requires.map(::Requirement),
+        notes = s.notes,
+        requestedSpecies = s.requestedSpecies,
+        uncatchable = s.uncatchable,
+        eventOnly = s.eventOnly,
+    )
+
+    private fun boss(b: BossDto, trainers: Map<String, TrainerDto>) = Boss(
+        id = b.id,
+        name = b.name,
+        group = BossGroup.fromId(b.kind) ?: throw GameDataException("Unknown boss kind ${b.kind} on ${b.id}"),
+        locationId = b.location,
+        order = b.order,
+        variants = b.variants.map { v ->
+            val t = trainers[v.trainer] ?: throw GameDataException("Boss ${b.id} names missing trainer ${v.trainer}")
+            BossVariant(
+                playerStarter = v.playerStarter,
+                party = t.party.map { p ->
+                    BossPokemon(p.species, p.level, p.moves, p.ability, p.heldItem, p.nature, p.gender, p.iv)
+                },
+                trainerId = t.id,
+                items = t.items,
+                doubleBattle = t.doubleBattle,
+            )
+        },
+        badge = b.badge,
+        optional = b.optional,
+        postgame = b.postgame,
+        rematch = b.rematch,
+    )
+
+    private fun itemLocation(i: ItemLocationDto) = ItemLocation(
+        itemId = i.item,
+        locationId = i.location,
+        method = enumOf<ItemMethod>(i.method, "item location of ${i.item}"),
+        requires = i.requires.map(::Requirement),
+        hint = i.hint,
+        areaId = i.area,
+        quantity = i.quantity,
+        price = i.price ?: i.coins,
+        chancePercent = i.chancePercent,
+    )
+
+    private fun typeChart(t: TypesFileDto): Map<PokemonType, Map<PokemonType, Double>> =
+        t.chart.mapNotNull { (atk, row) ->
+            val a = PokemonType.fromId(atk) ?: return@mapNotNull null
+            a to row.mapNotNull { (def, x) -> PokemonType.fromId(def)?.let { it to x } }.toMap()
+        }.toMap()
+
+    private fun type(id: String, where: String) = PokemonType.fromId(id) ?: throw GameDataException("Unknown type $id on $where")
+
+    private inline fun <reified E : Enum<E>> enumOf(id: String, where: String): E =
+        enumValues<E>().firstOrNull { it.name.equals(id, ignoreCase = true) }
+            ?: throw GameDataException("Unknown ${E::class.simpleName} '$id' on $where")
+}

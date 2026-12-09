@@ -1,14 +1,24 @@
 package com.twentygx.tgxlocke.domain
 
-import com.twentygx.tgxlocke.data.fake.FakeLeafGreen
+import com.twentygx.tgxlocke.data.json.FileGameDataSource
+import com.twentygx.tgxlocke.data.json.JsonGameDataRepository
 import com.twentygx.tgxlocke.domain.logic.Edit
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.Run
 import com.twentygx.tgxlocke.domain.model.Ruleset
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.fail
+import java.io.File
 
-val data = FakeLeafGreen.data
+/** The repo's generated data/ folder; Gradle passes its path (see app/build.gradle.kts). */
+val dataDir: File = File(System.getProperty("tgx.dataDir") ?: "../data")
+
+/** One repository for the whole test JVM, so the JSON is parsed once. */
+val gameDataRepository = JsonGameDataRepository(FileGameDataSource(dataDir))
+
+/** The real LeafGreen data, as the app loads it. */
+val data by lazy { runBlocking { gameDataRepository.load(GameId.LeafGreen) } }
 
 fun newRun(ruleset: Ruleset = Ruleset.Nuzlocke, starter: String? = "bulbasaur"): Run =
     RunEdits.create("run-1", "Test", GameId.LeafGreen, ruleset, starter, data, now = 1)

@@ -1,0 +1,275 @@
+package com.twentygx.tgxlocke.data.json
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+// Wire shapes of the JSON under data/ (docs/data-schema.md, schema v1). Only the fields
+// the app maps are declared; the decoder ignores the rest. GameDataMapper turns these
+// into domain/model.
+
+@Serializable
+internal class GameFileDto(
+    val id: String,
+    val name: String,
+    val generation: Int,
+    val region: String,
+    val status: String = "complete",
+    @SerialName("shared_data") val sharedData: String,
+    val starters: List<String>,
+    val badges: List<BadgeDto>,
+    @SerialName("field_moves") val fieldMoves: Map<String, FieldMoveDto>,
+    @SerialName("story_flags") val storyFlags: List<StoryFlagDto>,
+    @SerialName("encounter_methods") val encounterMethods: List<EncounterMethodDto> = emptyList(),
+    val timeline: List<TimelineDto>,
+    val files: Map<String, String>,
+)
+
+@Serializable internal class BadgeDto(val id: String, val num: Int, val name: String, val boss: String)
+
+@Serializable internal class FieldMoveDto(val requires: List<String> = emptyList(), val badge: String? = null, val hm: String? = null)
+
+@Serializable
+internal class StoryFlagDto(
+    val id: String,
+    val name: String,
+    val description: String? = null,
+    val implies: List<String> = emptyList(),
+    val unobtainable: Boolean = false,
+)
+
+@Serializable internal class EncounterMethodDto(val id: String, val requires: List<String> = emptyList())
+
+@Serializable internal class TimelineDto(val type: String, val id: String, val order: Int)
+
+// shared/gen3
+
+@Serializable internal class TypesFileDto(val types: List<TypeDto>, val chart: Map<String, Map<String, Double>>)
+
+@Serializable internal class TypeDto(val id: String, val name: String)
+
+@Serializable internal class MovesFileDto(val moves: List<MoveDto>)
+
+@Serializable
+internal class MoveDto(
+    val id: String,
+    val name: String,
+    val type: String,
+    val category: String,
+    val power: Int = 0,
+    val accuracy: Int = 0,
+    val pp: Int,
+    val priority: Int = 0,
+    val effect: String? = null,
+    @SerialName("effect_chance") val effectChance: Int = 0,
+    val description: String? = null,
+)
+
+@Serializable internal class MachinesFileDto(val machines: List<MachineDto>)
+
+@Serializable internal class MachineDto(val item: String, val move: String)
+
+@Serializable internal class AbilitiesFileDto(val abilities: List<AbilityDto>)
+
+@Serializable internal class AbilityDto(val id: String, val name: String, val description: String? = null)
+
+// games/<id>
+
+@Serializable internal class SpeciesFileDto(val species: List<SpeciesDto>)
+
+@Serializable
+internal class SpeciesDto(
+    val id: String,
+    val dex: Int,
+    val name: String,
+    val types: List<String>,
+    @SerialName("base_stats") val baseStats: StatsDto? = null,
+    val abilities: List<String> = emptyList(),
+    @SerialName("growth_rate") val growthRate: String? = null,
+    @SerialName("catch_rate") val catchRate: Int? = null,
+    @SerialName("ev_yield") val evYield: Map<String, Int> = emptyMap(),
+    @SerialName("female_percent") val femalePercent: Double? = null,
+    @SerialName("egg_groups") val eggGroups: List<String> = emptyList(),
+    val evolutions: List<EvolutionDto> = emptyList(),
+    @SerialName("evolves_from") val evolvesFrom: String? = null,
+    val family: String,
+    @SerialName("version_exclusive") val versionExclusive: String? = null,
+    val obtainable: Boolean = true,
+    @SerialName("pokemondb_url") val pokemondbUrl: String? = null,
+    val sprites: SpritesDto? = null,
+)
+
+@Serializable internal class StatsDto(val hp: Int, val atk: Int, val def: Int, val spa: Int, val spd: Int, val spe: Int)
+
+@Serializable internal class SpritesDto(val front: String? = null, val icon: String? = null)
+
+@Serializable
+internal class EvolutionDto(
+    val to: String,
+    val method: String,
+    val level: Int? = null,
+    val item: String? = null,
+    val condition: String? = null,
+    @SerialName("requires_national_dex") val requiresNationalDex: Boolean = false,
+    val possible: Boolean = true,
+)
+
+@Serializable internal class LearnsetsFileDto(val learnsets: Map<String, LearnsetDto>)
+
+@Serializable
+internal class LearnsetDto(
+    /** `[[level, move], …]`: a pair of a number and a string, so read as raw elements. */
+    @SerialName("level_up") val levelUp: List<List<kotlinx.serialization.json.JsonPrimitive>> = emptyList(),
+    val machines: List<String> = emptyList(),
+    val tutor: List<String> = emptyList(),
+    val egg: List<String> = emptyList(),
+    @SerialName("special_tutor") val specialTutor: List<String> = emptyList(),
+)
+
+@Serializable internal class TutorsFileDto(val tutors: List<TutorDto>)
+
+@Serializable
+internal class TutorDto(
+    val move: String,
+    val location: String,
+    val area: String? = null,
+    val requires: List<String> = emptyList(),
+    @SerialName("one_time") val oneTime: Boolean = true,
+    val species: List<String> = emptyList(),
+    val notes: String? = null,
+)
+
+@Serializable internal class LocationsFileDto(val locations: List<LocationDto>)
+
+@Serializable
+internal class LocationDto(
+    val id: String,
+    val name: String,
+    val region: String,
+    val kind: String,
+    val requires: List<String> = emptyList(),
+    val postgame: Boolean = false,
+    val order: Int,
+    @SerialName("encounter_areas") val encounterAreas: List<String> = emptyList(),
+    val areas: List<AreaDto> = emptyList(),
+)
+
+@Serializable internal class AreaDto(val id: String, val name: String, val requires: List<String> = emptyList())
+
+@Serializable internal class EncountersFileDto(val encounters: List<EncounterTableDto>)
+
+@Serializable
+internal class EncounterTableDto(
+    val area: String,
+    val location: String,
+    val variant: String = "default",
+    val requires: List<String> = emptyList(),
+    val methods: List<EncounterMethodTableDto>,
+)
+
+@Serializable
+internal class EncounterMethodTableDto(
+    val method: String,
+    val requires: List<String> = emptyList(),
+    val species: List<EncounterSpeciesDto>,
+)
+
+@Serializable
+internal class EncounterSpeciesDto(
+    val species: String,
+    val rate: Int,
+    @SerialName("min_level") val minLevel: Int,
+    @SerialName("max_level") val maxLevel: Int,
+)
+
+@Serializable internal class SpecialsFileDto(@SerialName("special_encounters") val specials: List<SpecialDto>)
+
+@Serializable
+internal class SpecialDto(
+    val id: String,
+    val type: String,
+    val name: String,
+    val location: String? = null,
+    val area: String? = null,
+    val species: String? = null,
+    @SerialName("species_options") val speciesOptions: List<String> = emptyList(),
+    val level: Int? = null,
+    @SerialName("choice_group") val choiceGroup: String? = null,
+    val requires: List<String> = emptyList(),
+    val notes: String? = null,
+    @SerialName("requested_species") val requestedSpecies: String? = null,
+    val uncatchable: Boolean = false,
+    @SerialName("event_only") val eventOnly: Boolean = false,
+)
+
+@Serializable internal class ItemsFileDto(val items: List<ItemDto>)
+
+@Serializable
+internal class ItemDto(
+    val id: String,
+    val name: String,
+    val price: Int = 0,
+    val pocket: String,
+    @SerialName("key_item") val keyItem: Boolean = false,
+    val description: String? = null,
+    val machine: ItemMachineDto? = null,
+    val unlocks: String? = null,
+)
+
+@Serializable internal class ItemMachineDto(val move: String)
+
+@Serializable internal class ItemLocationsFileDto(@SerialName("item_locations") val itemLocations: List<ItemLocationDto>)
+
+@Serializable
+internal class ItemLocationDto(
+    val item: String,
+    val quantity: Int? = null,
+    val method: String,
+    val location: String? = null,
+    val area: String? = null,
+    val requires: List<String> = emptyList(),
+    val hint: String? = null,
+    val price: Int? = null,
+    val coins: Int? = null,
+    @SerialName("chance_percent") val chancePercent: Double? = null,
+)
+
+@Serializable internal class TrainersFileDto(val trainers: List<TrainerDto>)
+
+@Serializable
+internal class TrainerDto(
+    val id: String,
+    @SerialName("double_battle") val doubleBattle: Boolean = false,
+    val items: List<String> = emptyList(),
+    val party: List<TrainerMonDto>,
+)
+
+@Serializable
+internal class TrainerMonDto(
+    val species: String,
+    val level: Int,
+    val moves: List<String> = emptyList(),
+    val iv: Int? = null,
+    val ability: String? = null,
+    val nature: String? = null,
+    val gender: String? = null,
+    @SerialName("held_item") val heldItem: String? = null,
+)
+
+@Serializable internal class BossesFileDto(val bosses: List<BossDto>)
+
+@Serializable
+internal class BossDto(
+    val id: String,
+    val name: String,
+    val kind: String,
+    val location: String,
+    val order: Int,
+    val badge: String? = null,
+    val optional: Boolean = false,
+    val postgame: Boolean = false,
+    val rematch: Boolean = false,
+    val variants: List<BossVariantDto>,
+)
+
+@Serializable
+internal class BossVariantDto(@SerialName("player_starter") val playerStarter: String? = null, val trainer: String)

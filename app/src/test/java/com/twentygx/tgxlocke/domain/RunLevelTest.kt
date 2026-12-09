@@ -128,7 +128,8 @@ class RouteFiltersTest {
 
     @Test
     fun `bosses filter by group`() {
-        assertEquals(listOf("boss:brock", "boss:misty", "boss:giovanni_viridian_gym"), ids(RouteFilter.BOSSES, BossGroup.GYM_LEADER))
+        val leaders = listOf("brock", "misty", "lt_surge", "erika", "koga", "sabrina", "blaine", "giovanni_viridian_gym")
+        assertEquals(leaders.map { "boss:$it" }, ids(RouteFilter.BOSSES, BossGroup.GYM_LEADER))
     }
 
     @Test

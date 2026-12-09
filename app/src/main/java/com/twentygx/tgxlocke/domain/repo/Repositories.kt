@@ -8,9 +8,8 @@ import com.twentygx.tgxlocke.domain.model.Run
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Static game data. Today backed by a hand-written LeafGreen sample
- * ([com.twentygx.tgxlocke.data.fake.FakeGameDataRepository]); the bundled JSON under
- * `data/games/<game id>/` (see docs/data-schema.md) replaces it behind this interface.
+ * Static game data: the generated JSON under `data/games/<game id>/` (docs/data-schema.md),
+ * bundled as assets and read by [com.twentygx.tgxlocke.data.json.JsonGameDataRepository].
  */
 interface GameDataRepository {
     /** Games a run can be started in. */
