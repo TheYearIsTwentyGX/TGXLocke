@@ -15,7 +15,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.twentygx.tgxlocke.ui.analysis.TeamAnalysisScreen
 import com.twentygx.tgxlocke.ui.bosses.BossDetailScreen
+import com.twentygx.tgxlocke.ui.journal.JournalScreen
 import com.twentygx.tgxlocke.ui.reference.LocalReferenceNav
 import com.twentygx.tgxlocke.ui.reference.LocationScreen
 import com.twentygx.tgxlocke.ui.reference.ReferenceNav
@@ -23,6 +25,7 @@ import com.twentygx.tgxlocke.ui.reference.SpeciesScreen
 import com.twentygx.tgxlocke.ui.runs.NewRunScreen
 import com.twentygx.tgxlocke.ui.runs.RunsScreen
 import com.twentygx.tgxlocke.ui.settings.AppSettingsScreen
+import com.twentygx.tgxlocke.ui.settings.BackupsScreen
 import com.twentygx.tgxlocke.ui.settings.RunSettingsScreen
 import com.twentygx.tgxlocke.ui.theme.LocalReducedMotion
 import com.twentygx.tgxlocke.ui.theme.LockeMotion
@@ -36,6 +39,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class SpeciesRoute(val runId: String, val speciesId: String, val slotKey: String? = null)
 @Serializable data class LocationRoute(val runId: String, val locationId: String)
 @Serializable data object AppSettingsRoute
+@Serializable data class AnalysisRoute(val runId: String)
+@Serializable data class JournalRoute(val runId: String, val attempts: Boolean = false)
+@Serializable data object BackupsRoute
 
 @Composable
 fun AppNavHost(app: AppViewModel) {
@@ -84,6 +90,8 @@ fun AppNavHost(app: AppViewModel) {
                     onSwitchRun = { nav.navigate(RunsRoute) { popUpTo(0) { inclusive = true } } },
                     onOpenBoss = { bossId -> nav.navigate(BossRoute(route.runId, bossId)) },
                     onRunSettings = { nav.navigate(RunSettingsRoute(route.runId)) },
+                    onAnalysis = { nav.navigate(AnalysisRoute(route.runId)) },
+                    onJournal = { nav.navigate(JournalRoute(route.runId)) },
                 )
             }
         }
@@ -114,6 +122,7 @@ fun AppNavHost(app: AppViewModel) {
             RunSettingsScreen(
                 vm = vm,
                 onBack = { nav.popBackStack() },
+                onJournal = { attempts -> nav.navigate(JournalRoute(route.runId, attempts)) },
                 onDeleted = {
                     app.delete(route.runId)
                     nav.navigate(RunsRoute) { popUpTo(0) { inclusive = true } }
@@ -121,7 +130,21 @@ fun AppNavHost(app: AppViewModel) {
             )
         }
         composable<AppSettingsRoute> {
-            AppSettingsScreen(app = app, onBack = { nav.popBackStack() }, onImported = { id -> nav.openRun(id) })
+            AppSettingsScreen(app = app, onBack = { nav.popBackStack() }, onImported = { id -> nav.openRun(id) }, onBackups = { nav.navigate(BackupsRoute) })
+        }
+        composable<AnalysisRoute> { entry ->
+            val route = entry.toRoute<AnalysisRoute>()
+            val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
+            TeamAnalysisScreen(vm = vm, onBack = { nav.popBackStack() })
+        }
+        composable<JournalRoute> { entry ->
+            val route = entry.toRoute<JournalRoute>()
+            val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
+            JournalScreen(vm = vm, startOnAttempts = route.attempts, onBack = { nav.popBackStack() })
+        }
+        composable<BackupsRoute> {
+            // Restoring changes which runs exist, so go back to the run list rather than to a screen of a run that may be gone.
+            BackupsScreen(container.backups, onBack = { nav.popBackStack() }, onRestored = { nav.navigate(RunsRoute) { popUpTo(0) { inclusive = true } } })
         }
     }
 }

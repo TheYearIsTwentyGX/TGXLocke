@@ -100,13 +100,14 @@ class BossPrepTest {
     fun `speed comparison says who outspeeds`() {
         val p = prep()
         val onix = p.mons.first { it.species?.id == "onix" }
-        // Onix at 14 is 26; Pikachu base 90 at 12 is (180+15)*12/100+5 = 28, faster; Pidgey is 20, slower.
-        assertEquals(26, onix.speed)
+        // Brock's Onix has the trainer's IV of 0 in the data: (140)*14/100+5 = 24. Pikachu base 90 at 12 is
+        // (180+15)*12/100+5 = 28, faster; Pidgey is 20, slower.
+        assertEquals(24, onix.speed)
         assertEquals(true, onix.matchups.first { it.member.species.id == "pikachu" }.outspeeds)
         assertEquals(false, onix.matchups.first { it.member.species.id == "pidgey" }.outspeeds)
         val geodude = p.mons.first { it.species?.id == "geodude" }
-        // Geodude (Spe 20) at 12: (40+15)*12/100+5 = 11; everyone is faster.
-        assertEquals(11, geodude.speed)
+        // Geodude (Spe 20) at 12, IV 0: 40*12/100+5 = 9; everyone is faster.
+        assertEquals(9, geodude.speed)
         assertTrue(geodude.matchups.all { it.outspeeds == true })
     }
 

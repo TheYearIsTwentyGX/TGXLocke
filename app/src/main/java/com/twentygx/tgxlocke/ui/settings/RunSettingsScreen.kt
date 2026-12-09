@@ -41,11 +41,12 @@ import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
 import com.twentygx.tgxlocke.ui.components.ToggleRow
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
+import com.twentygx.tgxlocke.ui.sheets.EndAttemptSheet
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.LockeShapes
 
 @Composable
-fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Unit) {
+fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Unit, onJournal: (attempts: Boolean) -> Unit = {}) {
     val c = Locke.colors
     val context = LocalContext.current
     val state by vm.state.collectAsStateWithLifecycle()
@@ -53,7 +54,8 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
     val run = s.run
     var name by remember(run.id) { mutableStateOf(run.name) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var confirmAttempt by remember { mutableStateOf(false) }
+    var endAttempt by remember { mutableStateOf(false) }
+    val undoLabel by vm.undoLabel.collectAsStateWithLifecycle(initialValue = null)
 
     val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
@@ -84,8 +86,11 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${run.attempts}", style = MaterialTheme.typography.displayMedium)
             Text(if (run.attempts == 1) "attempt" else "attempts", style = MaterialTheme.typography.bodyLarge, color = c.inkMuted, modifier = Modifier.padding(start = 10.dp).weight(1f))
-            OutlinedButton(onClick = { confirmAttempt = true }, shape = LockeShapes.slot) { Text("Count a wipe", color = c.ink) }
+            OutlinedButton(onClick = { endAttempt = true }, shape = LockeShapes.slot) { Text("End attempt", color = c.ink) }
         }
+        ActionRow("Attempt history", onClick = { onJournal(true) }, detail = "How far each attempt got, and what ended it.")
+        ActionRow("Journal", onClick = { onJournal(false) }, detail = "Every catch, death, evolution and boss win, with when.")
+        undoLabel?.let { label -> ActionRow("Undo last change", onClick = vm::undo, detail = label) }
 
         GroupHeading("Starter")
         Text(
@@ -165,15 +170,5 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep it") } },
         )
     }
-    if (confirmAttempt) {
-        AlertDialog(
-            onDismissRequest = { confirmAttempt = false },
-            title = { Text("Count a wipe?") },
-            text = { Text("The attempt counter goes up by one. Your logged encounters stay; clear them yourself if you are starting over.") },
-            confirmButton = {
-                TextButton(onClick = { confirmAttempt = false; vm.apply { r, now -> RunEdits.newAttempt(r, now) } }) { Text("Count it") }
-            },
-            dismissButton = { TextButton(onClick = { confirmAttempt = false }) { Text("Cancel") } },
-        )
-    }
+    if (endAttempt) EndAttemptSheet(s, vm, onDismiss = { endAttempt = false })
 }
