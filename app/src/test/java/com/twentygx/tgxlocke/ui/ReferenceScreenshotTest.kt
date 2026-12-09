@@ -1,5 +1,11 @@
 package com.twentygx.tgxlocke.ui
 
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollToNodeAction
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -61,13 +67,17 @@ class ReferenceScreenshotTest {
         return RunState(run, data, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, data))
     }
 
-    private fun shoot(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) {
+    private fun shoot(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) = shoot(name, dark, {}, content)
+
+    private fun shoot(name: String, dark: Boolean, prepare: () -> Unit, content: @Composable (RunState) -> Unit) {
         val state = sampleState()
         compose.setContent {
             TgxLockeTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 Box(Modifier.fillMaxSize().background(Locke.colors.ground)) { content(state) }
             }
         }
+        compose.waitForIdle()
+        prepare()
         compose.waitForIdle()
         val dir = File(System.getProperty("tgx.screenshotDir") ?: "build/screenshots").apply { mkdirs() }
         File(dir, "$name-${if (dark) "dark" else "light"}.png").outputStream().use {
@@ -87,6 +97,27 @@ class ReferenceScreenshotTest {
     @Test fun speciesDark() { enabled(); shoot("species", true) { SpeciesContent(it, "bulbasaur", "starter", {}, noop) } }
     @Test fun speciesEeveeLight() = both("species-eevee") { SpeciesContent(it, "eevee", null, {}, noop) }
     @Test fun speciesEeveeDark() { enabled(); shoot("species-eevee", true) { SpeciesContent(it, "eevee", null, {}, noop) } }
+    /** Scrolls the species page so its recommended moves sit at the top. */
+    private fun toMoves(smogon: Boolean = false, set: String? = null): () -> Unit = {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Recommended moves"))
+        if (smogon) compose.onAllNodesWithText("Smogon ADV")[0].performClick()
+        set?.let { compose.onNodeWithText(it, substring = true).performClick() }
+        compose.waitForIdle()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Recommended moves"))
+    }
+
+    /** Abra's in-game pick, graded as Alakazam, with where and when to get each move. */
+    @Test fun movesAbraLight() { enabled(); shoot("species-moves-abra", false, toMoves()) { SpeciesContent(it, "abra", null, {}, noop) } }
+    @Test fun movesAbraDark() { enabled(); shoot("species-moves-abra", true, toMoves()) { SpeciesContent(it, "abra", null, {}, noop) } }
+
+    /** Gengar's Smogon set: Ice Punch is an Emerald tutor move, flagged. */
+    @Test fun movesGengarLight() { enabled(); shoot("species-moves-gengar-smogon", false, toMoves(true, "Offensive")) { SpeciesContent(it, "gengar", null, {}, noop) } }
+    @Test fun movesGengarDark() { enabled(); shoot("species-moves-gengar-smogon", true, toMoves(true, "Offensive")) { SpeciesContent(it, "gengar", null, {}, noop) } }
+
+    /** Snorlax's Choice Band set: Self-Destruct is an Emerald tutor move here, so a substitute stands in. */
+    @Test fun movesSnorlaxLight() { enabled(); shoot("species-moves-snorlax-smogon", false, toMoves(true, "Choice Band")) { SpeciesContent(it, "snorlax", null, {}, noop) } }
+    @Test fun movesSnorlaxDark() { enabled(); shoot("species-moves-snorlax-smogon", true, toMoves(true, "Choice Band")) { SpeciesContent(it, "snorlax", null, {}, noop) } }
+
     @Test fun speciesTmsLight() = both("species-tms") { SpeciesContent(it, "bulbasaur", "starter", {}, noop, LearnTab.MACHINES) }
     @Test fun speciesTmsDark() { enabled(); shoot("species-tms", true) { SpeciesContent(it, "bulbasaur", "starter", {}, noop, LearnTab.MACHINES) } }
     @Test fun speciesGatedLight() = both("species-gated") { SpeciesContent(it, "golbat", null, {}, noop, LearnTab.TUTORS) }

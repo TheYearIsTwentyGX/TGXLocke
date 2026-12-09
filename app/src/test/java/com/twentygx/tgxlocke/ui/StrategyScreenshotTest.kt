@@ -1,5 +1,8 @@
 package com.twentygx.tgxlocke.ui
 
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollToNodeAction
 import com.twentygx.tgxlocke.TgxLockeApp
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -122,12 +125,14 @@ class StrategyScreenshotTest {
 
     private fun enabled() = assumeTrue(System.getProperty("tgx.screenshots").orEmpty().isNotEmpty())
 
-    private fun shoot(name: String, dark: Boolean, content: @Composable () -> Unit) {
+    private fun shoot(name: String, dark: Boolean, prepare: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.setContent {
             TgxLockeTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 Box(Modifier.fillMaxSize().background(Locke.colors.ground)) { content() }
             }
         }
+        compose.waitForIdle()
+        prepare()
         compose.waitForIdle()
         val dir = File(System.getProperty("tgx.screenshotDir") ?: "build/screenshots").apply { mkdirs() }
         File(dir, "$name-${if (dark) "dark" else "light"}.png").outputStream().use {
@@ -188,6 +193,17 @@ class StrategyScreenshotTest {
 
     @Test fun pokemonLight() { enabled(); pokemon(false, "route_1", "pokemon") }
     @Test fun pokemonDark() { enabled(); pokemon(true, "route_1", "pokemon") }
+    /** A run Pokémon's recommended moves: what it knows, and the next one it can get. */
+    private fun pokemonMoves(dark: Boolean) {
+        val s = stateOf(sample())
+        shoot("pokemon-moves", dark, prepare = {
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Recommended moves"))
+        }) { PokemonContent(s, "viridian_forest", onBack = {}, onEdit = {}, onLevel = {}, now = now) }
+    }
+
+    @Test fun pokemonMovesLight() { enabled(); pokemonMoves(false) }
+    @Test fun pokemonMovesDark() { enabled(); pokemonMoves(true) }
+
     /** An Oddish: its nature graded as each of Vileplume and Bellossom. */
     @Test fun pokemonBranchesLight() { enabled(); pokemon(false, "route_24", "pokemon-branches") }
     @Test fun pokemonBranchesDark() { enabled(); pokemon(true, "route_24", "pokemon-branches") }

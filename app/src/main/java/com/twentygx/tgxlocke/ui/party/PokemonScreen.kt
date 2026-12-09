@@ -69,6 +69,7 @@ import com.twentygx.tgxlocke.ui.components.TypeChip
 import com.twentygx.tgxlocke.ui.components.UndoSnackbarEffect
 import com.twentygx.tgxlocke.ui.journal.TimelineRow
 import com.twentygx.tgxlocke.ui.reference.BaseStatsBlock
+import com.twentygx.tgxlocke.ui.reference.RecommendedMoves
 import com.twentygx.tgxlocke.ui.reference.EvolutionRow
 import com.twentygx.tgxlocke.ui.reference.LocalReferenceNav
 import com.twentygx.tgxlocke.ui.reference.MoveColumnHeads
@@ -182,6 +183,11 @@ fun PokemonContent(
                         }
                     }
                 }
+            }
+
+            if (e.status != EncounterStatus.DEAD) {
+                item { GroupHeading("Recommended moves") }
+                item { RecommendedMoves(data, species, e, run) }
             }
 
             if (species.evolutions.isNotEmpty() && e.status != EncounterStatus.DEAD) {

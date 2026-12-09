@@ -103,7 +103,7 @@ object NatureGrades {
     const val MIXED_RATIO = 0.85
 
     /** Damaging moves that don't say how a Pokémon attacks: recharge, self-KO, charge-up, gimmicks. */
-    private val SKIPPED_EFFECTS = setOf(
+    internal val SKIPPED_EFFECTS = setOf(
         "recharge", "explosion", "razor_wind", "skull_bash", "sky_attack", "focus_punch", "dream_eater",
         "future_sight", "spit_up", "snore", "rollout", "fury_cutter", "rage", "false_swipe", "fake_out", "beat_up",
     )
@@ -213,7 +213,7 @@ object NatureGrades {
         }
     }
 
-    private fun movePower(m: Move): Int {
+    internal fun movePower(m: Move): Int {
         val power = if (m.id == "return") 102 else m.power ?: 0
         if (power <= 1) return 0
         return when (m.effect) {
@@ -224,7 +224,7 @@ object NatureGrades {
         }
     }
 
-    private fun accuracy(m: Move): Double = m.accuracy?.takeIf { it in 1..100 }?.let { it / 100.0 } ?: 1.0
+    internal fun accuracy(m: Move): Double = m.accuracy?.takeIf { it in 1..100 }?.let { it / 100.0 } ?: 1.0
 
     private fun splitNote(species: Species, style: AttackStyle, attacks: List<Move>, score: (Move) -> Double): String? {
         if (style == AttackStyle.MIXED) return null

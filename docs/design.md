@@ -143,6 +143,19 @@ Each nature gets a grade (Great, Good, Neutral, Poor, Bad) and a one-line reason
 - **Species page.** *Best natures* after base stats: the Great natures per final form, with their stat change, and a muted note when the Gen 3 split matters ("Water is special in Gen 3, so Gyarados's physical attacks are Normal and Ground moves.").
 - **Stat names.** HP, Atk, Def, SpAtk, SpDef, Spd in labels; full words (Attack, Special Attack, Speed) in sentences. The data ids (`spa`, `spd`, `spe`) are unchanged.
 
+## Recommended moves
+
+Code: `ui/reference/RecommendedMoves.kt`, on the species page (after *Best natures*) and the Pokémon screen (after *Learns next*; not for the dead). Logic: `domain/logic/Movesets.kt`, `StoryTiming.kt`. Renders: `docs/screenshots/{ref-species-moves-abra,ref-species-moves-gengar-smogon,ref-species-moves-snorlax-smogon,pokemon-moves}-{light,dark}.png`.
+
+Recommendations are for the line's final form(s), "As Alakazam" above them when the Pokémon will evolve, and one block per branch.
+
+- **Switch.** *In-game pick* against *Smogon ADV*, as `PillSegments`; the Smogon side only appears when Smogon has sets. Several sets get a scrolling row of `FilterPill`s ("Calm Mind Sweeper, OU").
+- **In-game pick.** Built from moves the line learns in this game: the strongest STAB per type on the side it attacks from (the Gen 3 split is by type), then coverage for what those miss, then a setup or status move when it has fewer than four attacks. Moves only reachable late are marked down; egg moves are left out. The right column says why ("STAB", "Hits Rock and Ice super-effectively").
+- **Move row.** Type dot, name, then how to get it: "Lv 36 as Kadabra, before it evolves", "TM29: Saffron City, Mr. Psychic's House, gift from Mr Psychic", "Tutor in Fuchsia City, one time only", "Egg move: breed it at the Four Island Day-Care". Other ways sit under it in `labelSmall` ("Also TM29"). The right column says when: "After Erika", "From the start", or "By luck" for Pickup-only TM10.
+- **Not in this game.** A move the line can't learn here keeps its place, muted, with a berry "Not in LeafGreen" beside it, and the closest move it can learn: "Try Thunderbolt: TM24 …". With none, it says so. Smogon's options the line can't learn are named in berry under the row.
+- **Run Pokémon.** Moves it knows get a leaf tick and "Known". The next one it can get leads the block in leaf: "Next: Psychic at Lv 36", "Next: Ice Beam (TM13, already got)".
+- **Footnote.** Muted, under the panel: how the in-game pick is made, or that a Smogon set is for level 100 battles.
+
 ## Encounter lockout
 
 Code: `ui/components/LockoutMarks.kt`, read in `RouteTab.kt`, `EncounterSheet.kt` and `RunHeader.kt`. Logic: `domain/logic/EncounterLockout.kt`. Renders: `docs/screenshots/lockout-{route,pool,picker}-{light,dark}.png`, `lockout-header-light.png`.
