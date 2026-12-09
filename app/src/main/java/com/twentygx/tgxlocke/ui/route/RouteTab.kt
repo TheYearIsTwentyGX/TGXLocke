@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.ui.route
 
+import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.GateSummary
 import com.twentygx.tgxlocke.domain.logic.Gates
 import androidx.compose.animation.AnimatedVisibility
@@ -61,6 +62,7 @@ import com.twentygx.tgxlocke.domain.model.BossGroup
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.ui.RunActions
 import com.twentygx.tgxlocke.ui.RunState
+import com.twentygx.tgxlocke.ui.components.LockoutLine
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.components.CapCapsule
 import com.twentygx.tgxlocke.ui.components.CapsuleEmphasis
@@ -356,6 +358,15 @@ private fun SlotRow(
                 if (species != null) {
                     Spacer(Modifier.width(8.dp))
                     StatusLabel(encounter.status, encounter.isPlanned)
+                }
+            }
+            // Lockout: what a catch here would cost places further on (open slots only).
+            if (encounter?.status == null) {
+                EncounterLockout.warning(slot, state.lockout, state.data, state::slotName)?.let {
+                    LockoutLine(it, Modifier.padding(top = 4.dp))
+                }
+                EncounterLockout.lastFamilyNote(slot, state.lockout, state.data)?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
                 }
             }
             if (species != null && run.ruleset.nicknameClause && encounter.nickname.isBlank() && encounter.isAvailable) {

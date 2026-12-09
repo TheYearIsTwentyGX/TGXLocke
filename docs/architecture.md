@@ -14,7 +14,7 @@ ui (Compose, ViewModels)  ->  domain/logic (pure rules)  ->  domain/model
   - User data (`RunModels.kt`, `Ruleset.kt`), which is `@Serializable` and is the export format.
 - **domain/logic** is pure Kotlin with no Android imports. Every edit takes a `Run` and returns a new one, or `Edit.Rejected(reason)` when a rule refuses it: permadeath, a full team. The reason is a sentence fit to show the player. That makes the rules unit-testable against the real LeafGreen data (the `data` fixture in `app/src/test`, read from the repo's `data/` folder).
 - **ui**:
-  - `RunViewModel(runId)` turns the stored run into a `RunState`: the run, its game data, the built route, a slot-to-place index and the next level cap. Rebuilding is cheap, and the state is rebuilt on every change.
+  - `RunViewModel(runId)` turns the stored run into a `RunState`: the run, its game data, the built route, a slot-to-place index and the next level cap. It also carries `lockout`, the encounter-lockout analysis, computed lazily from the route (under 1ms on the full LeafGreen route; `EncounterLockoutTest` measures it). Rebuilding is cheap, and the state is rebuilt on every change.
   - Screens send edits as lambdas (`vm.edit { run, now -> … }`). The view model applies each one atomically through `RunRepository.update` and surfaces any rejection as a snackbar.
 - **DI** is manual. `AppContainer` is built once in `TgxLockeApp` and reaches view models through `LocalAppContainer`.
 

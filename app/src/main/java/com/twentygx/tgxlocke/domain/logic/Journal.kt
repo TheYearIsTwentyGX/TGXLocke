@@ -152,6 +152,7 @@ object Journal {
             JournalKind.TEAM_JOINED -> "${mon(e.speciesId, e.nickname)} joined the team"
             JournalKind.TEAM_LEFT -> "${mon(e.speciesId, e.nickname)} moved to the box"
             JournalKind.ATTEMPT_ENDED -> "Attempt ${e.attempt} ended"
+            JournalKind.IMPORTED -> e.detail.ifBlank { "Imported" }
         }
     }
 }
