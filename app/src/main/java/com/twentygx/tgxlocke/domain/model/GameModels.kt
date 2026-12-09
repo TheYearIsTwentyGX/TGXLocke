@@ -52,6 +52,11 @@ enum class GenderRule {
     }
 }
 
+/** Gen 3 base stats; ids match the contract (`hp`, `atk`, `def`, `spa`, `spd`, `spe`). */
+data class BaseStats(val hp: Int, val atk: Int, val def: Int, val spa: Int, val spd: Int, val spe: Int) {
+    val total: Int get() = hp + atk + def + spa + spd + spe
+}
+
 data class Species(
     val id: String,
     /** National Dex number, for display and ordering. */
@@ -64,6 +69,22 @@ data class Species(
     val abilities: List<String>,
     val evolutions: List<Evolution> = emptyList(),
     val gender: GenderRule = GenderRule.MIXED,
+    val baseStats: BaseStats? = null,
+    val evolvesFrom: String? = null,
+    /** Sprite paths relative to `data/` (`games/leafgreen/sprites/icon/bulbasaur.png`); bundled as assets. */
+    val frontSprite: String? = null,
+    val iconSprite: String? = null,
+    val catchRate: Int? = null,
+    /** `medium_fast`, `slow`… as in the contract. */
+    val growthRate: String? = null,
+    val eggGroups: List<String> = emptyList(),
+    /** Non-zero EV yields by stat id. */
+    val evYield: Map<String, Int> = emptyMap(),
+    /** The game id whose pool holds this family when the counterpart's does not. */
+    val versionExclusive: String? = null,
+    /** The family can be obtained in this game without trading. */
+    val obtainable: Boolean = true,
+    val pokemondbUrl: String? = null,
 )
 
 enum class EvolutionMethod { LEVEL, ITEM, TRADE, TRADE_ITEM, FRIENDSHIP, BEAUTY }
@@ -78,6 +99,8 @@ data class Evolution(
     val requiresNationalDex: Boolean = false,
     /** False for evolutions the game cannot perform (Espeon/Umbreon in FRLG). */
     val possible: Boolean = true,
+    /** The contract's `condition`: `day`, `atk_gt_def`, `personality_silcoon`… */
+    val condition: String? = null,
 )
 
 enum class MoveCategory { PHYSICAL, SPECIAL, STATUS }
@@ -92,6 +115,12 @@ data class Move(
     /** Null or 0 means it never misses. */
     val accuracy: Int? = null,
     val pp: Int,
+    val priority: Int = 0,
+    /** Secondary effect chance in percent; 0 when there is none. */
+    val effectChance: Int = 0,
+    /** Decomp `EFFECT_*`, lowercased (`poison_hit`). */
+    val effect: String? = null,
+    val description: String? = null,
 )
 
 enum class LearnMethod { LEVEL_UP, MACHINE, TUTOR, EGG }
@@ -230,6 +259,11 @@ data class BossPokemon(
     val moveIds: List<String> = emptyList(),
     val ability: String? = null,
     val heldItem: String? = null,
+    val nature: String? = null,
+    /** `male`, `female` or null when genderless. */
+    val gender: String? = null,
+    /** 0–31, the same for every stat. */
+    val iv: Int? = null,
 )
 
 /** One party of a boss. Rivals and the Champion have one per player starter. */
@@ -237,6 +271,11 @@ data class BossVariant(
     /** The player's starter species this party answers; null for bosses with one party. */
     val playerStarter: String?,
     val party: List<BossPokemon>,
+    /** The `trainers.json` id behind this party. */
+    val trainerId: String? = null,
+    /** Bag items the trainer uses (Full Restores etc.). */
+    val items: List<String> = emptyList(),
+    val doubleBattle: Boolean = false,
 )
 
 data class Boss(
@@ -271,17 +310,55 @@ data class StoryFlag(
     /** Tokens this flag implies, e.g. `badge:volcano`. */
     val implies: List<String> = emptyList(),
     val unobtainable: Boolean = false,
+    val description: String? = null,
 )
 
-enum class ItemMethod { ITEM_BALL, HIDDEN, GIFT, MART, GAME_CORNER }
+enum class ItemMethod { ITEM_BALL, HIDDEN, GIFT, MART, GAME_CORNER, PICKUP }
 
-/** Where an item (here: a TM or HM) can be found: the contract's item_locations. */
+/** Where an item can be found: the contract's item_locations. */
 data class ItemLocation(
     val itemId: String,
-    val locationId: String,
+    /** Null only for [ItemMethod.PICKUP], which happens anywhere. */
+    val locationId: String?,
     val method: ItemMethod,
     val requires: List<Requirement> = emptyList(),
     val hint: String? = null,
+    val areaId: String? = null,
+    /** Null for marts. */
+    val quantity: Int? = null,
+    /** Mart price in ¥, or Game Corner price in coins. */
+    val price: Int? = null,
+    /** For [ItemMethod.PICKUP]: the item's share of Pickup finds, in percent. */
+    val chancePercent: Double? = null,
+)
+
+/** An item in the catalogue: the contract's items.json. */
+data class Item(
+    val id: String,
+    val name: String,
+    /** `items`, `key_items`, `poke_balls`, `tm_case` or `berry_pouch`. */
+    val pocket: String,
+    /** In ¥; 0 means it cannot be sold. */
+    val price: Int = 0,
+    val keyItem: Boolean = false,
+    val description: String? = null,
+    /** For TMs and HMs: the move taught. */
+    val machineMove: String? = null,
+    /** For key items: what it gates, in words. */
+    val unlocks: String? = null,
+)
+
+/** A move tutor: the contract's tutors.json. */
+data class Tutor(
+    val moveId: String,
+    val locationId: String,
+    val areaId: String? = null,
+    val requires: List<Requirement> = emptyList(),
+    /** True for the 15 FRLG tutors that teach once per save. */
+    val oneTime: Boolean = true,
+    /** Present only on the Cape Brink tutor. */
+    val species: List<String> = emptyList(),
+    val notes: String? = null,
 )
 
 /** Everything static about one game, indexed for lookup. */
@@ -305,6 +382,11 @@ class GameData(
     val itemLocations: List<ItemLocation> = emptyList(),
     /** Species ids the player can pick, in the game's order. */
     val starters: List<String>,
+    val items: List<Item> = emptyList(),
+    val tutors: List<Tutor> = emptyList(),
+    /** `typeChart[attacker][defender]`: multipliers for the 17 types; missing pairs are 1×. */
+    val typeChart: Map<PokemonType, Map<PokemonType, Double>> = emptyMap(),
+    val abilityDescriptions: Map<String, String> = emptyMap(),
 ) {
     val species: List<Species> = species.sortedBy { it.dex }
     val moves: List<Move> = moves.sortedBy { it.name }
@@ -320,6 +402,14 @@ class GameData(
     fun move(id: String): Move? = movesById[id]
     fun location(id: String): Location? = locationsById[id]
     fun boss(id: String): Boss? = bossesById[id]
+
+    private val itemsById by lazy { items.associateBy { it.id } }
+
+    fun item(id: String): Item? = itemsById[id]
+
+    /** Damage multiplier of an [attack] type against a Pokémon of [defender] types (dual types multiply). */
+    fun effectiveness(attack: PokemonType, defender: List<PokemonType>): Double =
+        defender.fold(1.0) { acc, d -> acc * (typeChart[attack]?.get(d) ?: 1.0) }
 
     fun familyOf(speciesId: String): String = speciesById[speciesId]?.family ?: speciesId
 
