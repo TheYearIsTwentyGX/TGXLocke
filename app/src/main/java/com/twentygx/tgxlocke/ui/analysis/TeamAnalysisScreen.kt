@@ -144,7 +144,7 @@ private fun BigCount(n: Int, label: String, color: androidx.compose.ui.graphics.
     }
 }
 
-private val CellWidth = 42.dp
+private val CellWidth = 38.dp
 private val RowHeight = 36.dp
 
 @Composable
@@ -154,7 +154,7 @@ private fun DefenseMatrix(report: TeamReport) {
     Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
         // Left: the attacking type and how many are weak to it.
         Column {
-            Box(Modifier.height(44.dp).width(132.dp), contentAlignment = Alignment.BottomStart) {
+            Box(Modifier.height(44.dp).width(124.dp), contentAlignment = Alignment.BottomStart) {
                 Text("Attacking type", style = MaterialTheme.typography.labelMedium, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp))
             }
             report.defense.forEach { row -> TypeLabel(row) }
@@ -175,7 +175,7 @@ private fun DefenseMatrix(report: TeamReport) {
 @Composable
 private fun TypeLabel(row: DefenseRow) {
     val c = Locke.colors
-    Row(Modifier.height(RowHeight).width(132.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.height(RowHeight).width(124.dp), verticalAlignment = Alignment.CenterVertically) {
         TypeChip(row.type)
         val n = row.weak.size
         if (n > 0) {

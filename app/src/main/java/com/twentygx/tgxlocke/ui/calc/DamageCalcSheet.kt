@@ -86,6 +86,17 @@ private fun Fighter.combatant(fallbackLevel: Int): Combatant =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DamageCalcSheet(state: RunState, boss: Boss?, start: CalcStart, onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Locke.colors.surface,
+        shape = LockeShapes.sheet,
+    ) { DamageCalcPanel(state, boss, start) }
+}
+
+/** The calculator itself, without its sheet. */
+@Composable
+fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
     val c = Locke.colors
     val all = remember(state.run, state.data, boss) { fighters(state, boss) }
     val defaultAttacker = start.attacker ?: all.firstOrNull { it.yours }?.key
@@ -102,12 +113,7 @@ fun DamageCalcSheet(state: RunState, boss: Boss?, start: CalcStart, onDismiss: (
     val defender = all.firstOrNull { it.key == defenderKey }
     val fallback = boss?.levelCap(state.run.starter) ?: 50
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.surface,
-        shape = LockeShapes.sheet,
-    ) {
+    run {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -321,11 +327,9 @@ private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, 
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.width(96.dp),
             )
-            NatureButton(side)
-            Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { f.species.types.forEach { TypeChip(it) } }
-            }
+            NatureButton(side, Modifier.weight(1f))
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { f.species.types.forEach { TypeChip(it) } }
         val statName = when {
             move == null -> "stat"
             offense -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) "Attack" else "Sp. Atk"
@@ -339,12 +343,13 @@ private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, 
 }
 
 @Composable
-private fun NatureButton(side: Side) {
+private fun NatureButton(side: Side, modifier: Modifier = Modifier) {
     val c = Locke.colors
     var open by remember { mutableStateOf(false) }
-    Box {
+    Box(modifier) {
         Column(
             Modifier
+                .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .clip(LockeShapes.field)
                 .border(1.dp, c.line, LockeShapes.field)

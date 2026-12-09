@@ -29,6 +29,14 @@ A run is one document: a few KB of JSON holding its encounters, team, wins, cust
 
 Revisit this if runs grow past a few hundred KB, or if the app needs cross-run queries, such as stats across every run ever played.
 
+## Format version, journal, undo and backups
+
+- **Format version.** `AppState.formatVersion` is 1 for anything written before it existed and `RunMigrations.CURRENT` (2) now. `AppStateSerializer.migrate` runs `RunMigrations.toCurrent` over each run on read, and `RunCodec.decode` does the same for imported files (`RunFile.version` follows `CURRENT`). Version 2 added `Run.journal` and `Run.attemptHistory`; the migration backfills a "Run started" entry and one unrecorded `AttemptRecord` per earlier attempt. Tests: `StoreMigrationTest`, `JournalTest`.
+- **Journal.** It is a pure diff of a run before and after an edit (`Journal.diff`), appended by `Journal.record` at one choke point, `RunViewModel.edit`. No screen writes journal entries, and undoing an edit rolls its entries back with it.
+- **Undo.** `UndoHistory` keeps recent before/after pairs per run in memory (`AppContainer.undo`). An undo applies only if the run still equals the step's `after`, so it never clobbers a later change made elsewhere.
+- **Backups.** `BackupManager` (`data/store/BackupManager.kt`) writes JSON snapshots of the whole `AppState` to `filesDir/backups`, keeps the newest 10, and is started from `TgxLockeApp`. `BackupPolicy` decides when (debounce, minimum gap). Snapshots are also taken before deleting or importing a run and before a restore. Restore returns all runs or one run.
+- **Tests and the app container.** `TgxLockeApp` collects the store (backups), so tests must reuse `ApplicationProvider.getApplicationContext<TgxLockeApp>().container` rather than build a second `AppContainer`: DataStore refuses two active instances on one file.
+
 ## Game data
 
 `GameDataRepository.load(gameId)` returns a `GameData`, built from the generated JSON (`docs/data-schema.md`):

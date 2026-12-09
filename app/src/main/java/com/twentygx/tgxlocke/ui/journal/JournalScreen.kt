@@ -260,7 +260,7 @@ private fun AttemptCard(a: AttemptRecord, s: RunState, now: Long, running: Boole
                     a.cause.isBlank() -> "No cause noted."
                     else -> a.cause
                 },
-                style = MaterialTheme.typography.titleMedium,
+                style = if (a.recorded && a.cause.isNotBlank()) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
                 color = if (a.recorded && a.cause.isNotBlank()) c.berry else c.inkMuted,
             )
         }

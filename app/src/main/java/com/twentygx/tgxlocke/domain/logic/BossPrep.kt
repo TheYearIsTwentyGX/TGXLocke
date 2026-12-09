@@ -35,7 +35,7 @@ data class Matchup(
             (if (resistsEverything) 2 else if (weakToSomething) -2 else 0) +
             (if (outspeeds == true) 1 else 0)
 
-    val verdict: Verdict get() = if (score >= 3) Verdict.GOOD else if (score <= -1) Verdict.RISKY else Verdict.EVEN
+    val verdict: Verdict get() = if (score >= 2) Verdict.GOOD else if (score <= -1) Verdict.RISKY else Verdict.EVEN
 }
 
 /** A boss move that hits some of the player's Pokémon super-effectively. */

@@ -137,7 +137,7 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
             Text(
                 "Matchups use Gen 3 types, your Pokémon's known moves (or their own types when none are logged) and the boss's moves. " +
                     "Speeds are estimates: base stats, level, nature, 15 IVs and no EVs for you, the trainer's own IVs for them, and your Thunder Badge. " +
-                    "A * means your Pokémon has no level logged, so the boss's level was used.",
+                    "A * means your Pokémon has no level logged, so the boss's level was used. Tap a damaging move to calculate it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.inkMuted,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -301,7 +301,9 @@ private fun BossMon(state: RunState, boss: Boss, prep: BossMonPrep, index: Int, 
         if (prep.matchups.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                 Text("Your best answers", style = MaterialTheme.typography.labelLarge, color = c.leaf)
-                prep.matchups.take(3).forEach { m -> AnswerRow(m) }
+                val answers = prep.matchups.filter { it.score > 0 }.take(3)
+                if (answers.isEmpty()) Text("Nobody on your list has the edge here.", style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+                answers.forEach { m -> AnswerRow(m) }
                 if (prep.threats.isNotEmpty()) {
                     Text(
                         prep.threats.joinToString("  ") { t -> "${t.move.name} threatens ${t.members.joinToString(", ") { it.name }}." },
@@ -328,7 +330,7 @@ private fun AnswerRow(m: Matchup) {
         )
         m.speed?.let {
             Text(
-                "${it.value}${if (it.assumedLevel) "*" else ""}",
+                "Spe ${it.value}${if (it.assumedLevel) "*" else ""}",
                 fontFamily = ArchivoCondensed,
                 fontWeight = FontWeight(700),
                 style = MaterialTheme.typography.titleSmall,

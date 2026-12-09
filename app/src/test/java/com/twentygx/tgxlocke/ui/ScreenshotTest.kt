@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.ui
 
+import com.twentygx.tgxlocke.TgxLockeApp
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
-import com.twentygx.tgxlocke.di.AppContainer
 import com.twentygx.tgxlocke.domain.data
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
@@ -86,7 +86,7 @@ class ScreenshotTest {
     private val actions = RunActions({}, {}, {}, {})
 
     // The tabs only read the stamp and send edits; a view model over a throwaway store is enough.
-    private val vm by lazy { RunViewModel("screenshot", AppContainer(ApplicationProvider.getApplicationContext())) }
+    private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
 
     private fun enabled() = assumeTrue(System.getProperty("tgx.screenshots").orEmpty().isNotEmpty())
 
