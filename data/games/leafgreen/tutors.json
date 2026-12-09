@@ -1,0 +1,25 @@
+{
+"schema_version":1,
+"kind":"tutors",
+"game":"leafgreen",
+"tutors":[
+{"move":"mega_punch","one_time":true,"location":"route_4","area":"route4","requires":["badge:boulder"],"notes":"One-time tutor (Route 4); teaches one Pokémon, once per save.","source":{"decomp":"Route4_EventScript_MegaPunchTutor"}},
+{"move":"swords_dance","one_time":true,"location":"seven_island","area":"seven_island","requires":["flag:sevii_4_7"],"notes":"One-time tutor (Seven Island); teaches one Pokémon, once per save.","source":{"decomp":"SevenIsland_EventScript_SwordsDanceTutor"}},
+{"move":"mega_kick","one_time":true,"location":"route_4","area":"route4","requires":["badge:boulder"],"notes":"One-time tutor (Route 4); teaches one Pokémon, once per save.","source":{"decomp":"Route4_EventScript_MegaKickTutor"}},
+{"move":"body_slam","one_time":true,"location":"four_island","area":"four_island_house1","requires":["flag:sevii_4_7"],"notes":"One-time tutor (Four Island House 1); teaches one Pokémon, once per save.","source":{"decomp":"FourIsland_House1_EventScript_BodySlamTutor"}},
+{"move":"double_edge","one_time":true,"location":"victory_road","area":"victory_road_2f","requires":["badge:earth","field_move:surf","field_move:strength"],"notes":"One-time tutor (Victory Road 2F); teaches one Pokémon, once per save.","source":{"decomp":"VictoryRoad_2F_EventScript_DoubleEdgeTutor"}},
+{"move":"counter","one_time":true,"location":"celadon_city","area":"celadon_city_department_store_3f","requires":["field_move:cut"],"notes":"One-time tutor (Celadon City Department Store 3F); teaches one Pokémon, once per save.","source":{"decomp":"EventScript_CounterTutor"}},
+{"move":"seismic_toss","one_time":true,"location":"pewter_city","area":"pewter_city_museum_1f","requires":[],"notes":"One-time tutor (Pewter City Museum 1F); teaches one Pokémon, once per save.","source":{"decomp":"PewterCity_Museum_1F_EventScript_SeismicTossTutor"}},
+{"move":"mimic","one_time":true,"location":"saffron_city","area":"saffron_city_copycats_house_2f","requires":["item:tea"],"notes":"One-time tutor (Saffron City Copycat's House 2F); teaches one Pokémon, once per save.","source":{"decomp":"EventScript_MimicTutor"}},
+{"move":"metronome","one_time":true,"location":"cinnabar_island","area":"cinnabar_island_pokemon_lab_research_room","requires":["field_move:surf"],"notes":"One-time tutor (Cinnabar Island Pokémon Lab Research Room); teaches one Pokémon, once per save.","source":{"decomp":"EventScript_MetronomeTutor"}},
+{"move":"soft_boiled","one_time":true,"location":"celadon_city","area":"celadon_city","requires":["field_move:cut"],"notes":"One-time tutor (Celadon City); teaches one Pokémon, once per save.","source":{"decomp":"EventScript_SoftboiledTutor"}},
+{"move":"dream_eater","one_time":true,"location":"viridian_city","area":"viridian_city","requires":[],"notes":"One-time tutor (Viridian City); teaches one Pokémon, once per save.","source":{"decomp":"EventScript_DreamEaterTutor"}},
+{"move":"thunder_wave","one_time":true,"location":"silph_co","area":"silph_co_2f","requires":["item:tea"],"notes":"One-time tutor (Silph Co 2F); teaches one Pokémon, once per save.","source":{"decomp":"EventScript_ThunderWaveTutor"}},
+{"move":"explosion","one_time":true,"location":"mt_ember","area":"mt_ember_exterior","requires":["flag:sevii_1_3"],"notes":"One-time tutor (Mt. Ember Exterior); teaches one Pokémon, once per save.","source":{"decomp":"MtEmber_Exterior_EventScript_ExplosionTutor"}},
+{"move":"rock_slide","one_time":true,"location":"rock_tunnel","area":"rock_tunnel_b1f","requires":["field_move:cut"],"notes":"One-time tutor (Rock Tunnel B1F); teaches one Pokémon, once per save.","source":{"decomp":"RockTunnel_B1F_EventScript_RockSlideTutor"}},
+{"move":"substitute","one_time":true,"location":"fuchsia_city","area":"fuchsia_city","requires":["item:poke_flute"],"notes":"One-time tutor (Fuchsia City); teaches one Pokémon, once per save.","source":{"decomp":"FuchsiaCity_EventScript_SubstituteTutor"}},
+{"move":"frenzy_plant","one_time":false,"location":"cape_brink","area":"two_island_cape_brink_house","requires":["flag:sevii_1_3","field_move:surf"],"species":["venusaur"],"notes":"The old woman at Cape Brink teaches the fully-evolved Kanto starters their ultimate move, requires max friendship. Repeatable.","source":{"decomp":"src/party_menu.c","other":"Bulbapedia: Cape Brink"}},
+{"move":"blast_burn","one_time":false,"location":"cape_brink","area":"two_island_cape_brink_house","requires":["flag:sevii_1_3","field_move:surf"],"species":["charizard"],"notes":"The old woman at Cape Brink teaches the fully-evolved Kanto starters their ultimate move, requires max friendship. Repeatable.","source":{"decomp":"src/party_menu.c","other":"Bulbapedia: Cape Brink"}},
+{"move":"hydro_cannon","one_time":false,"location":"cape_brink","area":"two_island_cape_brink_house","requires":["flag:sevii_1_3","field_move:surf"],"species":["blastoise"],"notes":"The old woman at Cape Brink teaches the fully-evolved Kanto starters their ultimate move, requires max friendship. Repeatable.","source":{"decomp":"src/party_menu.c","other":"Bulbapedia: Cape Brink"}}
+]
+}
