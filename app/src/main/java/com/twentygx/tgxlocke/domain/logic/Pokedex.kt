@@ -2,6 +2,7 @@ package com.twentygx.tgxlocke.domain.logic
 
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.Evolution
+import com.twentygx.tgxlocke.domain.model.EvolutionMethod
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.model.PokemonType
@@ -113,5 +114,70 @@ object Learnsets {
     fun upcoming(data: GameData, speciesId: String, level: Int, count: Int = 3): List<LevelMove> =
         of(data, speciesId).levelUp.filter { it.level > level }.take(count)
 
+    /**
+     * The level of the run Pokémon the player is looking at: the named slot's, else the
+     * first available team member of that species that has a level recorded.
+     */
+    fun contextLevel(run: com.twentygx.tgxlocke.domain.model.Run, speciesId: String, slotKey: String?): Int? {
+        val named = slotKey?.let(run::encounter)?.takeIf { it.speciesId == speciesId }?.level
+        if (named != null) return named
+        return (run.team + run.encounters.keys).distinct().mapNotNull(run::encounter)
+            .firstOrNull { it.speciesId == speciesId && it.isAvailable && it.level != null }?.level
+    }
+
     fun tutorFor(data: GameData, moveId: String): Tutor? = data.tutors.firstOrNull { it.moveId == moveId }
+}
+
+/** Evolution methods in words, with Gen 3 conditions and the FRLG gates. */
+object EvolutionText {
+    /** "Level 16", "Moon Stone", "Friendship, during the day", "Level 20 when Attack is higher than Defense". */
+    fun method(evo: Evolution, data: GameData): String {
+        val base = when (evo.method) {
+            EvolutionMethod.LEVEL -> evo.level?.let { "Level $it" } ?: "Level up"
+            EvolutionMethod.ITEM -> evo.item?.let(data::itemName) ?: "Evolution item"
+            EvolutionMethod.TRADE -> "Trade"
+            EvolutionMethod.TRADE_ITEM -> "Trade holding ${evo.item?.let(data::itemName) ?: "an item"}"
+            EvolutionMethod.FRIENDSHIP -> "High friendship"
+            EvolutionMethod.BEAUTY -> "High beauty"
+        }
+        val cond = when (evo.condition) {
+            null -> null
+            "day" -> "during the day"
+            "night" -> "at night"
+            "atk_gt_def" -> "when Attack is higher than Defense"
+            "atk_eq_def" -> "when Attack equals Defense"
+            "atk_lt_def" -> "when Defense is higher than Attack"
+            "personality_silcoon" -> "Silcoon's personality"
+            "personality_cascoon" -> "Cascoon's personality"
+            "shedinja_spare_slot_and_ball" -> "with a spare party slot and a Poké Ball"
+            else -> GameData.prettify(evo.condition)
+        }
+        return if (cond == null) base else "$base $cond"
+    }
+
+    /** Why the evolution cannot be done, or null when it can. */
+    fun blocker(evo: Evolution, hasNationalDex: Boolean?): String? = when {
+        !evo.possible -> "Not possible in FireRed or LeafGreen"
+        evo.requiresNationalDex && hasNationalDex != true -> "Needs the National Pokédex"
+        else -> null
+    }
+}
+
+/** One-line "how to get it" labels for the Pokédex list. */
+object HowToGet {
+    fun index(data: GameData): Map<String, String> {
+        val first = mutableMapOf<String, Pair<String, Int>>()
+        for (loc in data.locations) for (area in loc.areas) for (w in area.wild) {
+            val entry = first[w.speciesId]
+            first[w.speciesId] = if (entry == null) loc.name to 1 else if (entry.first == loc.name) entry else entry.first to entry.second + 1
+        }
+        val labels = first.mapValues { (_, v) -> v.first + if (v.second > 1) " and more" else "" }.toMutableMap()
+        for (s in data.specials.filter { !it.eventOnly }) for (id in s.speciesOptions) labels.putIfAbsent(id, s.type.label)
+        for (s in data.species) {
+            if (s.id in labels) continue
+            val from = data.species.firstOrNull { p -> p.evolutions.any { it.to == s.id && it.possible } }
+            if (from != null) labels[s.id] = "Evolves from ${from.name}"
+        }
+        return labels
+    }
 }

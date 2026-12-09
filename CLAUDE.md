@@ -22,13 +22,13 @@ There is no system Java. Source the env first, in the same shell as Gradle:
 Everything lives in the `:app` module, `com.twentygx.tgxlocke`:
 
 - `domain/model`: game data models (shaped after `docs/data-schema.md`), plus the run, ruleset and settings models (serializable user data).
-- `domain/logic`: every rule, as pure functions over `Run` and `GameData`. This covers `RouteBuilder` (timeline → places and slots), `Encounters` (gates, dupes, picker candidates and odds), `RunEdits` (encounter, party and run edits returning `Edit.Ok`/`Edit.Rejected`), `LevelCaps`, `RouteFilters` and `RunCodec` (export format).
+- `domain/logic`: every rule, as pure functions over `Run` and `GameData`. This covers `Pokedex`/`WhereToFind`/`Learnsets` (Dex search, catch spots, learnsets, next move), `LocationReference` (per-method encounter tables with gates and post-dupes odds, special-encounter treatment) and `ItemReference` (TM/HM sources, key items), plus `RouteBuilder` (timeline → places and slots), `Encounters` (gates, dupes, picker candidates and odds), `RunEdits` (encounter, party and run edits returning `Edit.Ok`/`Edit.Rejected`), `LevelCaps`, `RouteFilters` and `RunCodec` (export format).
 - `domain/repo`: the `GameDataRepository` and `RunRepository` interfaces.
 - `data/json`: the JSON-backed `GameDataRepository`. `JsonGameDataRepository` decodes the bundled `data/` files (DTOs in `Dtos.kt`), and `GameDataMapper` maps them onto the domain models. The Gradle task `bundleGameData` copies `data/games/<id>` and `data/shared` into generated assets, so `data/` stays the only checked-in copy. It bundles leafgreen by default; pass `-Ptgx.games=leafgreen,firered` to add FireRed.
 - Tests load the real JSON from the repo's `data/` folder. The fixture is `data` in `app/src/test/.../domain/Fixtures.kt`. There is no fake slice.
 - `data/store`: the DataStore-backed `RunRepository`. See `docs/architecture.md`.
 - `di/AppContainer.kt`: manual DI. Swap the game data source here.
-- `ui/`: Compose screens by feature (`route`, `party`, `bosses`, `runs`, `settings`, `sheets`), plus `components` and `theme`.
+- `ui/`: Compose screens by feature (`route`, `party`, `bosses`, `reference`, `runs`, `settings`, `sheets`), plus `components` and `theme`. `reference` holds the Dex tab, Pokémon and place screens.
 
 ## Conventions
 

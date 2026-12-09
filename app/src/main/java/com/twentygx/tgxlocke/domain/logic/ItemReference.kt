@@ -64,7 +64,7 @@ object ItemReference {
     fun gotCount(run: Run, entries: List<MachineEntry>) = entries.count { has(run, it.itemId) }
 
     /** Key items that unlock wild encounters, in the order a run meets them. */
-    private val encounterKeyIds = setOf("old_rod", "good_rod", "super_rod", "silph_scope", "poke_flute", "coin_case", "tea", "tri_pass", "rainbow_pass", "bicycle", "mach_bike", "acro_bike")
+    private val encounterKeyIds = setOf("old_rod", "good_rod", "super_rod", "silph_scope", "poke_flute", "coin_case", "tea", "tri_pass", "rainbow_pass")
 
     fun keyItems(data: GameData, encountersOnly: Boolean): List<Item> =
         data.items.filter { it.keyItem && (!encountersOnly || it.id in encounterKeyIds) }

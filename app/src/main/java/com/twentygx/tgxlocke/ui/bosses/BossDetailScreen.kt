@@ -1,6 +1,7 @@
 package com.twentygx.tgxlocke.ui.bosses
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -132,9 +133,10 @@ fun BossDetailScreen(vm: RunViewModel, bossId: String, onBack: () -> Unit) {
 private fun BossMon(state: RunState, p: BossPokemon) {
     val c = Locke.colors
     val species = state.data.species(p.speciesId)
+    val refNav = com.twentygx.tgxlocke.ui.reference.LocalReferenceNav.current
     Column(
         Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(LockeShapes.slot)
-            .background(c.surface).padding(14.dp),
+            .background(c.surface).clickable(onClickLabel = "Open in the Dex") { refNav.species(p.speciesId) }.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

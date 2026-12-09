@@ -226,3 +226,36 @@ class ItemReferenceTest {
         assertTrue(ItemReference.hidden(data).all { it.method == ItemMethod.HIDDEN })
     }
 }
+
+class EvolutionAndContextTest {
+    @Test fun evolutionTextCoversMethodsAndGates() {
+        val ivy = data.species("bulbasaur")!!.evolutions.single()
+        assertEquals("Level 16", com.twentygx.tgxlocke.domain.logic.EvolutionText.method(ivy, data))
+        val raichu = data.species("pikachu")!!.evolutions.single()
+        assertEquals("Thunderstone", com.twentygx.tgxlocke.domain.logic.EvolutionText.method(raichu, data))
+        val crobat = data.species("golbat")!!.evolutions.single()
+        assertEquals("Needs the National Pokédex", com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(crobat, false))
+        assertNull(com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(crobat, true))
+        assertNull(com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(ivy, false))
+        val umbreon = com.twentygx.tgxlocke.domain.model.Evolution("umbreon", com.twentygx.tgxlocke.domain.model.EvolutionMethod.FRIENDSHIP, condition = "night", possible = false)
+        assertEquals("High friendship at night", com.twentygx.tgxlocke.domain.logic.EvolutionText.method(umbreon, data))
+        assertEquals("Not possible in FireRed or LeafGreen", com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(umbreon, true))
+    }
+
+    @Test fun howToGetNamesTheFirstPlaceOrTheEarlierStage() {
+        val index = com.twentygx.tgxlocke.domain.logic.HowToGet.index(data)
+        assertTrue(index["pidgey"]!!.startsWith("Route 1"))
+        assertEquals("Evolves from Rattata", index["raticate"])
+        assertEquals("Starter", index["bulbasaur"])
+    }
+
+    @Test fun contextLevelPrefersTheNamedSlotThenTheTeam() {
+        var run = newRun()
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(level = 13) }.ok()
+        assertEquals(13, Learnsets.contextLevel(run, "bulbasaur", RouteBuilder.STARTER_KEY))
+        assertEquals(13, Learnsets.contextLevel(run, "bulbasaur", null))
+        assertNull(Learnsets.contextLevel(run, "pidgey", null))
+        // A slot that holds another species gives no level for this one.
+        assertNull(Learnsets.contextLevel(run, "pidgey", RouteBuilder.STARTER_KEY))
+    }
+}
