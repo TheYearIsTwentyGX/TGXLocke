@@ -37,12 +37,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.twentygx.tgxlocke.domain.logic.Candidate
 import com.twentygx.tgxlocke.domain.logic.DupesClause
+import com.twentygx.tgxlocke.domain.logic.Drafts
 import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
@@ -104,13 +103,20 @@ fun EncounterSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss
     val slot = place?.slots?.firstOrNull { it.key == slotKey }
     val encounter = state.run.encounter(slotKey)
     var mode by rememberSaveable { mutableStateOf(if (encounter?.speciesId == null) SheetMode.PICK else SheetMode.DETAILS) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = c.surface,
-        shape = LockeShapes.sheet,
+    // The details draft lives here, above both modes, so the sheet knows when closing would lose it.
+    // It is kept as (what it started from, what the player made of it) and carried onto each newer
+    // saved state, so a status tap or an evolution while editing never wipes the typed-in details.
+    val saved = encounter ?: Encounter(slotKey)
+    var edit by remember { mutableStateOf(saved to saved) }
+    val draft = Drafts.rebase(edit.second, edit.first, saved)
+    val dirty = saved.speciesId != null && Drafts.isDirty(draft, saved)
+    val name = saved.nickname.ifBlank { saved.speciesId?.let(state.data::species)?.name ?: "this Pokémon" }
+
+    GuardedSheet(
+        onDismiss = onDismiss,
+        dirty = dirty,
+        discardText = "Your changes to $name haven't been saved.",
     ) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text(state.placeName(slotKey), style = MaterialTheme.typography.headlineSmall)
@@ -127,7 +133,9 @@ fun EncounterSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss
                 state = state,
                 vm = vm,
                 slotKey = slotKey,
-                encounter = encounter ?: Encounter(slotKey),
+                encounter = saved,
+                draft = draft,
+                onDraft = { edit = saved to it },
                 onChangeSpecies = { mode = SheetMode.PICK },
                 onDone = onDismiss,
                 onMarkDead = onMarkDead,
@@ -375,6 +383,8 @@ private fun DetailsContent(
     vm: RunViewModel,
     slotKey: String,
     encounter: Encounter,
+    draft: Encounter,
+    onDraft: (Encounter) -> Unit,
     onChangeSpecies: () -> Unit,
     onDone: () -> Unit,
     onMarkDead: () -> Unit,
@@ -382,7 +392,6 @@ private fun DetailsContent(
     val c = Locke.colors
     val run = state.run
     val species = encounter.speciesId?.let(state.data::species)
-    var draft by remember(encounter) { mutableStateOf(encounter) }
     var evolving by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     val refNav = LocalReferenceNav.current
@@ -470,11 +479,11 @@ private fun DetailsContent(
             }
         }
         if (encounter.speciesId != null) {
-            item { DetailFields(state, species, draft, onChange = { draft = it }) }
+            item { DetailFields(state, species, draft, onChange = onDraft) }
             item {
                 Button(
                     onClick = {
-                        vm.edit { r, now -> EncounterEdits.update(r, slotKey, now) { draft } }
+                        vm.edit { r, now -> EncounterEdits.update(r, slotKey, now) { saved -> Drafts.applyDetails(saved, draft) } }
                         onDone()
                     },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).heightIn(min = 56.dp),

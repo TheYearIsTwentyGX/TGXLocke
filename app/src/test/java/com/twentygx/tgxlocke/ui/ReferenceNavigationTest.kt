@@ -5,13 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.twentygx.tgxlocke.domain.data
@@ -20,6 +23,7 @@ import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.newRun
 import com.twentygx.tgxlocke.domain.ok
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +95,104 @@ class ReferenceNavigationTest {
         back()
         // The picker is still open, ready to log what the player found.
         waitFor { compose.onAllNodes(hasContentDescription("Open Caterpie in the Dex")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun aTeamMemberOpensItsDetailsAndTheDexAndBackWalksHome() {
+        start()
+        compose.onNodeWithText("Party").performClick()
+        waitFor { shown("Team analysis") }
+        // A tap on the card opens the read-only details, not the edit sheet.
+        compose.onAllNodesWithText("Pidgey").onFirst().performClick()
+        waitFor { shown("Traits") }
+        compose.onNodeWithText("Met at Route 1, level 3").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithText("Save details").fetchSemanticsNodes().isEmpty())
+
+        // Dex entry opens the species on top; Back returns to the details, then the party.
+        compose.onNodeWithText("Dex entry").performClick()
+        waitFor { shown("National Dex 016") }
+        back()
+        waitFor { shown("Traits") }
+        back()
+        waitFor { shown("Team analysis") && !shown("Traits") }
+    }
+
+    @Test fun theDetailsLevelUpButtonGoesThroughTheRulesAndUndo() {
+        start()
+        compose.onNodeWithText("Party").performClick()
+        waitFor { shown("Team analysis") }
+        compose.onAllNodesWithText("Pidgey").onFirst().performClick()
+        waitFor { shown("Level up to 4") }
+        compose.onNodeWithText("Level up to 4").performClick()
+        waitFor { shown("Level up to 5") }
+        // The snackbar offers the step back.
+        waitFor { shown("Undo") }
+        compose.onNodeWithText("Undo").performClick()
+        waitFor { shown("Level up to 4") }
+    }
+
+    @Test fun theTeamCardLevelsUpInOneTap() {
+        start()
+        compose.onNodeWithText("Party").performClick()
+        waitFor { shown("Team analysis") }
+        compose.onNodeWithContentDescription("Level up Pidgey").performClick()
+        // Pidgey was met at 3; one tap makes it 4 and says so.
+        waitFor { shown("Pidgey is level 4.") }
+    }
+
+    @Test fun editingFromDetailsAsksBeforeThrowingChangesAway() {
+        start()
+        compose.onNodeWithText("Party").performClick()
+        waitFor { shown("Team analysis") }
+        compose.onAllNodesWithText("Pidgey").onFirst().performClick()
+        waitFor { shown("Traits") }
+        compose.onNodeWithText("Edit").performClick()
+        waitFor { sheetOpen() }
+
+        // With nothing changed, Back closes the sheet at once.
+        sheetBack()
+        waitFor { !sheetOpen() }
+
+        compose.onNodeWithText("Edit").performClick()
+        waitFor { sheetOpen() }
+        compose.onNode(hasText("Nickname", substring = true) and hasSetTextAction()).performTextInput("Gale")
+        compose.waitForIdle()
+        // Typing alone never asks.
+        assertTrue(!shown("Discard changes?"))
+
+        // A tap on the scrim asks instead of closing. (Its middle is under the sheet, so tap it by its action.)
+        compose.onNodeWithContentDescription("Close sheet").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor { shown("Discard changes?") }
+        compose.onNodeWithText("Keep editing").performClick()
+        waitFor { !shown("Discard changes?") }
+        assertTrue(sheetOpen())
+
+        sheetBack()
+        waitFor { shown("Discard changes?") }
+        compose.onNodeWithText("Keep editing").performClick()
+        waitFor { !shown("Discard changes?") }
+        // Still open, with the typing intact.
+        assertTrue(sheetOpen() && shown("Gale"))
+
+        sheetBack()
+        waitFor { shown("Discard changes?") }
+        compose.onNodeWithText("Discard").performClick()
+        waitFor { !sheetOpen() }
+        // Nothing was saved.
+        assertTrue(compose.onAllNodesWithText("Gale").fetchSemanticsNodes().isEmpty())
+    }
+
+    private fun sheetOpen() = compose.onAllNodes(hasText("Nickname", substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    /** The system Back gesture, as the sheet's own window receives it. */
+    private fun sheetBack() {
+        compose.runOnUiThread {
+            // The newest shown window that is a bottom sheet (an alert dialog is a window too).
+            val sheet = org.robolectric.shadows.ShadowDialog.getShownDialogs()
+                .filterIsInstance<androidx.activity.ComponentDialog>()
+                .last { it.isShowing && it.javaClass.name.contains("BottomSheet") }
+            sheet.onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitForIdle()
     }
 
     @Test fun dexTabSearchOpensAPokemonAndBackKeepsTheSearch() {

@@ -274,7 +274,7 @@ private fun NextMovePanel(state: RunState, species: Species, level: Int, nextLev
 }
 
 @Composable
-private fun BaseStatsBlock(species: Species) {
+internal fun BaseStatsBlock(species: Species) {
     val c = Locke.colors
     val stats = species.baseStats
     Panel {
@@ -303,7 +303,7 @@ private fun BaseStatsBlock(species: Species) {
 }
 
 @Composable
-private fun EvolutionRow(
+internal fun EvolutionRow(
     state: RunState,
     from: Species,
     other: Species,

@@ -15,10 +15,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +62,10 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
     var location by rememberSaveable { mutableStateOf(state.placeName(slotKey)) }
     var level by rememberSaveable { mutableStateOf(encounter.level?.toString().orEmpty()) }
     var epitaph by rememberSaveable { mutableStateOf<String?>(null) }
+    // The sheet opens filled in from the run; anything the player changes from that is worth asking about.
+    val form = listOf(cause, bossId, opponent, opponentSpecies, location, level, epitaph)
+    val opened = rememberSaveable { form.map { it?.toString() } }
+    val dirty = form.map { it?.toString() } != opened
 
     val boss = bossId?.let(state.data::boss)
     val opponentSpeciesMatch = state.data.species.firstOrNull { it.name.equals(opponentSpecies.trim(), true) }
@@ -77,12 +79,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
     )
     val autoEpitaph = Epitaphs.generate(name, draft, opponentSpeciesMatch?.name ?: opponentSpecies.trim().ifBlank { null })
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.surface,
-        shape = LockeShapes.sheet,
-    ) {
+    GuardedSheet(onDismiss = onDismiss, dirty = dirty, discardText = "What you wrote about $name's death won't be kept.") {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),

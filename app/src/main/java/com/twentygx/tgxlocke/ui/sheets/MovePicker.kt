@@ -75,7 +75,9 @@ internal fun MoveField(
             shape = LockeShapes.sheet,
             containerColor = c.surface,
         ) {
-            MovePickerContent(data, index, moveId, suggestions, level, onPick = { open = false; onChange(it) })
+            Column(Modifier.keepScrollInSheet()) {
+                MovePickerContent(data, index, moveId, suggestions, level, onPick = { open = false; onChange(it) })
+            }
         }
     }
 }

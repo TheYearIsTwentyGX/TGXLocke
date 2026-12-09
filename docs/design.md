@@ -111,10 +111,20 @@ The status sits beside the species as a `StatusLabel` in the same colour. A row 
   - An empty slot opens on the picker. The order is: gate pills ("Need Old Rod", tap to mark it as obtained), the search field, then species rows sorted reachable first and dupes last. Each row shows its method, rate, "% now" (odds after dupes) and levels.
   - Choosing a species raises the status bar. A wide primary button picks the slot's natural status (Captured, Received for gifts and the starter, Traded for trades), next to Missed. Under them are text buttons for the other statuses and "Plan it". One tap logs the encounter and closes the sheet.
   - A filled slot opens on its details: status pills, team, evolve and death actions, nickname, levels, gender, ability, nature, held item, four moves and Save details.
+  - The typed-in details are a draft until Save details. A status tap or an evolution while editing keeps the draft: fields the player changed stay, the rest follow the saved Pokémon (`Drafts.rebase`).
+- **Guarded sheets** (`sheets/GuardedSheet.kt`). The encounter, death and end-attempt sheets hold drafts. With unsaved changes (`Drafts.isDirty`), a swipe down, a scrim tap or Back stops and asks "Discard changes?" (Discard in berry, Keep editing as the way out). With nothing to lose they close at once. Lists inside a sheet never drag it: scrolling past the top of a form stays in the form, and only a drag on the handle or the sheet's top moves it. Run settings asks the same way before leaving an unsaved run name. Render: `docs/screenshots/discard-{light,dark}.png`.
 - **Move picker** (`sheets/MovePicker.kt`). A move slot opens a sheet listing every move the Pokémon could know, each once, with its ways of learning it ("Lv 22, TM"): level-up moves reached by now (latest first), upcoming ones (drawn quieter), pre-evolution moves, then TM/HM, tutor and egg moves. Searching also finds any other move; text matching none can be kept as typed.
 - **Death sheet**. It records the cause (Boss, Trainer, Wild or Other), the opponent, the place, the level and an epitaph. The epitaph writes itself until the player edits it. Its button is berry-coloured.
 - **Pills** (`FilterPill`, `PillSegments`). Unselected pills are outlined in surface; the selected pill is filled pine (lineStrong) with ground-coloured text. They are never tinted primary.
 - **Settings rows** (`ToggleRow`, `ChoiceRow`, `ActionRow`, `GroupHeading`). The whole row is the touch target (56dp minimum). Group headings use leaf `titleMedium` and have no divider lines.
+
+## Team cards and the Pokémon screen
+
+Code: `ui/party/PartyTab.kt`, `ui/party/PokemonScreen.kt`, `ui/party/LevelControls.kt`. Logic: `domain/logic/QuickLevel.kt`. Renders: `docs/screenshots/{party,pokemon,pokemon-dead}-{light,dark}.png`.
+
+- **Level figure.** A level is a condensed numeral. With caps on, the next cap follows it as a small gold "/14". The numeral turns gold at or over a soft cap, berry over a hard cap.
+- **Quick level button.** Each team card ends in a 48dp ring with "+1". A tap levels up; a long press takes a level back. A hard cap refuses a step past the cap (the ring is drawn muted, and a tap says why). A soft cap allows it, and the Undo snackbar says it went over. When the next level teaches a move or reaches an evolution level, the card says so in leaf: "Learns Vine Whip at 10". Levelling writes no journal entry, so the timeline isn't flooded.
+- **Pokémon screen.** A tap on a team, box or graveyard card opens it read-only. Order: header (name, species, "Dex entry"), sprite with types, status and where it was met, the level set big against the cap, a berry panel if it died, then *Traits* (nature with its stat change, ability with its description, gender, held item), *Moves*, *Learns next* (the next three level-up moves), *Evolution*, *Base stats* and its own *Journal*. The bottom bar is for the thumb: Edit (the encounter sheet), −1, and a leaf "Level up to 14", with what that level brings above it. A dead Pokémon's bar has Edit only, and its cap, upcoming moves and evolution are left out.
 
 ## Encounter lockout
 

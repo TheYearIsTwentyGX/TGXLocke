@@ -90,6 +90,9 @@ object Journal {
         return if (entries.isEmpty()) next else next.copy(journal = next.journal + entries)
     }
 
+    /** One Pokémon's story: the entries for its slot, oldest first. */
+    fun about(run: Run, slotKey: String): List<JournalEntry> = run.journal.filter { it.slotKey == slotKey }
+
     /** The opening entry of a run, or of a new attempt. */
     fun started(run: Run, data: GameData, now: Long): JournalEntry {
         val starter = run.starter?.let(data::species)?.name

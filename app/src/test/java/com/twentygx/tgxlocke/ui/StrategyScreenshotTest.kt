@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -42,6 +43,8 @@ import com.twentygx.tgxlocke.ui.calc.CalcStart
 import com.twentygx.tgxlocke.ui.calc.DamageCalcPanel
 import com.twentygx.tgxlocke.ui.components.PillSegments
 import com.twentygx.tgxlocke.ui.journal.JournalContent
+import com.twentygx.tgxlocke.ui.party.PokemonContent
+import com.twentygx.tgxlocke.ui.sheets.DiscardDialog
 import com.twentygx.tgxlocke.ui.settings.BackupsContent
 import com.twentygx.tgxlocke.ui.sheets.MovePickerContent
 import com.twentygx.tgxlocke.ui.theme.Locke
@@ -177,6 +180,34 @@ class StrategyScreenshotTest {
 
     @Test fun movePickerLight() { enabled(); movePicker(false) }
     @Test fun movePickerDark() { enabled(); movePicker(true) }
+
+    private fun pokemon(dark: Boolean, key: String, name: String) {
+        val s = stateOf(sample())
+        shoot(name, dark) { PokemonContent(s, key, onBack = {}, onEdit = {}, onLevel = {}, now = now) }
+    }
+
+    @Test fun pokemonLight() { enabled(); pokemon(false, "route_1", "pokemon") }
+    @Test fun pokemonDark() { enabled(); pokemon(true, "route_1", "pokemon") }
+    @Test fun pokemonDeadLight() { enabled(); pokemon(false, "route_4", "pokemon-dead") }
+    @Test fun pokemonDeadDark() { enabled(); pokemon(true, "route_4", "pokemon-dead") }
+
+    /** The question every guarded sheet asks before it drops a draft. */
+    private fun discard(dark: Boolean) {
+        compose.setContent {
+            TgxLockeTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
+                Box(Modifier.fillMaxSize().background(Locke.colors.ground))
+                DiscardDialog("Your changes to Sprout haven't been saved.", onKeep = {}, onDiscard = {})
+            }
+        }
+        compose.waitForIdle()
+        val dir = File(System.getProperty("tgx.screenshotDir") ?: "build/screenshots").apply { mkdirs() }
+        File(dir, "discard-${if (dark) "dark" else "light"}.png").outputStream().use {
+            compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    @Test fun discardLight() { enabled(); discard(false) }
+    @Test fun discardDark() { enabled(); discard(true) }
 
     private fun backups(dark: Boolean) {
         val runs = listOf(BackupRunInfo("a", "Kanto, take two", now, 2, 9), BackupRunInfo("b", "Hardcore attempt", now - 40 * hour, 1, 3))
