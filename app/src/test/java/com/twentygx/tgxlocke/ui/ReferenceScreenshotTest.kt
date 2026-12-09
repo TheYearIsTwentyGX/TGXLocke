@@ -101,9 +101,12 @@ class ReferenceScreenshotTest {
 
     @Test fun dexLight() = both("dex") { DexContent(it, PaddingValues(), noop) }
     @Test fun dexDark() { enabled(); shoot("dex", true) { DexContent(it, PaddingValues(), noop) } }
-    @Test fun tmsLight() = both("tms") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.TMS, setOf("tm28", "tm10")) }
-    @Test fun tmsDark() { enabled(); shoot("tms", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.TMS, setOf("tm28", "tm10")) } }
+    @Test fun tmsLight() = both("tms") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.TMS, setOf("tm28@cerulean_city")) }
+    @Test fun tmsDark() { enabled(); shoot("tms", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.TMS, setOf("tm28@cerulean_city")) } }
     @Test fun hiddenLight() = both("hidden") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.HIDDEN) }
+    @Test fun hiddenDark() { enabled(); shoot("hidden", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.HIDDEN) } }
+    @Test fun hmsLight() = both("hms") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.HMS) }
+    @Test fun hmsDark() { enabled(); shoot("hms", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.HMS) } }
     @Test fun keysLight() = both("keys") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.ENCOUNTER_KEYS) }
     @Test fun keysDark() { enabled(); shoot("keys", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.ENCOUNTER_KEYS) } }
 }

@@ -82,6 +82,7 @@ internal object GameDataMapper {
             storyFlags = flags,
             itemNames = f.items.items.associate { it.id to it.name },
             abilityNames = f.abilities.abilities.associate { it.id to it.name },
+            areaNames = f.locations.locations.flatMap { it.areas }.associate { it.id to it.name },
             machines = machines,
             itemLocations = f.itemLocations.itemLocations.map(::itemLocation),
             starters = g.starters,
