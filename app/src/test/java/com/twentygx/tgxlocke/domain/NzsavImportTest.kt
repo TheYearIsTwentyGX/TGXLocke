@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.domain
 
+import com.twentygx.tgxlocke.domain.logic.Journal
 import com.twentygx.tgxlocke.domain.logic.NzsavImport
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RunImportException
@@ -7,6 +8,7 @@ import com.twentygx.tgxlocke.domain.model.DeathCause
 import com.twentygx.tgxlocke.domain.model.DupesMode
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.JournalKind
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,6 +76,15 @@ class NzsavImportTest {
             run.victories.keys,
         )
         assertEquals(listOf("starter", "route_1", "viridian_forest"), run.victories.getValue("brock").teamSlotKeys)
+    }
+
+    @Test
+    fun `the journal is rebuilt and ends with the import`() {
+        val last = run.journal.last()
+        assertEquals(JournalKind.IMPORTED, last.kind)
+        assertEquals("Imported from nuzlocke.app", Journal.describe(last, data))
+        assertTrue(run.journal.any { it.kind == JournalKind.DIED && it.slotKey == "mt_moon" })
+        assertTrue(run.attemptHistory.isEmpty()) // one attempt: nothing finished yet
     }
 
     @Test
