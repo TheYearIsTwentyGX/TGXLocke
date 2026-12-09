@@ -5,7 +5,10 @@ import com.twentygx.tgxlocke.domain.model.DeathCause
 
 object Epitaphs {
     /** A plain default epitaph the player can rewrite. */
-    fun generate(name: String, death: Death, opponentSpecies: String?): String {
+    fun generate(name: String, death: Death, opponentSpecies: String?): String = "$name. ${how(death, opponentSpecies)}"
+
+    /** How it ended, as a sentence without the Pokémon's name: "Fell to Brock's Onix at Pewter City, level 12." */
+    fun how(death: Death, opponentSpecies: String?): String {
         val foe = listOfNotNull(
             death.opponentName.takeIf { it.isNotBlank() }?.let { if (opponentSpecies != null) "$it's" else it },
             opponentSpecies,
@@ -17,6 +20,6 @@ object Epitaphs {
         }
         val where = death.locationName.takeIf { it.isNotBlank() }?.let { " at $it" }.orEmpty()
         val level = death.level?.let { ", level $it" }.orEmpty()
-        return "$name. $how$where$level."
+        return "$how$where$level."
     }
 }

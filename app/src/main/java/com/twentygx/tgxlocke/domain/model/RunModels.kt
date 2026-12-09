@@ -100,6 +100,10 @@ data class Run(
     val subAreaOverrides: Map<String, SubAreaMode> = emptyMap(),
     /** Gate tokens the player has marked as done (`item:old_rod`, `flag:national_dex`). Badges also come from beaten bosses. */
     val obtained: Set<String> = emptySet(),
+    /** The run's timeline, oldest first. Written by `Journal.record` after each edit. */
+    val journal: List<JournalEntry> = emptyList(),
+    /** Finished attempts, oldest first. The running attempt is [attempts]. */
+    val attemptHistory: List<AttemptRecord> = emptyList(),
 ) {
     fun encounter(key: String): Encounter? = encounters[key]
 

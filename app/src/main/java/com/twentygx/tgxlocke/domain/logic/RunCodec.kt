@@ -19,7 +19,7 @@ class RunImportException(message: String) : Exception(message)
 
 object RunCodec {
     const val FORMAT = "tgxlocke-run"
-    const val VERSION = 1
+    const val VERSION = RunMigrations.CURRENT
 
     private val json = Json {
         prettyPrint = true
@@ -40,7 +40,7 @@ object RunCodec {
         }
         if (file.format != FORMAT) throw RunImportException("This file is not a TGXLocke run export.")
         if (file.version > VERSION) throw RunImportException("This run was exported by a newer TGXLocke. Update the app to import it.")
-        return file.run
+        return RunMigrations.toCurrent(file.run, file.version)
     }
 
     /** A file name for the export: the run name, made safe for a file system. */

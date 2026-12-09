@@ -3,6 +3,7 @@ package com.twentygx.tgxlocke.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.twentygx.tgxlocke.di.AppContainer
+import com.twentygx.tgxlocke.domain.logic.BackupReason
 import com.twentygx.tgxlocke.domain.logic.RunCodec
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.RunImportException
@@ -58,7 +59,11 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
         repo.update(id) { it.copy(name = name.trim().ifEmpty { it.name }, updatedAt = now) }
     }
 
-    fun delete(id: String) = viewModelScope.launch { repo.delete(id) }
+    fun delete(id: String) = viewModelScope.launch {
+        container.backups.snapshot(BackupReason.BEFORE_DELETE)
+        container.undo.clear(id)
+        repo.delete(id)
+    }
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { repo.updateSettings { it.copy(theme = mode) } }
 
@@ -71,6 +76,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
             updatedAt = container.clock(),
         )
         container.gameData.load(run.gameId)
+        container.backups.snapshot(BackupReason.BEFORE_IMPORT)
         repo.save(run)
         repo.setActive(run.id)
         Result.success(run)
