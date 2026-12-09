@@ -180,7 +180,8 @@ fun LocationContent(
             item { GroupHeading("Trainers (${trainers.size})") }
             item {
                 Panel {
-                    trainers.take(12).forEach { t ->
+                    var all by rememberSaveable { mutableStateOf(false) }
+                    (if (all) trainers else trainers.take(12)).forEach { t ->
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -196,8 +197,10 @@ fun LocationContent(
                             Text("Lv ${t.maxLevel}", style = MaterialTheme.typography.titleMedium.copy(fontFamily = ArchivoCondensed), color = c.ink)
                         }
                     }
-                    if (trainers.size > 12) {
-                        Text("and ${trainers.size - 12} more, the strongest first", Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+                    if (!all && trainers.size > 12) {
+                        TextButton(onClick = { all = true }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                            Text("Show all ${trainers.size} trainers", color = Locke.colors.leaf)
+                        }
                     }
                 }
             }

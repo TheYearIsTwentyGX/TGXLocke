@@ -290,7 +290,7 @@ private fun MonRow(mons: List<ArchivedMon>, s: RunState, label: String, dimmed: 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            mons.take(12).forEach { m ->
+            mons.forEach { m ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     DexToken(s.data.species(m.speciesId), size = 26.dp, dimmed = dimmed)
                     Text(m.nickname.ifBlank { s.data.species(m.speciesId)?.name.orEmpty() }, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
