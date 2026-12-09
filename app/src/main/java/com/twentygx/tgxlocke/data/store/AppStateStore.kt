@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStoreFile
+import com.twentygx.tgxlocke.domain.logic.RunMigrations
 import com.twentygx.tgxlocke.domain.model.AppSettings
 import com.twentygx.tgxlocke.domain.model.Run
 import com.twentygx.tgxlocke.domain.repo.RunRepository
@@ -28,6 +29,8 @@ data class AppState(
     val runs: List<Run> = emptyList(),
     val activeRunId: String? = null,
     val settings: AppSettings = AppSettings(),
+    /** [RunMigrations.CURRENT] when written. A file without it predates versioning and is version 1. */
+    val formatVersion: Int = 1,
 )
 
 internal val StoreJson = Json {
@@ -39,14 +42,19 @@ object AppStateSerializer : Serializer<AppState> {
     override val defaultValue: AppState = AppState()
 
     override suspend fun readFrom(input: InputStream): AppState = try {
-        StoreJson.decodeFromString(AppState.serializer(), input.readBytes().decodeToString())
+        migrate(StoreJson.decodeFromString(AppState.serializer(), input.readBytes().decodeToString()))
     } catch (e: SerializationException) {
         throw CorruptionException("Unreadable app state", e)
     }
 
     override suspend fun writeTo(t: AppState, output: OutputStream) {
-        output.write(StoreJson.encodeToString(AppState.serializer(), t).encodeToByteArray())
+        output.write(StoreJson.encodeToString(AppState.serializer(), t.copy(formatVersion = RunMigrations.CURRENT)).encodeToByteArray())
     }
+
+    /** Brings a state read from disk (or a backup) up to the current format. */
+    fun migrate(state: AppState): AppState =
+        if (state.formatVersion >= RunMigrations.CURRENT) state
+        else state.copy(runs = state.runs.map { RunMigrations.toCurrent(it, state.formatVersion) }, formatVersion = RunMigrations.CURRENT)
 }
 
 fun appStateStore(context: Context): DataStore<AppState> = DataStoreFactory.create(

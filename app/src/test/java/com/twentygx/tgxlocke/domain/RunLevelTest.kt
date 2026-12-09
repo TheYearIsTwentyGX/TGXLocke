@@ -162,7 +162,7 @@ class RunCodecTest {
 
     @Test
     fun `files from a newer version ask for an update`() {
-        val future = RunCodec.encode(newRun(), 1).replace("\"version\": 1", "\"version\": 99")
+        val future = RunCodec.encode(newRun(), 1).replace("\"version\": ${RunCodec.VERSION}", "\"version\": 99")
         val e = assertThrows(RunImportException::class.java) { RunCodec.decode(future) }
         assertTrue(e.message!!.contains("newer"))
     }

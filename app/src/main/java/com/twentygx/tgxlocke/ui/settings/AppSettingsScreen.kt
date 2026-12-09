@@ -30,7 +30,7 @@ import com.twentygx.tgxlocke.ui.theme.Locke
 import kotlinx.coroutines.launch
 
 @Composable
-fun AppSettingsScreen(app: AppViewModel, onBack: () -> Unit, onImported: (String) -> Unit) {
+fun AppSettingsScreen(app: AppViewModel, onBack: () -> Unit, onImported: (String) -> Unit, onBackups: () -> Unit = {}) {
     val c = Locke.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -60,6 +60,8 @@ fun AppSettingsScreen(app: AppViewModel, onBack: () -> Unit, onImported: (String
         importError?.let {
             Text(it, color = c.berry, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 20.dp))
         }
+        GroupHeading("Safety")
+        ActionRow("Backups", onClick = onBackups, detail = "Automatic snapshots of all your runs on this phone. Restore a run, or everything.")
         GroupHeading("Game data")
         Text(
             "LeafGreen data in this build is a small sample: Pallet Town to Cerulean City, plus Pokémon Tower, with the bosses along the way. The full game is on its way.",

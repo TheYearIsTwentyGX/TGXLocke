@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.twentygx.tgxlocke.di.AppContainer
 import com.twentygx.tgxlocke.domain.logic.Edit
+import com.twentygx.tgxlocke.domain.logic.Journal
 import com.twentygx.tgxlocke.domain.logic.LevelCap
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RouteEntry
+import com.twentygx.tgxlocke.domain.logic.UndoStep
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Run
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,21 +59,59 @@ class RunViewModel(private val runId: String, private val container: AppContaine
     /** The slot key just logged, so its node can play the stamp. */
     val stamped: StateFlow<String?> = _stamped.asStateFlow()
 
-    /** An edit the rules may refuse; a refusal becomes a message and changes nothing. */
+    private val _undoOffers = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /** One label per edit that changed the run, for a snackbar with an Undo button. */
+    val undoOffers: SharedFlow<String> = _undoOffers.asSharedFlow()
+
+    /** The edit Undo would take back, for screens that show a standing Undo. */
+    val undoLabel: Flow<String?> = container.undo.top(runId)
+
+    /**
+     * An edit the rules may refuse; a refusal becomes a message and changes nothing. An accepted
+     * edit is journaled, remembered for undo and offered back to the player.
+     */
     fun edit(stampKey: String? = null, block: (Run, Long) -> Edit) {
         viewModelScope.launch {
             var rejection: String? = null
+            var step: UndoStep? = null
             val now = container.clock()
+            val current = state.value
             container.runs.update(runId) { run ->
                 when (val result = block(run, now)) {
-                    is Edit.Ok -> result.run
+                    is Edit.Ok -> {
+                        val next = current?.let { s -> Journal.record(run, result.run, s.data, now) { s.placesByKey[it]?.name } } ?: result.run
+                        if (next != run) step = UndoStep(undoLabel(run, next, current?.data), run, next)
+                        next
+                    }
                     is Edit.Rejected -> {
                         rejection = result.reason
                         run
                     }
                 }
             }
+            step?.let {
+                container.undo.push(it)
+                _undoOffers.emit(it.label)
+            }
             rejection?.let { _messages.emit(it) } ?: stampKey?.let { _stamped.value = it }
+        }
+    }
+
+    private fun undoLabel(before: Run, after: Run, data: GameData?): String {
+        val added = after.journal.drop(before.journal.size)
+        val first = added.firstOrNull() ?: return "Saved"
+        val text = if (data != null) Journal.describe(first, data) else "Saved"
+        return if (added.size > 1) "$text, and ${added.size - 1} more" else text
+    }
+
+    /** Takes back the latest edit, unless the run has changed since. */
+    fun undo() {
+        viewModelScope.launch {
+            var restored = false
+            container.runs.update(runId) { current ->
+                container.undo.undo(current)?.also { restored = true } ?: current
+            }
+            _messages.emit(if (restored) "Undone" else "That change can't be undone any more.")
         }
     }
 

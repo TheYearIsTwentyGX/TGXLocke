@@ -244,7 +244,7 @@ object RunEdits {
         now: Long,
     ): Run {
         val run = Run(id = id, name = name.trim().ifEmpty { "${data.game.name} Nuzlocke" }, gameId = gameId, ruleset = ruleset, createdAt = now, updatedAt = now)
-        if (starterSpeciesId == null) return run
-        return (setStarter(run, starterSpeciesId, data, now) as? Edit.Ok)?.run ?: run
+        val started = if (starterSpeciesId == null) run else (setStarter(run, starterSpeciesId, data, now) as? Edit.Ok)?.run ?: run
+        return started.copy(journal = listOf(Journal.started(started, data, now)))
     }
 }

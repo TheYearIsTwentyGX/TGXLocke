@@ -21,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,6 +69,16 @@ fun PartyTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp)) {
         item(key = "header") { RunHeader(state, actions) }
+        item(key = "tools") {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = actions.openAnalysis, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = LockeShapes.slot) {
+                    Text("Team analysis", color = Locke.colors.ink, style = MaterialTheme.typography.labelLarge)
+                }
+                OutlinedButton(onClick = actions.openJournal, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = LockeShapes.slot) {
+                    Text("Journal", color = Locke.colors.ink, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
         item(key = "tabs") {
             PillSegments(
                 options = PartyView.entries,

@@ -124,6 +124,17 @@ Code: `ui/reference/`. Logic: `domain/logic/Pokedex.kt`, `LocationReference.kt`,
 - **Place screen** (route row's info button, or "Encounter table" in its long-press menu). One panel per method per area. Gates are outlined chips: gold "Needs …" while unmet, leaf "Have …" once met, and an unmet method is drawn at reduced strength with no odds. The *Now* column is the first-encounter odds after the dupes clause removes claimed families and re-scales the rest.
 - Linking: screens open each other through `LocalReferenceNav`, which the nav host provides per run.
 
+## Strategy and safety screens
+
+Code: `ui/analysis`, `ui/bosses`, `ui/calc`, `ui/journal`, `ui/settings/BackupsScreen.kt`, `ui/components/UndoSnackbar.kt`. Logic: `TeamAnalysis.kt`, `BossPrep.kt`, `DamageCalc.kt`, `Journal.kt`, `AttemptHistory.kt`, `UndoHistory.kt`, `BackupPolicy.kt`. Renders: `docs/screenshots/{analysis,analysis-box,boss-brock,boss-misty,calc,journal,journal-attempts,backups}-{light,dark}.png`.
+
+- **Team analysis** (party tab button). A *Team* / *Team and box* pill switch. A summary panel leads with two big figures: shared weaknesses and types nobody hits super-effectively. Below, the defensive matrix: one row per attacking type, one column per Pokémon (sprite ring). Cells are shapes first, then colour: a red `2×`, a pale `½`, a deep green `¼`, a solid `0` for an immunity. The count of weak members sits beside the type, red from two up. "Hits super-effectively" is a wrap of type pills with a count, outlined red when nobody covers the type. Coverage comes from known moves, and falls back to STAB types, which the member row says ("From moves" / "From types").
+- **Boss detail.** Level cap as a big figure. *Who to bring* with a Team / Team and box switch, a verdict per member (good, even, risky), and a "Leave behind" line. Each boss Pokémon is a card: types, ability, held item, moves (type dot, category, power, accuracy), the speed estimate worded "about N" and labelled as an estimate in the footnote, and "Your best answers" with the multiplier, faster or slower, and your `Spe N`. A damaging move opens the damage calculator.
+- **Damage calculator.** Result first (range, % of HP, KO chance, a one-line explanation of why), then attacker, move, defender and conditions. IVs and EVs are three-way pill choices (0, 15, 31 and 0, 100, 252), not free numbers. It opens as a sheet from a boss move or the boss detail screen's "Damage calculator" button, preloaded with the boss as one side.
+- **Journal** (run settings, party tab). A *Timeline* / *Attempts* switch. The timeline is a vertical line of `StatusNode`-style markers (catch dot, death cross, evolution arrow, shiny star, boss tick, attempt diamond), grouped by attempt, with a filter row (All, Catches, Deaths, Bosses). Times read "Yesterday, 15:00" or "7 Dec, 14:00". Attempts shows a card per attempt with how far it got, the team at the end, who fell, and the cause of the wipe in red. An attempt from before history was kept reads "Not recorded".
+- **Backups** (App settings → Safety). A "Back up now" button and a card per snapshot with when, which runs, and why it was taken (automatic, saved by you, before a delete, before an import, before a restore).
+- **Undo.** A snackbar with an Undo action after any edit. The same step is in run settings.
+
 ## Motion
 
 Source: `ui/theme/Motion.kt`. There is one signature moment, and everything else answers the player's input.
@@ -138,7 +149,7 @@ Source: `ui/theme/Motion.kt`. There is one signature moment, and everything else
 
 ## Writing
 
-- Name actions by what happens: "Mark as dead", "Save details", "Start run", "Count a wipe", "Add a place after this".
+- Name actions by what happens: "Mark as dead", "Save details", "Start run", "End attempt", "Add a place after this".
 - Confirmations name the consequence and offer a calm way out: "Keep it".
 - Empty states say what to do next: "The box is empty. Pokémon you catch beyond six land here."
 - Use "Released" in the UI for nuzlocke.app's Trash status. The model keeps `TRASH`.

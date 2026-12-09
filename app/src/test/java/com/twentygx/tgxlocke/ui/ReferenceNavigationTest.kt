@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.ui
 
+import com.twentygx.tgxlocke.TgxLockeApp
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
@@ -13,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
-import com.twentygx.tgxlocke.di.AppContainer
 import com.twentygx.tgxlocke.domain.data
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
@@ -38,7 +38,7 @@ class ReferenceNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun start() {
-        val container = AppContainer(ApplicationProvider.getApplicationContext())
+        val container = ApplicationProvider.getApplicationContext<TgxLockeApp>().container
         runBlocking {
             var run = newRun(starter = "bulbasaur")
             run = EncounterEdits.log(run, "route_1", "pidgey", EncounterStatus.CAPTURED, 2, 3).ok()

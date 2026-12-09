@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twentygx.tgxlocke.ui.bosses.BossesTab
+import com.twentygx.tgxlocke.ui.components.UndoSnackbarEffect
 import com.twentygx.tgxlocke.ui.party.PartyTab
 import com.twentygx.tgxlocke.ui.reference.DexIcon
 import com.twentygx.tgxlocke.ui.reference.DexTab
@@ -48,6 +49,8 @@ class RunActions(
     val openBoss: (String) -> Unit,
     val switchRun: () -> Unit,
     val runSettings: () -> Unit,
+    val openAnalysis: () -> Unit = {},
+    val openJournal: () -> Unit = {},
 )
 
 @Composable
@@ -56,6 +59,8 @@ fun RunHomeScreen(
     onSwitchRun: () -> Unit,
     onOpenBoss: (String) -> Unit,
     onRunSettings: () -> Unit,
+    onAnalysis: () -> Unit = {},
+    onJournal: () -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val c = Locke.colors
@@ -64,6 +69,7 @@ fun RunHomeScreen(
     var deathKey by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    UndoSnackbarEffect(vm, snackbar)
 
     val s = state
     if (s == null) {
@@ -75,6 +81,8 @@ fun RunHomeScreen(
         openBoss = onOpenBoss,
         switchRun = onSwitchRun,
         runSettings = onRunSettings,
+        openAnalysis = onAnalysis,
+        openJournal = onJournal,
     )
 
     Scaffold(

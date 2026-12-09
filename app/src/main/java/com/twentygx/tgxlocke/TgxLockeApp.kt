@@ -8,6 +8,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class TgxLockeApp : Application() {
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     lateinit var container: AppContainer
         private set
 
@@ -19,5 +21,6 @@ class TgxLockeApp : Application() {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             container.gameData.games().firstOrNull()?.let { runCatching { container.gameData.load(it.id) } }
         }
+        container.backups.start(appScope)
     }
 }
