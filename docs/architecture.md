@@ -12,7 +12,7 @@ ui (Compose, ViewModels)  ->  domain/logic (pure rules)  ->  domain/model
 - **domain/model** has two halves:
   - Static game data (`GameModels.kt`), shaped after `docs/data-schema.md`.
   - User data (`RunModels.kt`, `Ruleset.kt`), which is `@Serializable` and is the export format.
-- **domain/logic** is pure Kotlin with no Android imports. Every edit takes a `Run` and returns a new one, or `Edit.Rejected(reason)` when a rule refuses it: permadeath, a full team. The reason is a sentence fit to show the player. That makes the rules unit-testable against `FakeLeafGreen.data` (`app/src/test`).
+- **domain/logic** is pure Kotlin with no Android imports. Every edit takes a `Run` and returns a new one, or `Edit.Rejected(reason)` when a rule refuses it: permadeath, a full team. The reason is a sentence fit to show the player. That makes the rules unit-testable against the real LeafGreen data (the `data` fixture in `app/src/test`, read from the repo's `data/` folder).
 - **ui**:
   - `RunViewModel(runId)` turns the stored run into a `RunState`: the run, its game data, the built route, a slot-to-place index and the next level cap. Rebuilding is cheap, and the state is rebuilt on every change.
   - Screens send edits as lambdas (`vm.edit { run, now -> … }`). The view model applies each one atomically through `RunRepository.update` and surfaces any rejection as a snackbar.
@@ -31,16 +31,16 @@ Revisit this if runs grow past a few hundred KB, or if the app needs cross-run q
 
 ## Game data
 
-`GameDataRepository.load(gameId)` returns a `GameData`. It is backed today by `FakeGameDataRepository`, which serves `FakeLeafGreen`. That file is a generated slice of `data/games/leafgreen` at schema v1, so its ids, gates, areas, specials and boss variants are the real ones.
+`GameDataRepository.load(gameId)` returns a `GameData`, built from the generated JSON (`docs/data-schema.md`):
 
-Wiring in the real JSON takes four steps:
-
-1. Bundle `data/` as assets, for example with a `sourceSets.main.assets.srcDir` pointing at the repo's `data/`.
-2. Write `JsonGameDataRepository`, which decodes the files listed in `game.json.files`. It maps:
-   - `species.json` to `Species`, with `female_percent` going to `GenderRule.fromFemalePercent`.
-   - `encounters.json` methods to `Area.wild`, with each method's `requires` plus the table's `requires`.
-   - `special_encounters.json` to `SpecialEncounter`, with `species` or `species_options` as `speciesOptions`.
-   - `bosses.json` variants, through `trainers.json` parties, to `BossVariant`.
-   - `learnsets.json` machines, through `shared/gen3/machines.json`, to move ids.
-3. Cache parsed `GameData` per game id. Parsing is suspend and runs off the main thread.
-4. Swap it into `AppContainer`. Keep `FakeLeafGreen` for tests.
+- **Packaging.** The `bundleGameData` Gradle task syncs `data/games/<id>/**` and `data/shared/**` into `build/generated/gameData`. That folder is registered as a generated assets dir for every variant, so the APK holds the contract's own paths (`games/leafgreen/species.json`, `shared/gen3/moves.json`, `games/leafgreen/sprites/icon/bulbasaur.png`). Only the games in `-Ptgx.games` are bundled (default `leafgreen`; FireRed is a preview).
+- **Loading.** `JsonGameDataRepository` reads through a `GameDataSource`: `AssetGameDataSource` in the app, `FileGameDataSource` over the repo's `data/` in tests. It decodes a game's 14 files in parallel on `Dispatchers.Default` with kotlinx.serialization (`data/json/Dtos.kt`, unknown keys ignored). It caches the result per game id and shares an in-flight parse with concurrent callers. `TgxLockeApp` starts the parse at launch, so the run screen usually finds it cached. On the JVM, LeafGreen parses in about 180ms cold and about 20ms warm (`JsonGameDataRepositoryTest`).
+- **Mapping** (`GameDataMapper`, pure):
+  - `species.json` maps to `Species`, with `female_percent` going to `GenderRule`, plus base stats and sprite paths.
+  - `encounters.json` methods map to `Area.wild`. Each entry's `requires` is the method's gate, plus the table's, plus the area's own (Seafoam B3F needs Strength). The location's gate stays on `Location.requires`. Tables gated by an `unobtainable` story flag (Altering Cave's Mystery Gift sets) are dropped.
+  - `special_encounters.json` maps to `SpecialEncounter`, with `species` or `species_options` as `speciesOptions`.
+  - `bosses.json` variants map through `trainers.json` parties to `BossVariant`.
+  - `learnsets.json` machines map through `shared/gen3/machines.json` to move ids.
+  - `types.json` gives `GameData.typeChart`.
+  - The `???` type has no `PokemonType`, so Curse is shown as Ghost.
+- **Sprites.** `DexToken` draws `Species.iconSprite`, or `frontSprite` from 48dp up, through `SpriteCache` (`ui/components/Sprites.kt`). Each sprite is cropped to its opaque pixels and scaled nearest-neighbour by a whole number.

@@ -1,3 +1,6 @@
+import org.gradle.api.file.FileSystemOperations
+import javax.inject.Inject
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -48,12 +51,61 @@ android {
                 // ./gradlew :app:testDebugUnitTest -Pscreenshots writes PNGs to app/build/screenshots.
                 test.systemProperty("tgx.screenshots", if (project.hasProperty("screenshots")) "on" else "")
                 test.systemProperty("tgx.screenshotDir", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
+                // Unit tests read the real game data straight from the repo's data/ folder.
+                test.systemProperty("tgx.dataDir", rootProject.file("data").absolutePath)
             }
         }
     }
 
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
+    }
+}
+
+/**
+ * Copies the generated game data (docs/data-schema.md) into the APK's assets, keeping the
+ * contract's paths: `games/<id>/…` and the `shared/<gen>/…` folders those games name.
+ * data/ stays the only checked-in copy. Bundled games: `-Ptgx.games=leafgreen,firered`
+ * (default: leafgreen; FireRed is a preview build of the data).
+ */
+abstract class BundleGameData : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val dataDir: DirectoryProperty
+
+    @get:Input
+    abstract val games: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fs: FileSystemOperations
+
+    @TaskAction
+    fun bundle() {
+        val root = dataDir.get().asFile
+        val ids = games.get()
+        ids.forEach { require(root.resolve("games/$it/game.json").isFile) { "No generated data for game '$it' under $root/games" } }
+        fs.sync {
+            from(root) {
+                ids.forEach { include("games/$it/**") }
+                include("shared/**")
+            }
+            into(outputDir)
+        }
+    }
+}
+
+val bundleGameData = tasks.register<BundleGameData>("bundleGameData") {
+    dataDir.set(rootProject.layout.projectDirectory.dir("data"))
+    games.set(providers.gradleProperty("tgx.games").orElse("leafgreen").map { p -> p.split(',').map(String::trim).filter(String::isNotEmpty) })
+    outputDir.set(layout.buildDirectory.dir("generated/gameData"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(bundleGameData, BundleGameData::outputDir)
     }
 }
 
