@@ -3,6 +3,7 @@ package com.twentygx.tgxlocke.domain
 import com.twentygx.tgxlocke.domain.logic.DupesClause
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
+import com.twentygx.tgxlocke.domain.logic.GateSummary
 import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
@@ -151,6 +152,22 @@ class FullRouteTest {
         // Story flags imply what they need: the Rainbow Pass opens Sevii 4–7.
         run = RunEdits.setObtained(run, "flag:sevii_4_7", true, 5)
         assertTrue(Gates.satisfied(Requirement.flag("champion"), run, data))
+    }
+
+    @Test
+    fun `a fully gated slot says its ways in, rods as one`() {
+        var run = newRun()
+        val pallet = slot(run, "pallet_town")
+        assertEquals("Surf or a fishing rod", GateSummary.label(GateSummary.waysIn(pallet.candidates, run, data), data))
+        run = RunEdits.setObtained(run, "item:old_rod", true, 2)
+        assertTrue("Old Rod opens it", GateSummary.waysIn(slot(run, "pallet_town").candidates, run, data).isEmpty())
+        // Per-area Seafoam B3F: its land table needs only the area's Strength gate, so the
+        // Surf-and-Strength ways (surfing, fishing) are not worth saying.
+        val split = newRun(Ruleset.Nuzlocke.copy(subAreas = SubAreaMode.PER_AREA))
+        val b3f = slot(split, "seafoam_islands_b3f")
+        val ways = GateSummary.waysIn(b3f.candidates, split, data)
+        assertTrue(ways.all { Requirement.fieldMove("strength") in it })
+        assertEquals("Strength", GateSummary.label(ways, data))
     }
 
     @Test

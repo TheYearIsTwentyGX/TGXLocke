@@ -40,14 +40,16 @@ import com.twentygx.tgxlocke.ui.theme.LockeShapes
 import com.twentygx.tgxlocke.ui.theme.color
 
 /**
- * The species token: a disc split between the species' types, with its dex number.
- * It stands in for sprites (none are bundled yet) and says more than a sprite would at
- * this size: the types at a glance.
+ * The species token: the species' sprite on a raised disc, ringed by its types (split
+ * half and half for dual types). The ring keeps the types readable at a glance; the
+ * sprite says which Pokémon. Under [SPRITE_FRONT_FROM] it draws the party icon, which
+ * is made for small sizes; from there up, the front sprite. No species: a dashed ring.
  */
 @Composable
 fun DexToken(species: Species?, modifier: Modifier = Modifier, size: Dp = 40.dp, dimmed: Boolean = false) {
     val c = Locke.colors
     val alpha = if (dimmed) 0.38f else 1f
+    val ring = (size * 0.075f).coerceIn(2.dp, 4.dp)
     Box(modifier.size(size).graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             if (species == null) {
@@ -57,19 +59,22 @@ fun DexToken(species: Species?, modifier: Modifier = Modifier, size: Dp = 40.dp,
                 val second = species.types.getOrNull(1)?.color(c.isDark) ?: first
                 drawArc(first, startAngle = 90f, sweepAngle = 180f, useCenter = true)
                 drawArc(second, startAngle = 270f, sweepAngle = 180f, useCenter = true)
-                // A pine inner disc keeps the number legible on any type colour.
-                drawCircle(Color.Black.copy(alpha = 0.18f), radius = this.size.minDimension * 0.36f)
+                drawCircle(c.surfaceRaised, radius = this.size.minDimension / 2f - ring.toPx())
             }
         }
-        Text(
-            text = species?.let { "%03d".format(it.dex) } ?: "?",
-            color = if (species == null) c.inkMuted else Color.White,
-            fontFamily = ArchivoCondensed,
-            fontWeight = FontWeight(800),
-            fontSize = (size.value * 0.32f).sp,
-        )
+        if (species == null) {
+            Text("?", color = c.inkMuted, fontFamily = ArchivoCondensed, fontWeight = FontWeight(800), fontSize = (size.value * 0.32f).sp)
+        } else {
+            val kind = if (size >= SPRITE_FRONT_FROM) SpriteKind.FRONT else SpriteKind.ICON
+            // The box overlaps the ring by a quarter of its width: sprites are irregular, so only a
+            // corner ever reaches it, and small tokens get a whole extra scale step.
+            PokemonSprite(species, size - ring * 1.5f, kind = kind)
+        }
     }
 }
+
+/** Tokens this size and larger draw the front sprite instead of the party icon. */
+val SPRITE_FRONT_FROM: Dp = 48.dp
 
 /**
  * A stop on the route line. Its shape carries the encounter state, so the line reads
