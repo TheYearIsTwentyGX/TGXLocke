@@ -5,14 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -80,20 +78,31 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
     val autoEpitaph = Epitaphs.generate(name, draft, opponentSpeciesMatch?.name ?: opponentSpecies.trim().ifBlank { null })
 
     GuardedSheet(onDismiss = onDismiss, dirty = dirty, discardText = "What you wrote about $name's death won't be kept.") {
+        SheetHeader(
+            title = "$name fell",
+            dirty = dirty,
+            action = "Mark as dead",
+            destructive = true,
+            onDiscard = onDismiss,
+            onAction = {
+                haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                val death = draft.copy(epitaph = epitaph ?: autoEpitaph)
+                vm.edit(stampKey = slotKey) { r, now -> EncounterEdits.markDead(r, slotKey, death, now) }
+                onDismiss()
+            },
+        )
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 12.dp).navigationBarsPadding().padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 DexToken(species, size = 48.dp)
-                Column(Modifier.padding(start = 14.dp)) {
-                    Text("$name fell", style = MaterialTheme.typography.headlineSmall)
-                    Text(
-                        if (state.run.ruleset.permadeath) "Permadeath is on: this can't be undone." else "You can change this later.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.inkMuted,
-                    )
-                }
+                Text(
+                    if (state.run.ruleset.permadeath) "Permadeath is on: this can't be undone." else "You can change this later.",
+                    Modifier.padding(start = 14.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.inkMuted,
+                )
             }
             PillSegments(DeathCause.entries, cause, { it.label }, { cause = it }, Modifier.fillMaxWidth())
             if (cause == DeathCause.BOSS) {
@@ -104,9 +113,9 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
                 }
             } else {
                 if (cause == DeathCause.TRAINER) {
-                    OutlinedTextField(opponent, { opponent = it.take(30) }, label = { Text("Trainer") }, singleLine = true, shape = LockeShapes.field, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(opponent, { opponent = it.take(30) }, label = { Text("Trainer") }, singleLine = true, shape = LockeShapes.field, modifier = Modifier.fillMaxWidth().textFieldTap())
                 }
-                OutlinedTextField(location, { location = it.take(30) }, label = { Text("Where") }, singleLine = true, shape = LockeShapes.field, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(location, { location = it.take(30) }, label = { Text("Where") }, singleLine = true, shape = LockeShapes.field, modifier = Modifier.fillMaxWidth().textFieldTap())
             }
             OutlinedTextField(
                 opponentSpecies,
@@ -117,7 +126,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
                 supportingText = if (opponentSpecies.isNotBlank() && opponentSpeciesMatch == null) {
                     { Text("Not in this game's Pokédex; kept as typed.") }
                 } else null,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().textFieldTap(),
             )
             OutlinedTextField(
                 level,
@@ -126,7 +135,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
                 singleLine = true,
                 shape = LockeShapes.field,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().textFieldTap(),
             )
             OutlinedTextField(
                 epitaph ?: autoEpitaph,
@@ -134,19 +143,8 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
                 label = { Text("Epitaph") },
                 shape = LockeShapes.field,
                 minLines = 2,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().textFieldTap(),
             )
-            Button(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.Reject)
-                    val death = draft.copy(epitaph = epitaph ?: autoEpitaph)
-                    vm.edit(stampKey = slotKey) { r, now -> EncounterEdits.markDead(r, slotKey, death, now) }
-                    onDismiss()
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(bottom = 4.dp),
-                shape = LockeShapes.slot,
-                colors = ButtonDefaults.buttonColors(containerColor = c.berry, contentColor = c.onBerry),
-            ) { Text("Mark as dead", style = MaterialTheme.typography.labelLarge) }
         }
     }
 }

@@ -5,7 +5,7 @@ import com.twentygx.tgxlocke.domain.model.Gender
 
 /**
  * The edit sheet's draft of a Pokémon's details (nickname, levels, gender, ability, nature,
- * held item, moves). The sheet keeps it until Save details, and asks before throwing it away.
+ * held item, moves). The sheet keeps it until Save, and asks before a swipe or Back throws it away.
  */
 object Drafts {
     /** True when [draft] holds a detail the player changed from [original] and has not saved. */

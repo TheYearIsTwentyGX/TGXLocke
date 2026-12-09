@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.twentygx.tgxlocke.domain.logic.MoveSuggestion
@@ -52,12 +53,14 @@ internal fun MoveField(
     val c = Locke.colors
     var open by rememberSaveable { mutableStateOf(false) }
     val name = data.move(moveId)?.name ?: moveId
+    val focus = LocalFocusManager.current
     Row(
         Modifier
             .fillMaxWidth()
             .clip(LockeShapes.field)
             .border(1.dp, c.inkMuted, LockeShapes.field)
-            .clickable(role = Role.DropdownList) { open = true }
+            // Dropped here too (the sheet does it for taps) so the keyboard stays down after the pick.
+            .clickable(role = Role.DropdownList) { focus.clearFocus(); open = true }
             .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

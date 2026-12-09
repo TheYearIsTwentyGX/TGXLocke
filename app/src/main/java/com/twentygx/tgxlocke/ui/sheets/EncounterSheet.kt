@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -118,14 +119,29 @@ fun EncounterSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss
         dirty = dirty,
         discardText = "Your changes to $name haven't been saved.",
     ) {
-        Column(Modifier.padding(horizontal = 20.dp)) {
-            Text(state.placeName(slotKey), style = MaterialTheme.typography.headlineSmall)
-            val sub = when (slot?.kind) {
-                SlotKind.MAIN, null -> if (slot == null) null else "First encounter"
-                SlotKind.CUSTOM -> "Custom place: search for any species"
-                else -> slot.label
+        val sub = when (slot?.kind) {
+            SlotKind.MAIN, null -> if (slot == null) null else "First encounter"
+            SlotKind.CUSTOM -> "Custom place: search for any species"
+            else -> slot.label
+        }
+        // An empty slot has no draft: its picker's status buttons are the save.
+        if (saved.speciesId != null) {
+            SheetHeader(
+                title = state.placeName(slotKey),
+                subtitle = sub,
+                dirty = dirty,
+                actionEnabled = dirty,
+                onDiscard = onDismiss,
+                onAction = {
+                    vm.edit { r, now -> EncounterEdits.update(r, slotKey, now) { current -> Drafts.applyDetails(current, draft) } }
+                    onDismiss()
+                },
+            )
+        } else {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                Text(state.placeName(slotKey), style = MaterialTheme.typography.headlineSmall)
+                if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
             }
-            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
         }
         when (mode) {
             SheetMode.PICK -> PickContent(state, vm, slotKey, slot, encounter, onLogged = onDismiss)
@@ -195,7 +211,7 @@ internal fun PickContent(
             placeholder = { Text(if (candidates.isEmpty()) "Search every species" else "Not listed? Search every species") },
             singleLine = true,
             shape = LockeShapes.field,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).textFieldTap(),
         )
         LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 420.dp)) {
             if (showSearchList) {
@@ -480,17 +496,6 @@ private fun DetailsContent(
         }
         if (encounter.speciesId != null) {
             item { DetailFields(state, species, draft, onChange = onDraft) }
-            item {
-                Button(
-                    onClick = {
-                        vm.edit { r, now -> EncounterEdits.update(r, slotKey, now) { saved -> Drafts.applyDetails(saved, draft) } }
-                        onDone()
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).heightIn(min = 56.dp),
-                    shape = LockeShapes.slot,
-                    colors = ButtonDefaults.buttonColors(containerColor = c.lineStrong, contentColor = c.ground),
-                ) { Text("Save details", style = MaterialTheme.typography.labelLarge) }
-            }
         }
         if (!locked) {
             item {
@@ -568,7 +573,7 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
             label = { Text(if (nicknameRequired) "Nickname (your rules ask for one)" else "Nickname") },
             singleLine = true,
             shape = LockeShapes.field,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().textFieldTap(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NumberField("Level", draft.level, { onChange(draft.copy(level = it)) }, Modifier.weight(1f))
@@ -608,7 +613,7 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
             label = { Text("Held item") },
             singleLine = true,
             shape = LockeShapes.field,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().textFieldTap(),
         )
         Text("Moves", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
         val level = draft.level ?: draft.metLevel
@@ -640,7 +645,7 @@ private fun NumberField(label: String, value: Int?, onChange: (Int?) -> Unit, mo
         singleLine = true,
         shape = LockeShapes.field,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier,
+        modifier = modifier.textFieldTap(),
     )
 }
 
@@ -648,13 +653,15 @@ private fun NumberField(label: String, value: Int?, onChange: (Int?) -> Unit, mo
 private fun NaturePicker(value: String?, onChange: (String?) -> Unit) {
     val c = Locke.colors
     var open by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     Box {
         Row(
             Modifier
                 .fillMaxWidth()
                 .clip(LockeShapes.field)
                 .border(1.dp, c.inkMuted, LockeShapes.field)
-                .clickable(role = Role.DropdownList) { open = true }
+                // The sheet drops focus on a tap; a screen reader's click isn't one.
+                .clickable(role = Role.DropdownList) { focus.clearFocus(); open = true }
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

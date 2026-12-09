@@ -13,7 +13,7 @@ Code: `ui/theme/` holds the tokens below, and `ui/components/` holds the pattern
 1. **The line is the interface.** Show progress by position on the line, not with progress bars or percentage rings.
 2. **Shape before colour.** Every encounter state has its own node shape, so the line still reads in greyscale and for colour-blind players.
 3. **Colour means something.** Leaf green means you have it, berry red means it died, gold means the level cap. No gradients, no tinted decoration, and no colour used only for brand.
-4. **Thumb first.** Primary actions sit in the bottom half of the screen: the nav bar, the sheet's status buttons, the full-width create buttons. Logging an encounter takes three taps: the row, the species, then Captured.
+4. **Thumb first.** Primary actions sit in the bottom half of the screen: the nav bar, the picker's status buttons, the full-width create buttons. The exception is the Discard and Save pair on a sheet that holds a draft, which stays at the sheet's top where the form can't scroll it away. Logging an encounter takes three taps: the row, the species, then Captured.
 5. **Big numbers, small words.** The one number that matters (the next level cap, or a level) is set huge in condensed type. Labels are short, in sentence case.
 
 ## Palette
@@ -110,9 +110,12 @@ The status sits beside the species as a `StatusLabel` in the same colour. A row 
 - **Encounter sheet** (`sheets/EncounterSheet.kt`).
   - An empty slot opens on the picker. The order is: gate pills ("Need Old Rod", tap to mark it as obtained), the search field, then species rows sorted reachable first and dupes last. Each row shows its method, rate, "% now" (odds after dupes) and levels.
   - Choosing a species raises the status bar. A wide primary button picks the slot's natural status (Captured, Received for gifts and the starter, Traded for trades), next to Missed. Under them are text buttons for the other statuses and "Plan it". One tap logs the encounter and closes the sheet.
-  - A filled slot opens on its details: status pills, team, evolve and death actions, nickname, levels, gender, ability, nature, held item, four moves and Save details.
-  - The typed-in details are a draft until Save details. A status tap or an evolution while editing keeps the draft: fields the player changed stay, the rest follow the saved Pokémon (`Drafts.rebase`).
-- **Guarded sheets** (`sheets/GuardedSheet.kt`). The encounter, death and end-attempt sheets hold drafts. With unsaved changes (`Drafts.isDirty`), a swipe down, a scrim tap or Back stops and asks "Discard changes?" (Discard in berry, Keep editing as the way out). With nothing to lose they close at once. Lists inside a sheet never drag it: scrolling past the top of a form stays in the form, and only a drag on the handle or the sheet's top moves it. Run settings asks the same way before leaving an unsaved run name. Render: `docs/screenshots/discard-{light,dark}.png`.
+  - A filled slot opens on its details: status pills, team, evolve and death actions, nickname, levels, gender, ability, nature, held item and four moves, under a Discard and Save header.
+  - The typed-in details are a draft until Save. An empty slot has no draft, so its picker has a plain title and no header buttons. A status tap or an evolution while editing keeps the draft: fields the player changed stay, the rest follow the saved Pokémon (`Drafts.rebase`).
+- **Guarded sheets** (`sheets/GuardedSheet.kt`). The encounter, death and end-attempt sheets hold drafts. Renders: `docs/screenshots/sheet-{edit,edit-scrolled,death,end-attempt}-{light,dark}.png`.
+  - **Header** (`SheetHeader`). A row that stays put while the form scrolls: *Discard* on the left, the title, and the one committing action on the right. There is no second button at the bottom. Discard closes at once, without asking, and turns berry when there is something to lose. *Save* is muted until something changed. *Mark as dead* and *End attempt* are berry and always live, since their defaults are the common case.
+  - **Focus.** A tap on anything but a text field, empty space included, drops text focus before the control acts, so the keyboard stays down after a picker closes. Every text field in a guarded sheet needs `Modifier.textFieldTap()`.
+  - **Leaving.** With unsaved changes (`Drafts.isDirty`), a swipe down, a scrim tap or Back stops and asks "Discard changes?" (Discard in berry, Keep editing as the way out). With nothing to lose they close at once. Lists inside a sheet never drag it: scrolling past the top of a form stays in the form, and only a drag on the handle or the sheet's top moves it. Run settings asks the same way before leaving an unsaved run name. Render: `docs/screenshots/discard-{light,dark}.png`.
 - **Move picker** (`sheets/MovePicker.kt`). A move slot opens a sheet listing every move the Pokémon could know, each once, with its ways of learning it ("Lv 22, TM"): level-up moves reached by now (latest first), upcoming ones (drawn quieter), pre-evolution moves, then TM/HM, tutor and egg moves. Searching also finds any other move; text matching none can be kept as typed.
 - **Death sheet**. It records the cause (Boss, Trainer, Wild or Other), the opponent, the place, the level and an epitaph. The epitaph writes itself until the player edits it. Its button is berry-coloured.
 - **Pills** (`FilterPill`, `PillSegments`). Unselected pills are outlined in surface; the selected pill is filled pine (lineStrong) with ground-coloured text. They are never tinted primary.
@@ -171,7 +174,7 @@ Source: `ui/theme/Motion.kt`. There is one signature moment, and everything else
 
 ## Writing
 
-- Name actions by what happens: "Mark as dead", "Save details", "Start run", "End attempt", "Add a place after this".
+- Name actions by what happens: "Mark as dead", "Save", "Start run", "End attempt", "Add a place after this".
 - Confirmations name the consequence and offer a calm way out: "Keep it".
 - Empty states say what to do next: "The box is empty. Pokémon you catch beyond six land here."
 - Use "Released" in the UI for nuzlocke.app's Trash status. The model keeps `TRASH`.
