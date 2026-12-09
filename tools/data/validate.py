@@ -224,6 +224,25 @@ def validate_game(game):
         req_ok(t["requires"], ctx)
         for s_ in t.get("species", []):
             sp(s_, ctx)
+    sets_path = DATA / shared / "sets.json"
+    if sets_path.exists():
+        for sid, sets in load(f"{shared}/sets.json")["species"].items():
+            sp(sid, f"sets {sid}")
+            for s_ in sets:
+                ctx = f"sets {sid} {s_['format']} {s_['name']}"
+                check(s_["role"] in ("physical", "special", "mixed", "defensive"), f"{ctx}: role")
+                check(len(s_["moves"]) in range(1, 5) and all(s_["moves"]), f"{ctx}: move slots")
+                for m in (m for slot in s_["moves"] for m in slot):
+                    if m.startswith("hidden_power_"):
+                        check(m.removeprefix("hidden_power_") in types, f"{ctx}: {m}")
+                    else:
+                        mv(m, ctx)
+                for i in s_["items"]:
+                    it(i, ctx)
+                check(all(a in abilities for a in s_["abilities"]), f"{ctx}: abilities")
+                check(all(n in natures for n in s_["natures"]), f"{ctx}: natures")
+    else:
+        err(f"{shared}/sets.json missing")
 
     return dict(g=g, species=species, learn=learn, enc=enc, special=special, placements=placements,
                 trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs)

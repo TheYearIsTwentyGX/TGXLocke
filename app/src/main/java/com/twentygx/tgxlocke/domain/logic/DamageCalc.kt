@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.domain.logic
 
+import com.twentygx.tgxlocke.domain.model.Stat
 import com.twentygx.tgxlocke.domain.model.BaseStats
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Move
@@ -26,16 +27,13 @@ object Gen3 {
     /** The 16 damage rolls the game picks from, as percentages. */
     val ROLLS: IntRange = 85..100
 
-    /** The battle stats a nature or a badge can touch. */
-    enum class Stat(val short: String) { ATK("Atk"), DEF("Def"), SPA("SpA"), SPD("SpD"), SPE("Spe") }
-
     fun hpStat(base: Int, iv: Int, ev: Int, level: Int): Int = (2 * base + iv + ev / 4) * level / 100 + level + 10
 
     fun otherStat(base: Int, iv: Int, ev: Int, level: Int, nature: Nature?, stat: Stat): Int {
         val raw = (2 * base + iv + ev / 4) * level / 100 + 5
         return when {
-            nature?.raises == stat.short && nature.lowers != stat.short -> raw * 110 / 100
-            nature?.lowers == stat.short && nature.raises != stat.short -> raw * 90 / 100
+            nature?.raises == stat && nature.lowers != stat -> raw * 110 / 100
+            nature?.lowers == stat && nature.raises != stat -> raw * 90 / 100
             else -> raw
         }
     }
@@ -50,7 +48,7 @@ object Gen3 {
 
     /**
      * How the FRLG badges boost the player's side (`FLAG_BADGE01/03/05/07_GET`):
-     * Boulder ×1.1 Attack, Thunder ×1.1 Speed, Soul ×1.1 Defense, Volcano ×1.1 Sp. Atk and Sp. Def.
+     * Boulder ×1.1 Attack, Thunder ×1.1 Speed, Soul ×1.1 Defense, Volcano ×1.1 Special Attack and Special Defense.
      */
     fun badgeBoosted(stat: Stat, badges: Set<String>): Boolean = when (stat) {
         Stat.ATK -> "boulder" in badges
@@ -87,16 +85,9 @@ data class Combatant(
     fun hp(): Int? = base?.let { Gen3.hpStat(it.hp, spread.iv, spread.ev, level) }
 
     /** A stat with nature, with the badge boost when it is the player's. EVs go to the stats given in [trained]. */
-    fun stat(stat: Gen3.Stat, badges: Set<String> = emptySet(), trained: Boolean = false): Int? {
+    fun stat(stat: Stat, badges: Set<String> = emptySet(), trained: Boolean = false): Int? {
         val b = base ?: return null
-        val baseValue = when (stat) {
-            Gen3.Stat.ATK -> b.atk
-            Gen3.Stat.DEF -> b.def
-            Gen3.Stat.SPA -> b.spa
-            Gen3.Stat.SPD -> b.spd
-            Gen3.Stat.SPE -> b.spe
-        }
-        val value = Gen3.otherStat(baseValue, spread.iv, if (trained) spread.ev else 0, level, nature, stat)
+        val value = Gen3.otherStat(stat.of(b), spread.iv, if (trained) spread.ev else 0, level, nature, stat)
         return if (playerSide && Gen3.badgeBoosted(stat, badges)) value * 110 / 100 else value
     }
 }
@@ -165,7 +156,7 @@ object DamageCalc {
         if (rawPower == 1 && input.powerOverride == null) return DamageOutcome.Blocked(DamageBlock.VARIABLE_POWER)
         val maxHp = defender.hp() ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
         val physical = Gen3.isPhysical(type)
-        val (atkStat, defStat) = if (physical) Gen3.Stat.ATK to Gen3.Stat.DEF else Gen3.Stat.SPA to Gen3.Stat.SPD
+        val (atkStat, defStat) = if (physical) Stat.ATK to Stat.DEF else Stat.SPA to Stat.SPD
         var attack = attacker.stat(atkStat, input.badges, trained = true) ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
         var defense = defender.stat(defStat, input.badges, trained = true) ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
 

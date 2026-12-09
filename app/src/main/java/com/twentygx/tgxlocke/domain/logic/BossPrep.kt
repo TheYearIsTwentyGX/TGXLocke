@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.domain.logic
 
+import com.twentygx.tgxlocke.domain.model.Stat
 import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.BossPokemon
 import com.twentygx.tgxlocke.domain.model.GameData
@@ -90,11 +91,11 @@ object BossPrepLogic {
         playerSide = true,
     )
 
-    fun bossSpeed(mon: BossPokemon, species: Species): Int? = bossCombatant(mon, species).stat(Gen3.Stat.SPE)
+    fun bossSpeed(mon: BossPokemon, species: Species): Int? = bossCombatant(mon, species).stat(Stat.SPE)
 
     /** Speed from base stats and level, with 15 IVs, no EVs and the Pokémon's nature; the Thunder Badge counts. */
     fun memberSpeed(member: Member, fallbackLevel: Int, badges: Set<String>): SpeedEstimate? {
-        val value = memberCombatant(member, fallbackLevel).stat(Gen3.Stat.SPE, badges) ?: return null
+        val value = memberCombatant(member, fallbackLevel).stat(Stat.SPE, badges) ?: return null
         return SpeedEstimate(value, assumedLevel = member.level == null)
     }
 

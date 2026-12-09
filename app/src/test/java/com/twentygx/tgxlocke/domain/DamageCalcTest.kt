@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.domain
 
+import com.twentygx.tgxlocke.domain.model.Stat
 import com.twentygx.tgxlocke.domain.logic.Combatant
 import com.twentygx.tgxlocke.domain.logic.DamageBlock
 import com.twentygx.tgxlocke.domain.logic.DamageCalc
@@ -27,23 +28,23 @@ class DamageCalcTest {
         // Blissey (255 HP base), 31 IV, 252 EV: the famous 714.
         assertEquals(714, Gen3.hpStat(255, 31, 252, 100))
         // Tyranitar (134 Atk): 304 with no training, 367 with 252 EVs, 403 with 252 EVs and Adamant.
-        assertEquals(304, Gen3.otherStat(134, 31, 0, 100, null, Gen3.Stat.ATK))
-        assertEquals(367, Gen3.otherStat(134, 31, 252, 100, null, Gen3.Stat.ATK))
-        assertEquals(403, Gen3.otherStat(134, 31, 252, 100, Natures.byName("adamant"), Gen3.Stat.ATK))
-        // Adamant lowers Sp. Atk (a base 95 gives 95*2+31+5=226 -> 203).
-        assertEquals(203, Gen3.otherStat(95, 31, 0, 100, Natures.byName("adamant"), Gen3.Stat.SPA))
+        assertEquals(304, Gen3.otherStat(134, 31, 0, 100, null, Stat.ATK))
+        assertEquals(367, Gen3.otherStat(134, 31, 252, 100, null, Stat.ATK))
+        assertEquals(403, Gen3.otherStat(134, 31, 252, 100, Natures.byName("adamant"), Stat.ATK))
+        // Adamant lowers SpAtk (a base 95 gives 95*2+31+5=226 -> 203).
+        assertEquals(203, Gen3.otherStat(95, 31, 0, 100, Natures.byName("adamant"), Stat.SPA))
     }
 
     @Test
     fun `a nature that raises and lowers nothing leaves stats alone`() {
-        assertEquals(304, Gen3.otherStat(134, 31, 0, 100, Natures.byName("hardy"), Gen3.Stat.ATK))
+        assertEquals(304, Gen3.otherStat(134, 31, 0, 100, Natures.byName("hardy"), Stat.ATK))
     }
 
     @Test
     fun `low level stats truncate like the game`() {
         // Level 5 Bulbasaur, 15 IVs: HP (90+15)*5/100+5+10 = 20, Atk (98+15)*5/100+5 = 10.
         assertEquals(20, Gen3.hpStat(45, 15, 0, 5))
-        assertEquals(10, Gen3.otherStat(49, 15, 0, 5, null, Gen3.Stat.ATK))
+        assertEquals(10, Gen3.otherStat(49, 15, 0, 5, null, Stat.ATK))
     }
 
     // --- damage, against Smogon's @smogon/calc Gen 3 test cases ---------------------------------
@@ -67,7 +68,7 @@ class DamageCalcTest {
 
     @Test
     fun `Blastoise Surf against Cacturne is 88 to 104`() {
-        // Smogon calc, gen 3: 252 SpA Blastoise Surf vs. 0 HP / 0 SpD Cacturne: 88-104 (31.3 - 37%).
+        // Smogon calc, gen 3: 252 SpAtk Blastoise Surf vs. 0 HP / 0 SpDef Cacturne: 88-104 (31.3 - 37%).
         val blastoise = Combatant(sp("blastoise"), 100, Spread(31, 252))
         val cacturne = Combatant(sp("cacturne"), 100, Spread(31, 0))
         val r = calc(DamageInput(blastoise, cacturne, mv("surf")))

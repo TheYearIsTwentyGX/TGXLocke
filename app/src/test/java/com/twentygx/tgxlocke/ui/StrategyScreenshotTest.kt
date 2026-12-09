@@ -188,6 +188,9 @@ class StrategyScreenshotTest {
 
     @Test fun pokemonLight() { enabled(); pokemon(false, "route_1", "pokemon") }
     @Test fun pokemonDark() { enabled(); pokemon(true, "route_1", "pokemon") }
+    /** An Oddish: its nature graded as each of Vileplume and Bellossom. */
+    @Test fun pokemonBranchesLight() { enabled(); pokemon(false, "route_24", "pokemon-branches") }
+    @Test fun pokemonBranchesDark() { enabled(); pokemon(true, "route_24", "pokemon-branches") }
     @Test fun pokemonDeadLight() { enabled(); pokemon(false, "route_4", "pokemon-dead") }
     @Test fun pokemonDeadDark() { enabled(); pokemon(true, "route_4", "pokemon-dead") }
 

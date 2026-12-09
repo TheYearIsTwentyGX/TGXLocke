@@ -55,6 +55,8 @@ import com.twentygx.tgxlocke.domain.model.Gender
 import com.twentygx.tgxlocke.domain.model.GenderRule
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.domain.model.Natures
+import com.twentygx.tgxlocke.domain.logic.NatureGrades
+import com.twentygx.tgxlocke.ui.components.NatureGradeRows
 import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.ui.RunState
@@ -286,9 +288,10 @@ private fun Traits(state: RunState, e: Encounter, species: Species) {
     Panel {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             val nature = Natures.byName(e.nature)
-            Fact("Nature", nature?.name ?: "Not set", nature?.let { n ->
-                if (n.raises == null) "No stat change" else "+${statName(n.raises)}, −${statName(n.lowers)}"
-            })
+            Fact("Nature", nature?.name ?: "Not set", nature?.let { n -> if (n.neutral) "No stat change" else n.effect })
+            nature?.let { NatureGrades.forSpecies(data, species.id, it) }?.let { grade ->
+                NatureGradeRows(grade, species.id, Modifier.padding(start = 88.dp, bottom = 8.dp))
+            }
             val ability = e.ability ?: species.abilities.singleOrNull()
             if (ability != null) {
                 Fact("Ability", data.abilityName(ability), data.abilityDescriptions[ability])
@@ -313,15 +316,6 @@ private fun Traits(state: RunState, e: Encounter, species: Species) {
             Fact("Held item", e.heldItem.ifBlank { "None" })
         }
     }
-}
-
-private fun statName(short: String?): String = when (short) {
-    "Atk" -> "Attack"
-    "Def" -> "Defense"
-    "SpA" -> "Sp. Atk"
-    "SpD" -> "Sp. Def"
-    "Spe" -> "Speed"
-    else -> short.orEmpty()
 }
 
 @Composable

@@ -6,7 +6,7 @@
     python3 tools/data/validate.py  # integrity + spot checks
 
 Outputs (see docs/data-schema.md):
-    data/shared/gen3/*.json
+    data/shared/gen3/*.json (sets.json from the cached Smogon ADV sets)
     data/games/<game>/*.json and data/games/<game>/sprites/{front,icon}/*.png
 """
 
@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 from tgxdata import curated as C  # noqa: E402
 from tgxdata.decomp import Decomp, const_to_id, titlecase  # noqa: E402
 from tgxdata.pokemon import PokemonData, item_id, move_id, species_id  # noqa: E402
+from tgxdata.smogon import build_sets  # noqa: E402
 from tgxdata.sprites import build_sprites  # noqa: E402
 from tgxdata.world import World, camel_words, map_id  # noqa: E402
 
@@ -754,6 +755,28 @@ def main():
         print(f"{g}: " + ", ".join(f"{k}={v}" for k, v in json.loads((b.out / 'game.json').read_text())["counts"].items()))
         for w in b.warnings:
             print("  warning:", w)
+    build_competitive_sets(lock, shared, builds["leafgreen"])
+
+
+def build_competitive_sets(lock, shared, ref):
+    """data/shared/gen3/sets.json: Smogon's ADV sets keyed by our species, move, item and ability ids."""
+    src = lock["smogon_sets"]
+    path = CACHE / "smogon" / f"gen3-{src['commit']}.json"
+    if not path.exists():
+        sys.exit(f"missing {path}; run tools/data/fetch.py first")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    natures = json.loads((OUT / "shared" / "gen3" / "natures.json").read_text(encoding="utf-8"))["natures"]
+    sets, warnings = build_sets(raw, ref.species, shared["moves"], shared["abilities"], ref.items, natures)
+    dump(OUT / "shared" / "gen3" / "sets.json", OrderedDict(
+        **header(None, "sets"),
+        source={"name": "Smogon ADV sets via pkmn/smogon", "url": src["url"], "commit": src["commit"],
+                "path": src["path"], "license": src["license"]},
+        notes="Competitive sets, not in-game advice: treat them as a strong signal. moves[] is one list per slot; "
+              "more than one id is a choice. hidden_power_<type> is Hidden Power of that type.",
+        species=sets))
+    print(f"sets: {len(sets)} species, {sum(len(v) for v in sets.values())} sets")
+    for w in warnings:
+        print("  warning:", w)
 
 
 if __name__ == "__main__":

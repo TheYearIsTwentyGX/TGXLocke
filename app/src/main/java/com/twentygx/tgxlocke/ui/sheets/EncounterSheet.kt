@@ -1,5 +1,11 @@
 package com.twentygx.tgxlocke.ui.sheets
 
+import com.twentygx.tgxlocke.ui.components.color
+import com.twentygx.tgxlocke.ui.components.NatureGradeMark
+import com.twentygx.tgxlocke.ui.components.NatureGradeChip
+import com.twentygx.tgxlocke.domain.model.GameData
+import com.twentygx.tgxlocke.domain.logic.SpeciesNatureGrade
+import com.twentygx.tgxlocke.domain.logic.NatureGrades
 import com.twentygx.tgxlocke.domain.logic.Learnsets
 import com.twentygx.tgxlocke.ui.reference.LocalReferenceNav
 import androidx.compose.material.icons.Icons
@@ -606,7 +612,7 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
         } else if (abilities.size == 1) {
             Text("Ability: ${state.data.abilityName(abilities.first())}", style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
         }
-        NaturePicker(draft.nature) { onChange(draft.copy(nature = it)) }
+        NaturePicker(state.data, species?.id, draft.nature) { onChange(draft.copy(nature = it)) }
         OutlinedTextField(
             value = draft.heldItem,
             onValueChange = { onChange(draft.copy(heldItem = it.take(24))) },
@@ -650,10 +656,14 @@ private fun NumberField(label: String, value: Int?, onChange: (Int?) -> Unit, mo
 }
 
 @Composable
-private fun NaturePicker(value: String?, onChange: (String?) -> Unit) {
+private fun NaturePicker(data: GameData, speciesId: String?, value: String?, onChange: (String?) -> Unit) {
     val c = Locke.colors
     var open by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    // Graded against the line's final form(s), best first; ungraded and alphabetical without a species.
+    val ranked = remember(data, speciesId) { speciesId?.let { NatureGrades.ranked(data, it) }.orEmpty() }
+    val nature = Natures.byName(value)
+    val selected = ranked.firstOrNull { it.nature == nature }
     Box {
         Row(
             Modifier
@@ -663,22 +673,41 @@ private fun NaturePicker(value: String?, onChange: (String?) -> Unit) {
                 // The sheet drops focus on a tap; a screen reader's click isn't one.
                 .clickable(role = Role.DropdownList) { focus.clearFocus(); open = true }
                 .heightIn(min = 56.dp)
-                .padding(horizontal = 16.dp),
+                .padding(start = 16.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val nature = Natures.byName(value)
             Text(
-                if (nature == null) "Nature" else nature.name + (if (nature.raises != null) "  +${nature.raises} −${nature.lowers}" else "  neutral"),
+                if (nature == null) "Nature" else nature.name + "  " + nature.effect,
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (nature == null) c.inkMuted else c.ink,
             )
+            if (selected != null && !nature!!.neutral) NatureGradeChip(selected.grade)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
             DropdownMenuItem(text = { Text("Not set", color = c.inkMuted) }, onClick = { open = false; onChange(null) })
-            Natures.all.forEach { n ->
+            val rows = ranked.ifEmpty { Natures.all.map { SpeciesNatureGrade(it, emptyList()) } }
+            rows.forEach { g ->
+                val n = g.nature
                 DropdownMenuItem(
-                    text = { Text(n.name + if (n.raises != null) "   +${n.raises} −${n.lowers}" else "   neutral") },
-                    onClick = { open = false; onChange(n.name.lowercase()) },
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.width(132.dp)) {
+                                Text(n.name, style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                                Text(n.effect, style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
+                            }
+                            if (g.branches.isNotEmpty()) {
+                                NatureGradeMark(g.grade, size = 12.dp)
+                                Text(
+                                    g.grade.label + if (g.branched) " as ${g.best.against.name}" else "",
+                                    Modifier.padding(start = 6.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = g.grade.color(),
+                                )
+                            }
+                        }
+                    },
+                    onClick = { open = false; onChange(n.id) },
                 )
             }
         }

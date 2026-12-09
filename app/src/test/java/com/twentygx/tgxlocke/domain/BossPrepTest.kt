@@ -33,7 +33,7 @@ class BossPrepTest {
 
     @Test
     fun `boss speed is estimated from base stats, level and the trainer's IVs`() {
-        // Brock's Onix at 14: base Spe 70, IV 15 (the neutral default when the data has none): (140+15)*14/100+5 = 26.
+        // Brock's Onix at 14: base Spd 70, IV 15 (the neutral default when the data has none): (140+15)*14/100+5 = 26.
         val onix = BossPokemon("onix", 14)
         assertEquals(26, BossPrepLogic.bossSpeed(onix, RealBattleData.species("onix")))
         // With the trainer's own IV of 0 it is (140)*14/100+5 = 24.
@@ -44,7 +44,7 @@ class BossPrepTest {
     fun `a Pokémon's speed uses its logged level and nature and falls back to the boss's level`() {
         val r = team()
         val pidgey = TeamAnalysis.members(r, game, true).first { it.species.id == "pidgey" }
-        // Pidgey base Spe 56 at 12: (112+15)*12/100+5 = 20.
+        // Pidgey base Spd 56 at 12: (112+15)*12/100+5 = 20.
         val known = BossPrepLogic.memberSpeed(pidgey, fallbackLevel = 20, badges = emptySet())!!
         assertEquals(20, known.value)
         assertFalse(known.assumedLevel)
@@ -106,7 +106,7 @@ class BossPrepTest {
         assertEquals(true, onix.matchups.first { it.member.species.id == "pikachu" }.outspeeds)
         assertEquals(false, onix.matchups.first { it.member.species.id == "pidgey" }.outspeeds)
         val geodude = p.mons.first { it.species?.id == "geodude" }
-        // Geodude (Spe 20) at 12, IV 0: 40*12/100+5 = 9; everyone is faster.
+        // Geodude (Spd 20) at 12, IV 0: 40*12/100+5 = 9; everyone is faster.
         assertEquals(9, geodude.speed)
         assertTrue(geodude.matchups.all { it.outspeeds == true })
     }

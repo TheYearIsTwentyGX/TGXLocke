@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.ui.bosses
 
+import com.twentygx.tgxlocke.domain.model.Stat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -336,7 +337,7 @@ private fun AnswerRow(m: Matchup) {
         )
         m.speed?.let {
             Text(
-                "Spe ${it.value}${if (it.assumedLevel) "*" else ""}",
+                "${Stat.SPE.short} ${it.value}${if (it.assumedLevel) "*" else ""}",
                 fontFamily = ArchivoCondensed,
                 fontWeight = FontWeight(700),
                 style = MaterialTheme.typography.titleSmall,

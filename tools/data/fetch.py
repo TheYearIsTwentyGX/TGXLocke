@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the raw sources into tools/data/.cache/ (gitignored).
 
-    python3 tools/data/fetch.py              # decomp tarball (pinned in sources.lock.json)
+    python3 tools/data/fetch.py              # decomp tarball and Smogon ADV sets (pinned in sources.lock.json)
     python3 tools/data/fetch.py --pokemondb  # also the pokemondb.net pages validate.py cross-checks
 
 After this, build.py and validate.py run fully offline.
@@ -54,6 +54,27 @@ def fetch_decomp(lock, allow_mismatch):
     print(f"extracted to {dest}")
 
 
+def smogon_path(lock):
+    return CACHE / "smogon" / f"gen3-{lock['smogon_sets']['commit']}.json"
+
+
+def fetch_smogon(lock, allow_mismatch):
+    """Smogon's ADV (Gen 3) sets from the pkmn/smogon repo, pinned to a commit."""
+    src = lock["smogon_sets"]
+    dest = smogon_path(lock)
+    if not dest.exists():
+        print(f"downloading {src['raw']}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(get(src["raw"]))
+    digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+    if digest != src["sha256"]:
+        msg = f"sha256 mismatch for {dest}: {digest} != {src['sha256']}"
+        if not allow_mismatch:
+            dest.unlink()
+            sys.exit(msg)
+        print("warning:", msg)
+
+
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
@@ -76,6 +97,7 @@ def main():
     CACHE.mkdir(exist_ok=True)
     lock = json.loads((HERE / "sources.lock.json").read_text())
     fetch_decomp(lock, a.allow_hash_mismatch)
+    fetch_smogon(lock, a.allow_hash_mismatch)
     if a.pokemondb:
         fetch_pokemondb(a.delay)
 

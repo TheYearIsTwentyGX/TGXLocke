@@ -61,7 +61,7 @@ class ScreenshotTest {
         run = EncounterEdits.markDead(run, "route_2", Death(DeathCause.TRAINER, opponentName = "Bug Catcher Rick", opponentSpeciesId = "weedle", locationName = "Viridian Forest", level = 7, epitaph = "Chip. Fell to Bug Catcher Rick's Weedle at Viridian Forest, level 7."), 6).ok()
         run = EncounterEdits.update(run, "route_2", 6) { it.copy(nickname = "Chip") }.ok()
         run = EncounterEdits.log(run, "viridian_forest", "pikachu", EncounterStatus.SHINY, 7, 4).ok()
-        run = EncounterEdits.update(run, "viridian_forest", 7) { it.copy(nickname = "Volt", level = 15) }.ok()
+        run = EncounterEdits.update(run, "viridian_forest", 7) { it.copy(nickname = "Volt", level = 15, nature = "jolly") }.ok()
         run = RunEdits.beatBoss(run, "rival_oaks_lab", 8)
         run = EncounterEdits.log(run, "route_3", "jigglypuff", null, 9).ok()
         val route = RouteBuilder.build(run, data)
