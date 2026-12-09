@@ -53,27 +53,27 @@ fun BossDetailScreen(vm: RunViewModel, bossId: String, onBack: () -> Unit) {
     val victory = run.victories[boss.id]
     val rules = run.ruleset
     val reminders = listOfNotNull(
-        if (rules.teamSizeCap) "Bring at most ${team.pokemon.size} Pokémon" else null,
+        if (rules.teamSizeCap) "Bring at most ${team.party.size} Pokémon" else null,
         if (rules.setMode) "Set mode: no switching after a faint" else null,
         if (rules.noItemsInBattle) "No items in battle" else null,
     )
 
     LazyColumn(Modifier.fillMaxSize().background(c.ground)) {
-        item { ScreenHeader(title = boss.name, onBack = onBack, subtitle = boss.title) }
+        item { ScreenHeader(title = boss.name, onBack = onBack, subtitle = s.data.bossSubtitle(boss)) }
         item {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
                 Text("${boss.levelCap(run.starter)}", style = MaterialTheme.typography.displayLarge, color = if (c.isDark) c.gold else c.goldInk)
                 Column(Modifier.padding(start = 14.dp, bottom = 10.dp)) {
                     Text("Level cap", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
-                    val extra = listOfNotNull(boss.badge, boss.reward).joinToString(", ")
-                    if (extra.isNotEmpty()) Text(extra, style = MaterialTheme.typography.titleSmall)
+                    Text("Highest level in the party", style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
-        if (boss.group == BossGroup.RIVAL && run.starter != null) {
+        val starterName = run.starter?.let(s.data::species)?.name
+        if (boss.variants.size > 1 && starterName != null) {
             item {
                 Text(
-                    "Team for a ${run.starter.label.lowercase()} starter. Change your starter in Run settings.",
+                    "The team they bring against a $starterName start. Change your starter in Run settings.",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkMuted,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
@@ -92,7 +92,7 @@ fun BossDetailScreen(vm: RunViewModel, bossId: String, onBack: () -> Unit) {
                 }
             }
         }
-        items(team.pokemon) { p -> BossMon(s, p) }
+        items(team.party) { p -> BossMon(s, p) }
         item {
             Column(Modifier.padding(16.dp).navigationBarsPadding()) {
                 if (victory == null) {
@@ -148,7 +148,7 @@ private fun BossMon(state: RunState, p: BossPokemon) {
                 Text("${p.level}", style = MaterialTheme.typography.displaySmall)
             }
         }
-        val extras = listOfNotNull(p.ability?.let { "Ability: $it" }, p.heldItem?.let { "Holds $it" })
+        val extras = listOfNotNull(p.ability?.let { "Ability: ${state.data.abilityName(it)}" }, p.heldItem?.let { "Holds ${state.data.itemName(it)}" })
         if (extras.isNotEmpty()) Text(extras.joinToString(". "), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
         p.moveIds.forEach { id ->
             val move = state.data.move(id)

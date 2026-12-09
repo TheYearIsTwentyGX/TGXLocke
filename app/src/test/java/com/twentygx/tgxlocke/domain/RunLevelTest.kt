@@ -39,18 +39,21 @@ class LevelCapsTest {
     }
 
     @Test
-    fun `gyms and rival includes the rival fights`() {
-        val run = newRun(Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.GYMS_AND_RIVAL))
-        assertEquals("rival-lab", LevelCaps.next(run, data)!!.boss.id)
+    fun `gyms and rival includes the rival fights but not optional ones`() {
+        var run = newRun(Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.GYMS_AND_RIVAL))
+        assertEquals("rival_oaks_lab", LevelCaps.next(run, data)!!.boss.id)
+        run = RunEdits.beatBoss(run, "rival_oaks_lab", 2)
+        // The early Route 22 rival is optional, so Brock sets the cap next.
+        assertEquals("brock", LevelCaps.next(run, data)!!.boss.id)
     }
 
     @Test
     fun `beating a boss moves the cap to the next one in scope`() {
         var run = newRun(Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.EVERYTHING))
-        listOf("rival-lab", "rival-route-22", "brock").forEach { run = RunEdits.beatBoss(run, it, 2) }
-        assertEquals("rocket-mt-moon", LevelCaps.next(run, data)!!.boss.id)
-        run = RunEdits.beatBoss(run, "rocket-mt-moon", 3)
-        assertEquals("rival-cerulean", LevelCaps.next(run, data)!!.boss.id)
+        listOf("rival_oaks_lab", "brock").forEach { run = RunEdits.beatBoss(run, it, 2) }
+        assertEquals("rival_cerulean", LevelCaps.next(run, data)!!.boss.id)
+        run = RunEdits.beatBoss(run, "rival_cerulean", 3)
+        assertEquals("misty", LevelCaps.next(run, data)!!.boss.id)
     }
 
     @Test
@@ -70,11 +73,11 @@ class LevelCapsTest {
 
     @Test
     fun `rival caps follow the starter`() {
-        val rival = data.boss("rival-cerulean")!!
-        val grass = newRun(starter = 1)
+        val rival = data.boss("rival_cerulean")!!
+        val grass = newRun(starter = "bulbasaur")
         assertEquals(18, rival.levelCap(grass.starter))
-        // The player's Bulbasaur means the rival leads with Charmander's line.
-        assertEquals(4, rival.teamFor(grass.starter).pokemon.last().speciesId)
+        // The player's Bulbasaur means the rival brings Charmander's line.
+        assertTrue(rival.teamFor(grass.starter).party.any { data.familyOf(it.speciesId) == "charmander" })
     }
 }
 
@@ -100,10 +103,10 @@ class RulesetTest {
 
 class RouteFiltersTest {
     private val run = newRun()
-        .let { EncounterEdits.log(it, "route-1", 16, EncounterStatus.CAPTURED, 2).ok() }
-        .let { EncounterEdits.log(it, "route-22", 19, null, 3).ok() }
-        .let { EncounterEdits.log(it, "route-2", 13, EncounterStatus.MISSED, 4).ok() }
-        .let { EncounterEdits.update(it, "route-1", 5) { e -> e.copy(nickname = "Sky") }.ok() }
+        .let { EncounterEdits.log(it, "route_1", "pidgey", EncounterStatus.CAPTURED, 2).ok() }
+        .let { EncounterEdits.log(it, "route_22", "rattata", null, 3).ok() }
+        .let { EncounterEdits.log(it, "route_2", "weedle", EncounterStatus.MISSED, 4).ok() }
+        .let { EncounterEdits.update(it, "route_1", 5) { e -> e.copy(nickname = "Sky") }.ok() }
     private val entries = RouteBuilder.build(run, data)
 
     private fun ids(filter: RouteFilter, group: BossGroup? = null, query: String = "") =
@@ -111,38 +114,40 @@ class RouteFiltersTest {
 
     @Test
     fun `planned and missed find the right places`() {
-        assertEquals(listOf("route-22"), ids(RouteFilter.PLANNED))
-        assertEquals(listOf("route-2"), ids(RouteFilter.MISSED))
+        assertEquals(listOf("route_22"), ids(RouteFilter.PLANNED))
+        assertEquals(listOf("route_2"), ids(RouteFilter.MISSED))
     }
 
     @Test
     fun `upcoming hides places and bosses already dealt with`() {
         val upcoming = ids(RouteFilter.UPCOMING)
-        assertTrue("route-1" !in upcoming)
-        assertTrue("route-22" in upcoming)
+        assertTrue("route_1" !in upcoming)
+        assertTrue("route_22" in upcoming)
         assertTrue("boss:brock" in upcoming)
     }
 
     @Test
     fun `bosses filter by group`() {
-        assertEquals(listOf("boss:brock", "boss:misty"), ids(RouteFilter.BOSSES, BossGroup.GYM_LEADER))
+        assertEquals(listOf("boss:brock", "boss:misty", "boss:giovanni_viridian_gym"), ids(RouteFilter.BOSSES, BossGroup.GYM_LEADER))
     }
 
     @Test
     fun `search matches nicknames, species, places and bosses`() {
-        assertEquals(listOf("route-1"), ids(RouteFilter.ALL, query = "sky"))
-        assertEquals(listOf("route-2"), ids(RouteFilter.ALL, query = "weedle"))
+        assertEquals(listOf("route_1"), ids(RouteFilter.ALL, query = "sky"))
+        assertEquals(listOf("route_2"), ids(RouteFilter.ALL, query = "weedle"))
         assertEquals(listOf("boss:misty"), ids(RouteFilter.ALL, query = "misty"))
-        assertTrue("viridian-forest" in ids(RouteFilter.ALL, query = "forest"))
+        assertTrue("viridian_forest" in ids(RouteFilter.ALL, query = "forest"))
+        assertTrue("boss:brock" in ids(RouteFilter.ALL, query = "boulder"))
     }
 }
 
 class RunCodecTest {
     @Test
     fun `a run survives export and import`() {
-        var run = EncounterEdits.log(newRun(), "route-1", 16, EncounterStatus.CAPTURED, 2).ok()
-        run = EncounterEdits.markDead(run, "route-1", Death(DeathCause.TRAINER, opponentName = "Bug Catcher"), 3).ok()
-        run = RunEdits.insertLocationAfter(run, "route-1", "Somewhere", "custom-x", 4)
+        var run = EncounterEdits.log(newRun(), "route_1", "pidgey", EncounterStatus.CAPTURED, 2).ok()
+        run = EncounterEdits.markDead(run, "route_1", Death(DeathCause.TRAINER, opponentName = "Bug Catcher", opponentSpeciesId = "weedle"), 3).ok()
+        run = RunEdits.insertLocationAfter(run, "route_1", "Somewhere", "custom-x", 4)
+        run = RunEdits.setObtained(run, "item:old_rod", true, 5)
         assertEquals(run, RunCodec.decode(RunCodec.encode(run, 99)))
     }
 

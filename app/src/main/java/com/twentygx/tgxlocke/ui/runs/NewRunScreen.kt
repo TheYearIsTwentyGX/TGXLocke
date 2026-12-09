@@ -59,7 +59,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
     LaunchedEffect(gameId) { data = app.gameData(GameId(gameId)) }
     val gameName = games.first { it.id.value == gameId }.name
     var name by rememberSaveable { mutableStateOf("") }
-    var starter by rememberSaveable { mutableStateOf<Int?>(null) }
+    var starter by rememberSaveable { mutableStateOf<String?>(null) }
     var ruleset by remember { mutableStateOf(Ruleset.Nuzlocke) }
     var showRules by rememberSaveable { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
@@ -127,26 +127,26 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
 
 /** The three starters as big tokens; the choice also sets which rival teams the run sees. */
 @Composable
-fun StarterPicker(data: GameData, selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun StarterPicker(data: GameData, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = Locke.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         data.starters.forEach { starter ->
-            val species = data.species(starter.speciesId)
-            val isSelected = selected == starter.speciesId
+            val species = data.species(starter)
+            val isSelected = selected == starter
             Column(
                 Modifier
                     .weight(1f)
                     .clip(LockeShapes.slot)
                     .background(if (isSelected) c.leafSoft else c.surface)
                     .then(if (isSelected) Modifier.border(2.dp, c.leaf, LockeShapes.slot) else Modifier)
-                    .selectable(isSelected, role = Role.RadioButton) { onSelect(starter.speciesId) }
+                    .selectable(isSelected, role = Role.RadioButton) { onSelect(starter) }
                     .padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box { DexToken(species, size = 52.dp) }
                 Text(species?.name ?: "?", style = MaterialTheme.typography.titleSmall)
-                Text(starter.type.label, style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+                Text(species?.types?.first()?.label.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
             }
         }
     }

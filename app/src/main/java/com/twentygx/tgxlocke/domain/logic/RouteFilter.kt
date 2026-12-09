@@ -44,7 +44,7 @@ object RouteFilters {
     }
 
     private fun matches(entry: RouteEntry, run: Run, data: GameData, q: String): Boolean = when (entry) {
-        is RouteEntry.BossStop -> entry.boss.name.contains(q, true) || entry.boss.title.contains(q, true)
+        is RouteEntry.BossStop -> entry.boss.name.contains(q, true) || data.bossSubtitle(entry.boss).contains(q, true)
         is RouteEntry.Place -> entry.name.contains(q, true) || entry.slots.any { slot ->
             val e = run.encounter(slot.key)
             e != null && (

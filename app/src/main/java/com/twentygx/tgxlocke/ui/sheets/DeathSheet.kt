@@ -72,7 +72,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
         bossId = if (cause == DeathCause.BOSS) bossId else null,
         opponentName = if (cause == DeathCause.BOSS) boss?.name.orEmpty() else opponent.trim(),
         opponentSpeciesId = opponentSpeciesMatch?.id,
-        locationName = if (cause == DeathCause.BOSS && boss != null) boss.title else location.trim(),
+        locationName = if (cause == DeathCause.BOSS && boss != null) state.data.location(boss.locationId)?.name.orEmpty() else location.trim(),
         level = level.toIntOrNull(),
     )
     val autoEpitaph = Epitaphs.generate(name, draft, opponentSpeciesMatch?.name ?: opponentSpecies.trim().ifBlank { null })
@@ -102,7 +102,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
             if (cause == DeathCause.BOSS) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LevelCaps.progression(state.data).forEach { b ->
-                        FilterPill("${b.name}, ${b.title}", bossId == b.id, onClick = { bossId = b.id })
+                        FilterPill(b.name, bossId == b.id, onClick = { bossId = b.id })
                     }
                 }
             } else {

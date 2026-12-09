@@ -29,12 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.twentygx.tgxlocke.domain.logic.Evolutions
+import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RunCodec
 import com.twentygx.tgxlocke.domain.logic.RunEdits
-import com.twentygx.tgxlocke.domain.model.Requirement
-import com.twentygx.tgxlocke.domain.model.RequirementKind
 import com.twentygx.tgxlocke.domain.model.SubAreaMode
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.components.ActionRow
@@ -110,26 +108,29 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             color = c.inkMuted,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
-        (s.data.requirements + listOfNotNull(
-            Requirement(
-                RequirementKind.STORY,
-                Evolutions.NATIONAL_DEX,
-                "National Dex",
-            ).takeIf { r -> s.data.requirements.none { it.id == r.id } },
-        )).forEach { req ->
-            ToggleRow(req.label, req.id in run.obtained, { on -> vm.apply { r, now -> RunEdits.setObtained(r, req.id, on, now) } })
+        Gates.toggleable(s.data).forEach { req ->
+            val met = Gates.satisfied(req, run, s.data)
+            val marked = req.token in run.obtained
+            ToggleRow(
+                s.data.requirementLabel(req),
+                met,
+                { on -> vm.apply { r, now -> RunEdits.setObtained(r, req.token, on, now) } },
+                // A gate met through badges or another flag can't be unticked here.
+                detail = if (met && !marked) "Met through your badges and progress" else null,
+            )
         }
 
-        val groups = s.data.locations.mapNotNull { it.subAreaGroup }.distinctBy { it.id }
-        if (groups.isNotEmpty()) {
+        val grouped = s.data.locations.filter { it.hasSubAreas }
+        if (grouped.isNotEmpty()) {
             GroupHeading("Floors and areas")
-            groups.forEach { g ->
+            grouped.forEach { loc ->
                 ChoiceRow(
-                    title = g.name,
+                    title = loc.name,
                     options = SubAreaMode.entries,
-                    selected = run.subAreaMode(g.id),
+                    selected = run.subAreaMode(loc.id),
                     label = { it.label },
-                    onSelect = { mode -> vm.apply { r, now -> RunEdits.setSubAreaMode(r, g.id, mode, now) } },
+                    onSelect = { mode -> vm.apply { r, now -> RunEdits.setSubAreaMode(r, loc.id, mode, now) } },
+                    detail = loc.areas.joinToString(", ") { it.name },
                 )
             }
         }

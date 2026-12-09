@@ -69,7 +69,7 @@ fun RunHeader(state: RunState, actions: RunActions, modifier: Modifier = Modifie
                 Text("${cap.level}", style = MaterialTheme.typography.displayLarge, color = if (c.isDark) c.gold else c.goldInk)
                 Column(Modifier.padding(start = 14.dp, bottom = 10.dp)) {
                     Text("Level cap", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
-                    Text("${cap.boss.name}, ${cap.boss.title}", style = MaterialTheme.typography.titleSmall)
+                    Text("${cap.boss.name}, ${state.data.bossSubtitle(cap.boss)}", style = MaterialTheme.typography.titleSmall)
                 }
             }
         }

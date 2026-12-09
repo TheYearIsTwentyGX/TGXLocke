@@ -43,7 +43,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     suspend fun gameData(id: GameId = GameId.LeafGreen): GameData = container.gameData.load(id)
 
     /** Creates a run, makes it active and returns its id. */
-    suspend fun create(name: String, gameId: GameId, ruleset: Ruleset, starterSpeciesId: Int?): String {
+    suspend fun create(name: String, gameId: GameId, ruleset: Ruleset, starterSpeciesId: String?): String {
         val data = container.gameData.load(gameId)
         val run = RunEdits.create(UUID.randomUUID().toString(), name, gameId, ruleset, starterSpeciesId, data, container.clock())
         repo.save(run)

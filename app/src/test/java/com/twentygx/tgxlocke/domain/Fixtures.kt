@@ -10,7 +10,7 @@ import org.junit.Assert.fail
 
 val data = FakeLeafGreen.data
 
-fun newRun(ruleset: Ruleset = Ruleset.Nuzlocke, starter: Int? = 1): Run =
+fun newRun(ruleset: Ruleset = Ruleset.Nuzlocke, starter: String? = "bulbasaur"): Run =
     RunEdits.create("run-1", "Test", GameId.LeafGreen, ruleset, starter, data, now = 1)
 
 fun Edit.ok(): Run = when (this) {

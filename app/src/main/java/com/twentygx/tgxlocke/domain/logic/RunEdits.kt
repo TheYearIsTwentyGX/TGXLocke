@@ -4,9 +4,12 @@ import com.twentygx.tgxlocke.domain.model.BossVictory
 import com.twentygx.tgxlocke.domain.model.CustomLocation
 import com.twentygx.tgxlocke.domain.model.Death
 import com.twentygx.tgxlocke.domain.model.Encounter
+import com.twentygx.tgxlocke.domain.model.Evolution
+import com.twentygx.tgxlocke.domain.model.EvolutionMethod
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.Run
 import com.twentygx.tgxlocke.domain.model.Species
@@ -78,7 +81,7 @@ object EncounterEdits {
      * The fast path: species and status in one go. An available Pokémon joins the team
      * when there is room, so the first six catches need no extra taps.
      */
-    fun log(run: Run, key: String, speciesId: Int, status: EncounterStatus?, now: Long, metLevel: Int? = null): Edit {
+    fun log(run: Run, key: String, speciesId: String, status: EncounterStatus?, now: Long, metLevel: Int? = null): Edit {
         if (locked(run, key)) return Edit.Rejected(PERMADEATH)
         val previous = run.encounter(key) ?: Encounter(key)
         val sameSpecies = previous.speciesId == speciesId
@@ -129,7 +132,7 @@ object EncounterEdits {
         return Edit.Ok(run.copy(encounters = run.encounters - key, team = run.team - key, updatedAt = now))
     }
 
-    fun evolve(run: Run, key: String, toSpeciesId: Int, now: Long): Edit {
+    fun evolve(run: Run, key: String, toSpeciesId: String, now: Long): Edit {
         val previous = run.encounter(key) ?: return Edit.Rejected("Pick a Pokémon first.")
         if (!previous.isAvailable) return Edit.Rejected("Only a living Pokémon can evolve.")
         return Edit.Ok(run.put(previous.copy(speciesId = toSpeciesId, ability = null), now))
@@ -139,14 +142,23 @@ object EncounterEdits {
 data class EvolutionOption(val species: Species, val method: String, val blockedByNationalDex: Boolean)
 
 object Evolutions {
-    const val NATIONAL_DEX = "national-dex"
+    const val NATIONAL_DEX = "flag:national_dex"
 
-    fun options(speciesId: Int, run: Run, data: GameData): List<EvolutionOption> =
-        data.species(speciesId)?.evolutions.orEmpty().mapNotNull { evo ->
-            data.species(evo.toSpeciesId)?.let {
-                EvolutionOption(it, evo.method, evo.requiresNationalDex && NATIONAL_DEX !in run.obtained)
-            }
+    fun options(speciesId: String, run: Run, data: GameData): List<EvolutionOption> {
+        val hasNationalDex = Gates.satisfied(Requirement(NATIONAL_DEX), run, data)
+        return data.species(speciesId)?.evolutions.orEmpty().filter { it.possible }.mapNotNull { evo ->
+            data.species(evo.to)?.let { EvolutionOption(it, describe(evo, data), evo.requiresNationalDex && !hasNationalDex) }
         }
+    }
+
+    fun describe(evo: Evolution, data: GameData): String = when (evo.method) {
+        EvolutionMethod.LEVEL -> evo.level?.let { "Level $it" } ?: "Level up"
+        EvolutionMethod.ITEM -> evo.item?.let(data::itemName) ?: "Item"
+        EvolutionMethod.TRADE -> "Trade"
+        EvolutionMethod.TRADE_ITEM -> "Trade holding ${evo.item?.let(data::itemName) ?: "an item"}"
+        EvolutionMethod.FRIENDSHIP -> "Friendship"
+        EvolutionMethod.BEAUTY -> "Beauty"
+    }
 }
 
 /** Run-level edits: locations, bosses, rules, starter. */
@@ -163,7 +175,7 @@ object RunEdits {
         }
     }
 
-    /** Hides a place: its locations leave the route and its encounters are wiped. */
+    /** Hides a place (a location, or one area of it) and wipes its encounters. Custom places are deleted. */
     fun hidePlace(run: Run, place: RouteEntry.Place, now: Long): Run {
         val keys = place.slots.map { it.key }.toSet()
         return if (place.isCustom) {
@@ -178,7 +190,7 @@ object RunEdits {
             )
         } else {
             run.copy(
-                hiddenLocationIds = run.hiddenLocationIds + place.locationIds,
+                hiddenLocationIds = run.hiddenLocationIds + place.id,
                 encounters = run.encounters - keys,
                 team = run.team - keys,
                 updatedAt = now,
@@ -207,15 +219,15 @@ object RunEdits {
         )
 
     /** Changes the starter, which also switches which rival teams the run sees. */
-    fun setStarter(run: Run, speciesId: Int, data: GameData, now: Long): Edit {
-        val type = data.starterType(speciesId) ?: return Edit.Rejected("That is not a starter in ${data.game.name}.")
+    fun setStarter(run: Run, speciesId: String, data: GameData, now: Long): Edit {
+        if (speciesId !in data.starters) return Edit.Rejected("That is not a starter in ${data.game.name}.")
         val starter = run.encounter(RouteBuilder.STARTER_KEY)
         if (starter?.status == EncounterStatus.DEAD && run.ruleset.permadeath) {
-            return Edit.Ok(run.copy(starter = type, updatedAt = now))
+            return Edit.Ok(run.copy(starter = speciesId, updatedAt = now))
         }
         val logged = EncounterEdits.log(run, RouteBuilder.STARTER_KEY, speciesId, starter?.status ?: EncounterStatus.RECEIVED, now, metLevel = 5)
         return when (logged) {
-            is Edit.Ok -> Edit.Ok(logged.run.copy(starter = type))
+            is Edit.Ok -> Edit.Ok(logged.run.copy(starter = speciesId))
             is Edit.Rejected -> logged
         }
     }
@@ -227,7 +239,7 @@ object RunEdits {
         name: String,
         gameId: GameId,
         ruleset: Ruleset,
-        starterSpeciesId: Int?,
+        starterSpeciesId: String?,
         data: GameData,
         now: Long,
     ): Run {

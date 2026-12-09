@@ -1,45 +1,69 @@
 package com.twentygx.tgxlocke.domain.logic
 
+import com.twentygx.tgxlocke.domain.model.Area
 import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
-import com.twentygx.tgxlocke.domain.model.EncounterSlot
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Location
 import com.twentygx.tgxlocke.domain.model.LocationKind
 import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.Run
+import com.twentygx.tgxlocke.domain.model.SpecialEncounter
+import com.twentygx.tgxlocke.domain.model.SpecialType
 import com.twentygx.tgxlocke.domain.model.SubAreaMode
+import com.twentygx.tgxlocke.domain.model.WildEncounter
 
-enum class SlotKind { STARTER, MAIN, ROD, GIFT, STATIC, TRADE, CUSTOM }
+enum class SlotKind { STARTER, MAIN, ROD, SPECIAL, CUSTOM }
+
+/** One way a species can turn up in a slot: a wild table entry or a special encounter. */
+data class EncounterOption(
+    val speciesId: String,
+    val method: EncounterMethod? = null,
+    val special: SpecialEncounter? = null,
+    val rate: Int? = null,
+    val minLevel: Int? = null,
+    val maxLevel: Int? = minLevel,
+    val requires: List<Requirement> = emptyList(),
+) {
+    val label: String get() = method?.label ?: special?.type?.label.orEmpty()
+
+    companion object {
+        fun wild(w: WildEncounter) = EncounterOption(w.speciesId, w.method, null, w.rate, w.minLevel, w.maxLevel, w.requires)
+        fun special(s: SpecialEncounter, speciesId: String) =
+            EncounterOption(speciesId, null, s, null, s.level, s.level, s.requires)
+    }
+}
 
 /**
- * One encounter the run can log: a location's main encounter, or a separate gift,
- * static, trade or rod slot when the ruleset splits those out. [key] is what a run's
- * encounters map is keyed by.
+ * One encounter the run can log: a place's first encounter, a rod's, or a special
+ * (gift, static, trade…) when the ruleset makes it its own. [key] keys the run's
+ * encounters map.
  */
 data class PlannedSlot(
     val key: String,
     val kind: SlotKind,
     /** Shown beside extra slots ("Old Rod", "Gift"); null for a place's main encounter. */
     val label: String?,
-    val candidates: List<EncounterSlot>,
+    val candidates: List<EncounterOption>,
 )
 
 sealed interface RouteEntry {
     val id: String
 
     data class Place(
+        /** Location id, area id (one-per-area mode) or custom place id. */
         override val id: String,
         val name: String,
         val kind: LocationKind,
-        /** Game locations folded into this entry: one, or a whole sub-area group. */
-        val locationIds: List<String>,
+        /** The game location this place belongs to; null for custom places. */
+        val locationId: String?,
+        val areaIds: List<String>,
         val isCustom: Boolean,
         val slots: List<PlannedSlot>,
-        val requirements: List<Requirement>,
-        /** Set when this entry is part of a sub-area group (merged or not). */
-        val subAreaGroupId: String? = null,
+        val requires: List<Requirement>,
+        /** True when the location has several encounter areas (Mt. Moon floors). */
+        val hasSubAreas: Boolean = false,
     ) : RouteEntry
 
     data class BossStop(val boss: Boss) : RouteEntry {
@@ -48,66 +72,56 @@ sealed interface RouteEntry {
 }
 
 /**
- * Turns static game data plus a run's rules and edits into the run's route line:
- * locations in progression order with their encounter slots, boss stops after the
- * location they sit in, custom locations inserted, hidden ones dropped.
+ * Turns static game data plus a run's rules and edits into the run's route line: the
+ * game's timeline (locations and bosses interleaved by `order`), each location split
+ * into encounter slots, custom places spliced in, hidden ones dropped.
  */
 object RouteBuilder {
     const val STARTER_KEY = "starter"
 
+    fun specialKey(s: SpecialEncounter): String = "special:${s.choiceGroup ?: s.id}"
+
     fun build(run: Run, data: GameData): List<RouteEntry> {
-        val bossesByLocation = data.bosses.groupBy { it.locationId }
-            .mapValues { (_, list) -> list.sortedBy { it.order } }
         val customById = run.customLocations.associateBy { it.id }
+        val bossById = data.bosses.associateBy { it.id }
+        val specialsByLocation = data.specials
+            .filter { it.locationId != null && !it.uncatchable && !it.eventOnly && it.type != SpecialType.ROAMER }
+            .groupBy { it.locationId!! }
         val result = mutableListOf<RouteEntry>()
-        val emittedGroups = mutableSetOf<String>()
 
         for (id in orderedIds(run, data)) {
             val custom = customById[id]
-            if (custom != null) {
-                result += RouteEntry.Place(
+            when {
+                custom != null -> result += RouteEntry.Place(
                     id = custom.id,
                     name = custom.name,
-                    kind = LocationKind.SPECIAL,
-                    locationIds = listOf(custom.id),
+                    kind = LocationKind.OTHER,
+                    locationId = null,
+                    areaIds = emptyList(),
                     isCustom = true,
                     slots = listOf(PlannedSlot(custom.id, SlotKind.CUSTOM, null, emptyList())),
-                    requirements = emptyList(),
+                    requires = emptyList(),
                 )
-                continue
-            }
-            val location = data.location(id) ?: continue
-            if (id !in run.hiddenLocationIds) {
-                val group = location.subAreaGroup
-                if (group != null && run.subAreaMode(group.id) == SubAreaMode.ONE_ENCOUNTER) {
-                    if (emittedGroups.add(group.id)) {
-                        val members = data.locations.filter {
-                            it.subAreaGroup?.id == group.id && it.id !in run.hiddenLocationIds
-                        }
-                        place(
-                            placeId = "group:${group.id}",
-                            name = group.name,
-                            members = members,
-                            run = run,
-                            data = data,
-                            groupId = group.id,
-                        )?.let { result += it }
-                    }
-                } else {
-                    place(location.id, displayName(location, run), listOf(location), run, data, group?.id)
-                        ?.let { result += it }
+                id.startsWith(BOSS_PREFIX) -> bossById[id.removePrefix(BOSS_PREFIX)]?.let { result += RouteEntry.BossStop(it) }
+                else -> data.location(id)?.takeIf { it.id !in run.hiddenLocationIds }?.let { loc ->
+                    result += places(loc, specialsByLocation[loc.id].orEmpty(), run, data)
                 }
             }
-            bossesByLocation[id]?.forEach { result += RouteEntry.BossStop(it) }
         }
         return result
     }
 
-    fun displayName(location: Location, run: Run): String = run.renamedLocations[location.id] ?: location.name
+    private const val BOSS_PREFIX = "boss:"
 
-    /** Game location ids in order, with the run's custom locations spliced in after their anchors. */
+    /**
+     * The timeline as ids (locations bare, bosses as `boss:<id>`), with the run's custom
+     * places spliced in after their anchors. A custom place whose anchor is gone goes last.
+     */
     internal fun orderedIds(run: Run, data: GameData): List<String> {
-        val ids = data.locations.map { it.id }.toMutableList()
+        val timeline = (data.locations.map { Triple(it.order, 0, it.id) } + data.bosses.map { Triple(it.order, 1, BOSS_PREFIX + it.id) })
+            .sortedWith(compareBy({ it.first }, { it.second }))
+            .map { it.third }
+        val ids = timeline.toMutableList()
         val pending = run.customLocations.toMutableList()
         var progress = true
         while (pending.isNotEmpty() && progress) {
@@ -115,8 +129,15 @@ object RouteBuilder {
             val iterator = pending.iterator()
             while (iterator.hasNext()) {
                 val custom = iterator.next()
-                val anchor = custom.afterLocationId
-                val at = if (anchor == null) 0 else ids.indexOf(anchor).let { if (it < 0) -1 else it + 1 }
+                // An anchor may be an area (one-per-area mode); it then anchors on its location.
+                val anchor = custom.afterLocationId?.let { a ->
+                    if (a in ids) a else data.locations.firstOrNull { l -> l.areas.any { it.id == a } }?.id
+                }
+                val at = when {
+                    custom.afterLocationId == null -> 0
+                    anchor == null -> -1
+                    else -> ids.indexOf(anchor).let { if (it < 0) -1 else it + 1 }
+                }
                 if (at >= 0) {
                     ids.add(at, custom.id)
                     iterator.remove()
@@ -124,80 +145,77 @@ object RouteBuilder {
                 }
             }
         }
-        // Anything whose anchor is gone goes to the end rather than vanishing.
-        ids += pending.map { it.id }
-        return ids
+        return ids + pending.map { it.id }
     }
 
-    private fun place(
-        placeId: String,
-        name: String,
-        members: List<Location>,
-        run: Run,
-        data: GameData,
-        groupId: String?,
-    ): RouteEntry.Place? {
-        if (members.isEmpty()) return null
-        val hasStarter = members.any { it.id == data.starterLocationId }
-        val slots = planSlots(placeId, members.flatMap { it.encounters }, run.ruleset, hasStarter, data)
+    private fun places(loc: Location, specials: List<SpecialEncounter>, run: Run, data: GameData): List<RouteEntry.Place> {
+        val areas = loc.areas.filter { it.id !in run.hiddenLocationIds }
+        val perArea = loc.hasSubAreas && run.subAreaMode(loc.id) == SubAreaMode.PER_AREA
+        if (!perArea) {
+            val slots = planSlots(loc.id, areas.flatMap { it.wild }, specials, run.ruleset)
+            return listOfNotNull(
+                place(loc.id, run.renamedLocations[loc.id] ?: loc.name, loc, areas, slots),
+            )
+        }
+        // One place per floor/area. Specials found outside the wild areas (a house, a
+        // Pokémon Center) ride with the location's first area.
+        val areaIds = areas.map { it.id }.toSet()
+        return areas.mapIndexedNotNull { i, area ->
+            val own = specials.filter { it.areaId == area.id || (i == 0 && it.areaId !in areaIds) }
+            val slots = planSlots(area.id, area.wild, own, run.ruleset)
+            place(area.id, run.renamedLocations[area.id] ?: area.name, loc, listOf(area), slots)
+        }
+    }
+
+    private fun place(id: String, name: String, loc: Location, areas: List<Area>, slots: List<PlannedSlot>): RouteEntry.Place? {
         if (slots.isEmpty()) return null
         return RouteEntry.Place(
-            id = placeId,
+            id = id,
             name = name,
-            kind = members.first().kind,
-            locationIds = members.map { it.id },
+            kind = loc.kind,
+            locationId = loc.id,
+            areaIds = areas.map { it.id },
             isCustom = false,
             slots = slots,
-            requirements = members.flatMap { it.requirements }.distinctBy { it.id },
-            subAreaGroupId = groupId,
+            requires = loc.requires,
+            hasSubAreas = loc.hasSubAreas,
         )
     }
 
-    /** Splits one place's encounter table into slots according to the ruleset. */
+    /** Splits one place's wild tables and specials into slots according to the ruleset. */
     fun planSlots(
         placeId: String,
-        encounters: List<EncounterSlot>,
+        wild: List<WildEncounter>,
+        specials: List<SpecialEncounter>,
         ruleset: Ruleset,
-        hasStarter: Boolean,
-        data: GameData,
     ): List<PlannedSlot> {
-        val main = mutableListOf<EncounterSlot>()
-        val rods = linkedMapOf<EncounterMethod, MutableList<EncounterSlot>>()
-        val gifts = linkedMapOf<String, MutableList<EncounterSlot>>()
-        val statics = linkedMapOf<String, MutableList<EncounterSlot>>()
-        val trades = linkedMapOf<String, MutableList<EncounterSlot>>()
-
-        for (slot in encounters) {
-            val group = slot.choiceGroup ?: slot.speciesId.toString()
-            when {
-                slot.method == EncounterMethod.GIFT ->
-                    if (ruleset.giftsSeparate) gifts.getOrPut(group) { mutableListOf() } += slot else main += slot
-                slot.method == EncounterMethod.STATIC ->
-                    if (ruleset.staticsSeparate) statics.getOrPut(group) { mutableListOf() } += slot else main += slot
-                slot.method == EncounterMethod.TRADE ->
-                    if (ruleset.tradesCount) trades.getOrPut(group) { mutableListOf() } += slot
-                slot.method.isRod && ruleset.fishingPerRod ->
-                    rods.getOrPut(slot.method) { mutableListOf() } += slot
-                else -> main += slot
-            }
-        }
-
         val slots = mutableListOf<PlannedSlot>()
-        if (hasStarter) {
-            slots += PlannedSlot(
-                key = STARTER_KEY,
-                kind = SlotKind.STARTER,
-                label = "Starter",
-                candidates = data.starters.map { EncounterSlot(it.speciesId, EncounterMethod.GIFT, minLevel = 5) },
-            )
+        val main = mutableListOf<EncounterOption>()
+        val rods = linkedMapOf<EncounterMethod, MutableList<EncounterOption>>()
+        val separate = linkedMapOf<String, Pair<String, MutableList<EncounterOption>>>()
+
+        for (w in wild) {
+            if (w.method.isRod && ruleset.fishingPerRod) rods.getOrPut(w.method) { mutableListOf() } += EncounterOption.wild(w)
+            else main += EncounterOption.wild(w)
+        }
+        for (s in specials) {
+            val options = s.speciesOptions.map { EncounterOption.special(s, it) }
+            when {
+                s.type == SpecialType.STARTER ->
+                    slots += PlannedSlot(STARTER_KEY, SlotKind.STARTER, s.type.label, options)
+                s.type == SpecialType.TRADE && !ruleset.tradesCount -> Unit
+                s.type == SpecialType.TRADE ||
+                    (s.type.isGiftLike && ruleset.giftsSeparate) ||
+                    (s.type == SpecialType.STATIC && ruleset.staticsSeparate) ->
+                    separate.getOrPut(specialKey(s)) { s.type.label to mutableListOf() }.second += options
+                else -> main += options
+            }
         }
         if (main.isNotEmpty()) slots += PlannedSlot(placeId, SlotKind.MAIN, null, main)
         listOf(EncounterMethod.OLD_ROD, EncounterMethod.GOOD_ROD, EncounterMethod.SUPER_ROD).forEach { rod ->
-            rods[rod]?.let { slots += PlannedSlot("$placeId#${rod.name.lowercase()}", SlotKind.ROD, rod.label, it) }
+            rods[rod]?.let { slots += PlannedSlot("$placeId#${rod.id}", SlotKind.ROD, rod.label, it) }
         }
-        gifts.forEach { (group, list) -> slots += PlannedSlot("$placeId#gift-$group", SlotKind.GIFT, "Gift", list) }
-        statics.forEach { (group, list) -> slots += PlannedSlot("$placeId#static-$group", SlotKind.STATIC, "Static", list) }
-        trades.forEach { (group, list) -> slots += PlannedSlot("$placeId#trade-$group", SlotKind.TRADE, "Trade", list) }
+        separate.forEach { (key, value) -> slots += PlannedSlot(key, SlotKind.SPECIAL, value.first, value.second) }
         return slots
     }
 

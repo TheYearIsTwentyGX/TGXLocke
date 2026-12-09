@@ -62,6 +62,7 @@ import com.twentygx.tgxlocke.domain.logic.Candidate
 import com.twentygx.tgxlocke.domain.logic.DupesClause
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
+import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.Evolutions
 import com.twentygx.tgxlocke.domain.logic.Party
 import com.twentygx.tgxlocke.domain.logic.PlannedSlot
@@ -75,6 +76,7 @@ import com.twentygx.tgxlocke.domain.model.GenderRule
 import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.model.Natures
 import com.twentygx.tgxlocke.domain.model.Species
+import com.twentygx.tgxlocke.domain.model.SpecialType
 import com.twentygx.tgxlocke.ui.RunState
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.components.DexToken
@@ -148,27 +150,29 @@ private fun PickContent(
     var selected by rememberSaveable { mutableStateOf(encounter?.speciesId) }
 
     val candidates = if (slot != null && run.ruleset.encounterSuggestions) EncounterOptions.candidates(slot, run, state.data) else emptyList()
-    val missing = slot?.candidates.orEmpty().flatMap { it.requirements }.distinctBy { it.id }
+    // Every gate this slot's species sit behind, met or not, so the player can tick them off here.
+    val gates = slot?.candidates.orEmpty().flatMap { it.requires }.distinct()
     val searchResults: List<Species> = if (query.isBlank()) emptyList() else state.data.species.filter {
-        it.name.contains(query.trim(), ignoreCase = true) || it.id.toString() == query.trim()
+        it.name.contains(query.trim(), ignoreCase = true) || it.dex.toString() == query.trim()
     }.let { list ->
         if (run.ruleset.dupes == DupesMode.HIDE) list.filterNot { DupesClause.isDupe(it.id, run, state.data, slotKey) } else list
     }
     val showSearchList = query.isNotBlank() || candidates.isEmpty()
 
     Column(Modifier.fillMaxWidth()) {
-        if (missing.isNotEmpty()) {
+        if (gates.isNotEmpty()) {
             FlowRow(
                 Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                missing.forEach { req ->
-                    val have = req.id in run.obtained
+                gates.forEach { req ->
+                    val have = Gates.satisfied(req, run, state.data)
+                    val label = state.data.requirementLabel(req)
                     FilterPill(
-                        text = if (have) "Have ${req.label}" else "Need ${req.label}",
+                        text = if (have) "Have $label" else "Need $label",
                         selected = have,
-                        onClick = { vm.apply { r, now -> RunEdits.setObtained(r, req.id, !have, now) } },
+                        onClick = { vm.apply { r, now -> RunEdits.setObtained(r, req.token, !have, now) } },
                     )
                 }
             }
@@ -208,7 +212,7 @@ private fun PickContent(
                 items(candidates, key = { "c${it.species.id}" }) { cand ->
                     SpeciesRow(
                         species = cand.species,
-                        detail = candidateDetail(cand),
+                        detail = candidateDetail(cand, state),
                         isDupe = cand.isDupe,
                         blocked = cand.missing.isNotEmpty(),
                         selected = selected == cand.species.id,
@@ -222,8 +226,12 @@ private fun PickContent(
         val sel = selected
         AnimatedVisibility(sel != null, enter = expandVertically() + fadeIn()) {
             val primary = when (slot?.kind) {
-                SlotKind.STARTER, SlotKind.GIFT -> EncounterStatus.RECEIVED
-                SlotKind.TRADE -> EncounterStatus.TRADED
+                SlotKind.STARTER -> EncounterStatus.RECEIVED
+                SlotKind.SPECIAL -> when (slot.candidates.firstOrNull()?.special?.type) {
+                    SpecialType.TRADE -> EncounterStatus.TRADED
+                    SpecialType.STATIC, null -> EncounterStatus.CAPTURED
+                    else -> EncounterStatus.RECEIVED
+                }
                 else -> EncounterStatus.CAPTURED
             }
             val metLevel = candidates.firstOrNull { it.species.id == sel }?.minLevel
@@ -267,25 +275,31 @@ private fun PickContent(
     }
 }
 
-private fun candidateDetail(cand: Candidate): String {
-    val parts = cand.slots.groupBy { it.method }.map { (method, list) ->
+private fun candidateDetail(cand: Candidate, state: RunState): String {
+    val wild = cand.options.filter { it.method != null }.groupBy { it.method!! }.map { (method, list) ->
         val rate = list.sumOf { it.rate ?: 0 }
         val odds = cand.oddsAfterDupes[method]
-        val min = list.minOf { it.minLevel }
-        val max = list.maxOf { it.maxLevel }
-        val level = if (min == max) "Lv $min" else "Lv $min–$max"
         buildString {
-            append(method.label)
-            if (rate > 0) {
-                append(" $rate%")
-                if (odds != null && odds != rate) append(" ($odds% now)")
-            }
-            append(", ").append(level)
-            list.firstNotNullOfOrNull { it.note }?.let { append(". ").append(it) }
+            append(method.label).append(" $rate%")
+            if (odds != null && odds != rate) append(" ($odds% now)")
+            append(", ").append(levels(list.mapNotNull { it.minLevel }.minOrNull(), list.mapNotNull { it.maxLevel }.maxOrNull()))
         }
     }
-    val needs = if (cand.missing.isNotEmpty()) "\nNeeds ${cand.missing.joinToString(" and ") { it.label }}" else ""
-    return parts.joinToString("; ") + needs
+    val specials = cand.options.mapNotNull { it.special }.distinct().map { s ->
+        buildString {
+            append(s.name)
+            s.level?.let { append(", Lv $it") }
+            s.requestedSpecies?.let { want -> append(". Wants ").append(state.data.species(want)?.name ?: want) }
+        }
+    }
+    val needs = if (cand.missing.isNotEmpty()) "\nNeeds ${cand.missing.joinToString(" and ") { state.data.requirementLabel(it) }}" else ""
+    return (wild + specials).joinToString("; ") + needs
+}
+
+private fun levels(min: Int?, max: Int?): String = when {
+    min == null -> "level varies"
+    max == null || min == max -> "Lv $min"
+    else -> "Lv $min–$max"
 }
 
 @Composable
@@ -521,12 +535,12 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
             PillSegments(
                 options = abilities,
                 selected = draft.ability ?: "",
-                label = { it },
+                label = { state.data.abilityName(it) },
                 onSelect = { onChange(draft.copy(ability = it)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         } else if (abilities.size == 1) {
-            Text("Ability: ${abilities.first()}", style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
+            Text("Ability: ${state.data.abilityName(abilities.first())}", style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
         }
         NaturePicker(draft.nature) { onChange(draft.copy(nature = it)) }
         OutlinedTextField(
@@ -539,7 +553,7 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
         )
         Text("Moves", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
         val learnable = species?.let { sp ->
-            state.data.learnsets[sp.id].orEmpty().ifEmpty { state.data.learnsets[sp.familyId].orEmpty() }
+            state.data.learnsets[sp.id].orEmpty().ifEmpty { state.data.learnsets[sp.family].orEmpty() }
         }.orEmpty()
         val suggestions = learnable
             .sortedWith(compareBy({ it.method != LearnMethod.LEVEL_UP }, { it.level ?: 0 }))
@@ -551,7 +565,9 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
                 suggestions = suggestions.map { (m, e) ->
                     m.id to (m.name + when (e.method) {
                         LearnMethod.LEVEL_UP -> e.level?.let { " (Lv $it)" }.orEmpty()
-                        else -> " (${e.method.name.replace('_', ' ').lowercase()})"
+                        LearnMethod.MACHINE -> " (TM/HM)"
+                        LearnMethod.TUTOR -> " (tutor)"
+                        LearnMethod.EGG -> " (egg)"
                     })
                 },
                 allMoves = state.data.moves.map { it.id to it.name },
@@ -606,7 +622,7 @@ private fun NaturePicker(value: String?, onChange: (String?) -> Unit) {
             Natures.all.forEach { n ->
                 DropdownMenuItem(
                     text = { Text(n.name + if (n.raises != null) "   +${n.raises} −${n.lowers}" else "   neutral") },
-                    onClick = { open = false; onChange(n.name) },
+                    onClick = { open = false; onChange(n.name.lowercase()) },
                 )
             }
         }

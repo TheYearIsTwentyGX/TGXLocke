@@ -82,12 +82,12 @@ fun BossesTab(state: RunState, padding: PaddingValues, actions: RunActions) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(boss.name, style = MaterialTheme.typography.titleLarge)
                     Text(
-                        listOfNotNull(boss.title, if (beaten) "beaten" else null).joinToString(", "),
+                        listOfNotNull(state.data.bossSubtitle(boss), if (beaten) "beaten" else null).joinToString(", "),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (beaten) c.leaf else c.inkMuted,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        team.pokemon.forEach { p -> DexToken(state.data.species(p.speciesId), size = 24.dp, dimmed = beaten) }
+                        team.party.forEach { p -> DexToken(state.data.species(p.speciesId), size = 24.dp, dimmed = beaten) }
                     }
                 }
             }

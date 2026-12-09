@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.ui.route
 
+import com.twentygx.tgxlocke.domain.logic.Gates
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -204,8 +205,7 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
             onDismiss = { renaming = null },
             onConfirm = { name ->
                 renaming = null
-                val id = if (place.isCustom) place.id else place.locationIds.first()
-                vm.apply { r, now -> RunEdits.renameLocation(r, id, name, now) }
+                vm.apply { r, now -> RunEdits.renameLocation(r, place.id, name, now) }
             },
         )
     }
@@ -217,8 +217,7 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
             onDismiss = { inserting = null },
             onConfirm = { name ->
                 inserting = null
-                val after = if (place.isCustom) place.id else place.locationIds.last()
-                vm.apply { r, now -> RunEdits.insertLocationAfter(r, after, name, "custom-" + UUID.randomUUID(), now) }
+                vm.apply { r, now -> RunEdits.insertLocationAfter(r, place.id, name, "custom-" + UUID.randomUUID(), now) }
             },
         )
     }
@@ -309,8 +308,8 @@ private fun SlotRow(
     val encounter = run.encounter(slot.key)
     val species = encounter?.speciesId?.let(state.data::species)
     val greyed = encounter?.status?.available == false
-    val missing = slot.candidates.flatMap { it.requirements }.distinctBy { it.id }.filter { it.id !in run.obtained }
-    val allBlocked = slot.candidates.isNotEmpty() && slot.candidates.all { s -> s.requirements.any { it.id !in run.obtained } }
+    val allBlocked = slot.candidates.isNotEmpty() && slot.candidates.all { Gates.missing(it.requires, run, state.data).isNotEmpty() }
+    val missing = if (allBlocked) Gates.missing(slot.candidates.flatMap { it.requires }, run, state.data) else emptyList()
 
     Row(
         modifier
@@ -337,7 +336,7 @@ private fun SlotRow(
                 val body = when {
                     species != null && encounter.nickname.isNotBlank() -> "${encounter.nickname}, ${species.name}"
                     species != null -> species.name
-                    allBlocked -> "Needs ${missing.joinToString(" or ") { it.label }}"
+                    allBlocked -> "Needs ${missing.joinToString(" or ") { state.data.requirementLabel(it) }}"
                     else -> "Tap to log"
                 }
                 Text(
@@ -406,7 +405,7 @@ private fun BossStopRow(
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(boss.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                listOfNotNull(boss.title, boss.badge).joinToString(", "),
+                state.data.bossSubtitle(boss),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.inkMuted,
             )

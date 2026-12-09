@@ -31,7 +31,7 @@ data class Death(
     val bossId: String? = null,
     /** Trainer or boss name as the player wants it remembered. */
     val opponentName: String = "",
-    val opponentSpeciesId: Int? = null,
+    val opponentSpeciesId: String? = null,
     val locationName: String = "",
     val level: Int? = null,
     val epitaph: String = "",
@@ -41,10 +41,13 @@ data class Death(
 @Serializable
 data class Encounter(
     val slotKey: String,
-    val speciesId: Int? = null,
+    /** Species id from the game data (`bulbasaur`). */
+    val speciesId: String? = null,
     val status: EncounterStatus? = null,
     val nickname: String = "",
+    /** Nature id (`adamant`). */
     val nature: String? = null,
+    /** Ability id (`overgrow`). */
     val ability: String? = null,
     val gender: Gender? = null,
     val level: Int? = null,
@@ -81,7 +84,8 @@ data class Run(
     val name: String,
     val gameId: GameId,
     val ruleset: Ruleset = Ruleset(),
-    val starter: StarterType? = null,
+    /** The player's starter species id: it picks rival and Champion variants. */
+    val starter: String? = null,
     val attempts: Int = 1,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
@@ -94,7 +98,7 @@ data class Run(
     val renamedLocations: Map<String, String> = emptyMap(),
     /** Per sub-area-group override of [Ruleset.subAreas]. */
     val subAreaOverrides: Map<String, SubAreaMode> = emptyMap(),
-    /** Requirement ids the player has (Old Rod, Surf, National Dex…). */
+    /** Gate tokens the player has marked as done (`item:old_rod`, `flag:national_dex`). Badges also come from beaten bosses. */
     val obtained: Set<String> = emptySet(),
 ) {
     fun encounter(key: String): Encounter? = encounters[key]
