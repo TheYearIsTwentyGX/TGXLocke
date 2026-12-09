@@ -53,20 +53,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.PopupProperties
 import com.twentygx.tgxlocke.domain.logic.Candidate
 import com.twentygx.tgxlocke.domain.logic.DupesClause
 import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
 import com.twentygx.tgxlocke.domain.logic.Gates
+import com.twentygx.tgxlocke.domain.logic.MoveSuggestions
 import com.twentygx.tgxlocke.domain.logic.Evolutions
 import com.twentygx.tgxlocke.domain.logic.Party
 import com.twentygx.tgxlocke.domain.logic.PlannedSlot
@@ -77,7 +75,6 @@ import com.twentygx.tgxlocke.domain.model.Encounter
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.Gender
 import com.twentygx.tgxlocke.domain.model.GenderRule
-import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.model.Natures
 import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.domain.model.SpecialType
@@ -603,25 +600,15 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
             modifier = Modifier.fillMaxWidth(),
         )
         Text("Moves", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
-        val learnable = species?.let { sp ->
-            state.data.learnsets[sp.id].orEmpty().ifEmpty { state.data.learnsets[sp.family].orEmpty() }
-        }.orEmpty()
-        val suggestions = learnable
-            .sortedWith(compareBy({ it.method != LearnMethod.LEVEL_UP }, { it.level ?: 0 }))
-            .mapNotNull { e -> state.data.move(e.moveId)?.let { it to e } }
+        val level = draft.level ?: draft.metLevel
+        val suggestions = remember(species?.id, level) { species?.let { MoveSuggestions.of(state.data, it.id, level) }.orEmpty() }
         repeat(4) { i ->
             MoveField(
+                state.data,
                 index = i,
-                value = draft.moves.getOrNull(i)?.let { id -> state.data.move(id)?.name ?: id }.orEmpty(),
-                suggestions = suggestions.map { (m, e) ->
-                    m.id to (m.name + when (e.method) {
-                        LearnMethod.LEVEL_UP -> e.level?.let { " (Lv $it)" }.orEmpty()
-                        LearnMethod.MACHINE -> " (TM/HM)"
-                        LearnMethod.TUTOR -> " (tutor)"
-                        LearnMethod.EGG -> " (egg)"
-                    })
-                },
-                allMoves = state.data.moves.map { it.id to it.name },
+                moveId = draft.moves.getOrNull(i).orEmpty(),
+                suggestions = suggestions,
+                level = level,
                 onChange = { id ->
                     val list = draft.moves.toMutableList()
                     while (list.size <= i) list += ""
@@ -675,52 +662,6 @@ private fun NaturePicker(value: String?, onChange: (String?) -> Unit) {
                     text = { Text(n.name + if (n.raises != null) "   +${n.raises} −${n.lowers}" else "   neutral") },
                     onClick = { open = false; onChange(n.name.lowercase()) },
                 )
-            }
-        }
-    }
-}
-
-/** A move slot: type to filter this species' learnset (then every move); free text is kept as typed. */
-@Composable
-private fun MoveField(
-    index: Int,
-    value: String,
-    suggestions: List<Pair<String, String>>,
-    allMoves: List<Pair<String, String>>,
-    onChange: (String) -> Unit,
-) {
-    var text by remember(value) { mutableStateOf(value) }
-    var focused by remember { mutableStateOf(false) }
-    val matches = remember(text, suggestions, allMoves) {
-        val q = text.trim()
-        val learn = suggestions.filter { q.isEmpty() || it.second.contains(q, true) }
-        val rest = if (q.isEmpty()) emptyList() else allMoves.filter { m -> m.second.contains(q, true) && learn.none { it.first == m.first } }
-        (learn + rest).take(8)
-    }
-    Box {
-        OutlinedTextField(
-            value = text,
-            onValueChange = {
-                text = it.take(20)
-                val exact = allMoves.firstOrNull { m -> m.second.equals(text.trim(), true) }
-                onChange(exact?.first ?: text.trim())
-            },
-            label = { Text("Move ${index + 1}") },
-            singleLine = true,
-            shape = LockeShapes.field,
-            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-        )
-        DropdownMenu(
-            expanded = focused && matches.isNotEmpty() && matches.none { it.second.substringBefore(" (").equals(text, true) },
-            onDismissRequest = { focused = false },
-            properties = PopupProperties(focusable = false),
-        ) {
-            matches.forEach { (id, label) ->
-                DropdownMenuItem(text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
-                    text = label.substringBefore(" (")
-                    onChange(id)
-                    focused = false
-                })
             }
         }
     }

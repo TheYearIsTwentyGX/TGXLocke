@@ -24,6 +24,7 @@ import com.twentygx.tgxlocke.domain.logic.BackupRunInfo
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.Journal
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
+import com.twentygx.tgxlocke.domain.logic.MoveSuggestions
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.model.Death
@@ -42,6 +43,7 @@ import com.twentygx.tgxlocke.ui.calc.DamageCalcPanel
 import com.twentygx.tgxlocke.ui.components.PillSegments
 import com.twentygx.tgxlocke.ui.journal.JournalContent
 import com.twentygx.tgxlocke.ui.settings.BackupsContent
+import com.twentygx.tgxlocke.ui.sheets.MovePickerContent
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.TgxLockeTheme
 import org.junit.Assume.assumeTrue
@@ -165,6 +167,16 @@ class StrategyScreenshotTest {
     @Test fun journalDark() { enabled(); journal(true, false) }
     @Test fun attemptsLight() { enabled(); journal(false, true) }
     @Test fun attemptsDark() { enabled(); journal(true, true) }
+
+    private fun movePicker(dark: Boolean) {
+        val moves = MoveSuggestions.of(data, "ivysaur", 25)
+        shoot("move-picker", dark) {
+            Box(Modifier.fillMaxSize().background(Locke.colors.surface)) { MovePickerContent(data, 0, "vine_whip", moves, 25, {}) }
+        }
+    }
+
+    @Test fun movePickerLight() { enabled(); movePicker(false) }
+    @Test fun movePickerDark() { enabled(); movePicker(true) }
 
     private fun backups(dark: Boolean) {
         val runs = listOf(BackupRunInfo("a", "Kanto, take two", now, 2, 9), BackupRunInfo("b", "Hardcore attempt", now - 40 * hour, 1, 3))

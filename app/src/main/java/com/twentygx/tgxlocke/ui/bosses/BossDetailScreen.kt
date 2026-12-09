@@ -44,6 +44,7 @@ import com.twentygx.tgxlocke.domain.logic.BossPrep
 import com.twentygx.tgxlocke.domain.logic.BossPrepLogic
 import com.twentygx.tgxlocke.domain.logic.Matchup
 import com.twentygx.tgxlocke.domain.logic.MemberTotals
+import com.twentygx.tgxlocke.domain.logic.Party
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.TeamAnalysis
 import com.twentygx.tgxlocke.domain.logic.Verdict
@@ -192,7 +193,12 @@ private fun WhoToBring(prep: BossPrep, scope: PrepScope, onScope: (PrepScope) ->
             Text("Nobody to compare yet. Catch something and it shows up here.", style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
         } else {
             val total = prep.mons.size
-            prep.ranking.take(4).forEach { RankRow(it, total) }
+            // A full team always shows; a long box folds away behind the button.
+            var all by rememberSaveable { mutableStateOf(false) }
+            (if (all) prep.ranking else prep.ranking.take(Party.MAX)).forEach { RankRow(it, total) }
+            if (!all && prep.ranking.size > Party.MAX) {
+                TextButton(onClick = { all = true }) { Text("Show all ${prep.ranking.size}", color = c.leaf) }
+            }
             val risky = prep.ranking.filter { it.riskyAgainst > it.goodAgainst && it.riskyAgainst >= (total + 1) / 2 }
             if (risky.isNotEmpty()) {
                 Text(
