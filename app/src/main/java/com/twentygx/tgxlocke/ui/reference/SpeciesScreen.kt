@@ -118,6 +118,11 @@ fun SpeciesContent(
         item { BaseStatsBlock(species) }
         item { GroupHeading("Best natures") }
         item { BestNaturesBlock(data, species) }
+        item { GroupHeading("Recommended moves") }
+        item {
+            val mon = slotKey?.let(run::encounter)?.takeIf { it.speciesId == speciesId }
+            RecommendedMoves(data, species, mon, run)
+        }
 
         val evolvesFrom = species.evolvesFrom?.let(data::species)
         if (evolvesFrom != null || species.evolutions.isNotEmpty()) {
