@@ -4,9 +4,12 @@ import com.twentygx.tgxlocke.TgxLockeApp
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -105,7 +108,7 @@ class ReferenceNavigationTest {
         compose.onAllNodesWithText("Pidgey").onFirst().performClick()
         waitFor { shown("Traits") }
         compose.onNodeWithText("Met at Route 1, level 3").assertIsDisplayed()
-        assertTrue(compose.onAllNodesWithText("Save details").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText("Save").fetchSemanticsNodes().isEmpty())
 
         // Dex entry opens the species on top; Back returns to the details, then the party.
         compose.onNodeWithText("Dex entry").performClick()
@@ -175,7 +178,8 @@ class ReferenceNavigationTest {
 
         sheetBack()
         waitFor { shown("Discard changes?") }
-        compose.onNodeWithText("Discard").performClick()
+        // The question's own Discard, not the one at the top of the sheet behind it.
+        compose.onNode(hasText("Discard") and hasAnyAncestor(isDialog() and hasAnyDescendant(hasText("Discard changes?")))).performClick()
         waitFor { !sheetOpen() }
         // Nothing was saved.
         assertTrue(compose.onAllNodesWithText("Gale").fetchSemanticsNodes().isEmpty())

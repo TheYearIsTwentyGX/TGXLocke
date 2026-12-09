@@ -3,18 +3,14 @@ package com.twentygx.tgxlocke.ui.sheets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,11 +42,21 @@ fun EndAttemptSheet(state: RunState, vm: RunViewModel, onDismiss: () -> Unit) {
         dirty = cause != suggestion || !fresh,
         discardText = "Attempt ${run.attempts} keeps going, and what you wrote won't be kept.",
     ) {
+        SheetHeader(
+            title = "Attempt ${run.attempts}",
+            dirty = cause != suggestion || !fresh,
+            action = "End attempt",
+            destructive = true,
+            onDiscard = onDismiss,
+            onAction = {
+                vm.edit { r, now -> Edit.Ok(AttemptHistory.endAttempt(r, state.data, cause, fresh, now)) }
+                onDismiss()
+            },
+        )
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 12.dp).navigationBarsPadding().padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("End attempt ${run.attempts}", style = MaterialTheme.typography.headlineSmall)
             Text(
                 "It goes into your history with how far it got. Keep it short: what ended it.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -63,7 +69,7 @@ fun EndAttemptSheet(state: RunState, vm: RunViewModel, onDismiss: () -> Unit) {
                 placeholder = { Text("Wiped to Misty's Starmie") },
                 singleLine = true,
                 shape = LockeShapes.field,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().textFieldTap(),
             )
             ToggleRow(
                 "Start the next attempt fresh",
@@ -72,16 +78,6 @@ fun EndAttemptSheet(state: RunState, vm: RunViewModel, onDismiss: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 0.dp),
                 detail = if (fresh) "Clears encounters, team and wins. Your rules, starter and custom places stay." else "Everything stays as it is; only the attempt counter moves.",
             )
-            Button(
-                onClick = {
-                    vm.edit { r, now -> Edit.Ok(AttemptHistory.endAttempt(r, state.data, cause, fresh, now)) }
-                    onDismiss()
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = LockeShapes.slot,
-                colors = ButtonDefaults.buttonColors(containerColor = c.berry, contentColor = c.onBerry),
-            ) { Text("End attempt ${run.attempts}", style = MaterialTheme.typography.labelLarge) }
-            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) { Text("Keep playing", color = c.inkMuted) }
         }
     }
 }
