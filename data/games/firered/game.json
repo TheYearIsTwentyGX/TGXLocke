@@ -168,7 +168,7 @@
 {"type":"location","id":"navel_rock","order":1190}
 ],
 "files":{"species":"species.json","learnsets":"learnsets.json","tutors":"tutors.json","locations":"locations.json","encounters":"encounters.json","special_encounters":"special_encounters.json","items":"items.json","item_locations":"item_locations.json","trainers":"trainers.json","bosses":"bosses.json","sprites":"sprites/"},
-"counts":{"species":386,"locations":90,"encounter_tables":132,"special_encounters":39,"items":307,"item_locations":556,"trainers":474,"bosses":29,"tutors":18},
+"counts":{"species":386,"locations":90,"encounter_tables":132,"special_encounters":39,"items":307,"item_locations":572,"trainers":474,"bosses":29,"tutors":18},
 "sources":[
 {"id":"pokefirered","url":"https://github.com/pret/pokefirered","commit":"ce6406d8c2eaf46d543c8a2606de0c3cb1951982","role":"authoritative for all numeric data, scripts, sprites"},
 {"id":"bulbapedia","url":"https://bulbapedia.bulbagarden.net/","role":"human context only: tutor/gift descriptions, progression gates (tools/data/tgxdata/curated.py)"}

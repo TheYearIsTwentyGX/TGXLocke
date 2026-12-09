@@ -524,7 +524,34 @@ class GameBuild:
             assert pl["item"] in item_ids, pl
         order = {l["id"]: i for i, l in enumerate(self.locations)}
         placements.sort(key=lambda r: (order[r["location"]], r["area"], r["method"], r["item"]))
+        placements += self.pickup_placements(item_ids)
         self.placements = placements
+
+    def pickup_placements(self, item_ids):
+        """Items a party Pokémon with Pickup can find after any battle (sPickupItems).
+
+        Not tied to a location, so location/area are null. Per battle, each Pickup
+        holder with no held item has a 10% trigger chance; then the item is drawn by
+        the cumulative table (Cmd_pickup in src/battle_script_commands.c). The loop only
+        scans the first 15 entries, so the last entry takes whatever remains of 100.
+        """
+        text = self.d.read("src/battle_script_commands.c")
+        body = re.search(r"sPickupItems\[\]\s*=\s*\{(.*?)\};", text, re.S).group(1)
+        rows = [(m.group(1), int(m.group(2))) for m in re.finditer(r"\{\s*(ITEM_\w+)\s*,\s*(\d+)\s*\}", body)]
+        trigger = int(re.search(r"ABILITY_PICKUP.*?Random\(\) % (\d+)", text, re.S).group(1))
+        out, prev = [], 0
+        for i, (const, cum) in enumerate(rows):
+            chance = (100 - prev) if i == len(rows) - 1 else cum - prev
+            prev = cum if i < len(rows) - 1 else prev
+            iid = item_id(const)
+            assert iid in item_ids, iid
+            out.append(OrderedDict(item=iid, quantity=1, method="pickup", location=None, area=None,
+                                   chance_percent=chance, trigger_percent=round(100 / trigger),
+                                   requires=[], hint="Found by a party Pokémon with the Pickup ability after a battle",
+                                   source={"decomp": "sPickupItems / Cmd_pickup in src/battle_script_commands.c",
+                                           "other": "Bulbapedia TM010: FRLG obtainable only via Pickup"}))
+        assert sum(r["chance_percent"] for r in out) == 100
+        return out
 
     # -- tutors ---------------------------------------------------------------
     def build_tutors(self):
