@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.ui.calc
 
+import com.twentygx.tgxlocke.domain.model.Stat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -249,7 +250,7 @@ private fun Result(outcome: DamageOutcome?, move: Move?) {
                 }
                 Text(facts.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
                 Text(
-                    "Attack ${outcome.attackStat} against ${outcome.defenseStat} ${if (outcome.physical) "Defense" else "Sp. Def"}. ${move?.name.orEmpty()} is ${move?.type?.label.orEmpty()}, so it is ${if (outcome.physical) "physical" else "special"} in Gen 3.",
+                    "Attack ${outcome.attackStat} against ${outcome.defenseStat} ${if (outcome.physical) Stat.DEF.label else Stat.SPD.label}. ${move?.name.orEmpty()} is ${move?.type?.label.orEmpty()}, so it is ${if (outcome.physical) "physical" else "special"} in Gen 3.",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkMuted,
                 )
@@ -332,8 +333,8 @@ private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, 
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { f.species.types.forEach { TypeChip(it) } }
         val statName = when {
             move == null -> "stat"
-            offense -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) "Attack" else "Sp. Atk"
-            else -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) "Defense" else "Sp. Def"
+            offense -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) Stat.ATK.short else Stat.SPA.short
+            else -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) Stat.DEF.short else Stat.SPD.short
         }
         Text("$owner IVs", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
         PillSegments(IvChoices, side.iv, { "$it" }, { side.iv = it }, Modifier.fillMaxWidth())
@@ -370,4 +371,4 @@ private fun NatureButton(side: Side, modifier: Modifier = Modifier) {
 }
 
 private fun natureText(n: com.twentygx.tgxlocke.domain.model.Nature) =
-    if (n.raises == null) n.name else "${n.name} (+${n.raises}, −${n.lowers})"
+    if (n.neutral) n.name else "${n.name} (${n.effect})"

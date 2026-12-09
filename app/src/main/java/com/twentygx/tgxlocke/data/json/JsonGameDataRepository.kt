@@ -70,12 +70,13 @@ class JsonGameDataRepository(
         val itemLocations = load(file("item_locations"), serializer<ItemLocationsFileDto>())
         val trainers = load(file("trainers"), serializer<TrainersFileDto>())
         val bosses = load(file("bosses"), serializer<BossesFileDto>())
+        val sets = load("$shared/sets.json", serializer<SetsFileDto>())
 
         GameDataMapper.map(
             GameFiles(
                 game, types.await(), moves.await(), machines.await(), abilities.await(), species.await(),
                 learnsets.await(), tutors.await(), locations.await(), encounters.await(), specials.await(),
-                items.await(), itemLocations.await(), trainers.await(), bosses.await(),
+                items.await(), itemLocations.await(), trainers.await(), bosses.await(), sets.await(),
             ),
         )
     }

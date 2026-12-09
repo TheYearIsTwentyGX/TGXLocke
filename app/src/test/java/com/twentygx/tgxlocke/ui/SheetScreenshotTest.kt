@@ -1,5 +1,7 @@
 package com.twentygx.tgxlocke.ui
 
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.SemanticsMatcher
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -61,7 +63,7 @@ class SheetScreenshotTest {
         return RunState(run, data, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, data))
     }
 
-    private fun shoot(name: String, dark: Boolean, sheet: @Composable (RunState) -> Unit, prepare: () -> Unit = {}) {
+    private fun shoot(name: String, dark: Boolean, sheet: @Composable (RunState) -> Unit, capture: SemanticsMatcher = isDialog(), prepare: () -> Unit = {}) {
         assumeTrue(System.getProperty("tgx.screenshots").orEmpty().isNotEmpty())
         val state = sampleState()
         compose.setContent {
@@ -75,7 +77,7 @@ class SheetScreenshotTest {
         compose.waitForIdle()
         val dir = File(System.getProperty("tgx.screenshotDir") ?: "build/screenshots").apply { mkdirs() }
         File(dir, "$name-${if (dark) "dark" else "light"}.png").outputStream().use {
-            compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+            compose.onNode(capture).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 
@@ -90,6 +92,11 @@ class SheetScreenshotTest {
         compose.onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog())).performScrollToNode(hasText("Clear this encounter"))
     }
 
+    /** The nature picker open: every nature graded for Pidgey as Pidgeot, best first. */
+    private fun naturePicker(dark: Boolean) = shoot("sheet-nature-picker", dark, encounter, capture = isPopup()) {
+        compose.onNodeWithText("Jolly", substring = true).performScrollTo().performClick()
+    }
+
     private fun death(dark: Boolean) = shoot("sheet-death", dark, { DeathSheet(it, vm, "route_1", {}) })
 
     private fun endAttempt(dark: Boolean) = shoot("sheet-end-attempt", dark, { EndAttemptSheet(it, vm, {}) })
@@ -98,6 +105,8 @@ class SheetScreenshotTest {
     @Test fun openedDark() = opened(true)
     @Test fun scrolledLight() = scrolled(false)
     @Test fun scrolledDark() = scrolled(true)
+    @Test fun naturePickerLight() = naturePicker(false)
+    @Test fun naturePickerDark() = naturePicker(true)
     @Test fun deathLight() = death(false)
     @Test fun deathDark() = death(true)
     @Test fun endAttemptLight() = endAttempt(false)

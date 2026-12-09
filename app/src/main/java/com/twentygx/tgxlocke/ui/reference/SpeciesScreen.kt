@@ -1,5 +1,9 @@
 package com.twentygx.tgxlocke.ui.reference
 
+import com.twentygx.tgxlocke.ui.components.NatureGradeMark
+import com.twentygx.tgxlocke.domain.model.Stat
+import com.twentygx.tgxlocke.domain.logic.NatureGrades
+import com.twentygx.tgxlocke.domain.logic.NatureGrade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -112,6 +116,8 @@ fun SpeciesContent(
 
         item { GroupHeading("Base stats") }
         item { BaseStatsBlock(species) }
+        item { GroupHeading("Best natures") }
+        item { BestNaturesBlock(data, species) }
 
         val evolvesFrom = species.evolvesFrom?.let(data::species)
         if (evolvesFrom != null || species.evolutions.isNotEmpty()) {
@@ -273,6 +279,39 @@ private fun NextMovePanel(state: RunState, species: Species, level: Int, nextLev
     }
 }
 
+/**
+ * The Great natures for the line's final form(s), each with its stat change, and why the
+ * Gen 3 split matters when it does. Graded by [NatureGrades]: stats and FRLG moves, with
+ * Smogon's ADV sets as a strong signal.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BestNaturesBlock(data: GameData, species: Species) {
+    val c = Locke.colors
+    val best = remember(data, species.id) { NatureGrades.bestNatures(data, species.id) }
+    val notes = remember(data, species.id) { NatureGrades.finalEvolutions(data, species.id).mapNotNull { NatureGrades.profile(data, it).splitNote } }
+    if (best.isEmpty()) return
+    Panel {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            best.forEach { (final, natures) ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (final.id != species.id) Text("As ${final.name}", style = MaterialTheme.typography.labelLarge, color = c.ink)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        natures.forEach { n ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                NatureGradeMark(NatureGrade.GREAT, size = 12.dp)
+                                Text(n.name, style = MaterialTheme.typography.titleSmall)
+                                Text(n.effect, style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
+                            }
+                        }
+                    }
+                }
+            }
+            notes.distinct().forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkMuted) }
+        }
+    }
+}
+
 @Composable
 internal fun BaseStatsBlock(species: Species) {
     val c = Locke.colors
@@ -283,7 +322,7 @@ internal fun BaseStatsBlock(species: Species) {
             return@Panel
         }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("HP" to stats.hp, "Attack" to stats.atk, "Defense" to stats.def, "Sp. Atk" to stats.spa, "Sp. Def" to stats.spd, "Speed" to stats.spe).forEach { (label, v) ->
+            (listOf("HP" to stats.hp) + Stat.entries.map { it.short to it.of(stats) }).forEach { (label, v) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, Modifier.width(64.dp), style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
                     Text(

@@ -1,5 +1,10 @@
 package com.twentygx.tgxlocke.ui.party
 
+import com.twentygx.tgxlocke.domain.logic.NatureGrade
+import com.twentygx.tgxlocke.domain.logic.NatureGrades
+import com.twentygx.tgxlocke.domain.model.Natures
+import com.twentygx.tgxlocke.ui.components.BadNatureFlag
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -188,6 +193,10 @@ private fun MemberRow(
                 species?.types?.forEach { TypeChip(it) }
             }
             Text(state.placeName(e.slotKey), style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+            val nature = Natures.byName(e.nature)
+            if (species != null && nature != null && NatureGrades.forSpecies(state.data, species.id, nature)?.grade == NatureGrade.BAD) {
+                BadNatureFlag(nature.name)
+            }
             if (hint != null && step != null) {
                 Text("$hint at ${step.to}", style = MaterialTheme.typography.labelMedium, color = c.leaf)
             }

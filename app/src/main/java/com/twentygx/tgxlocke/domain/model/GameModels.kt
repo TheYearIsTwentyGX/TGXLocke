@@ -361,6 +361,28 @@ data class Tutor(
     val notes: String? = null,
 )
 
+/** How a competitive set spends its attacking EVs: the contract's `role` in sets.json. */
+enum class SetRole { PHYSICAL, SPECIAL, MIXED, DEFENSIVE }
+
+/**
+ * One of Smogon's ADV (Gen 3) sets: the contract's shared sets.json. Competitive advice,
+ * not in-game advice, so the logic treats it as a strong signal rather than the answer.
+ */
+data class CompetitiveSet(
+    /** Smogon format id: `ou`, `uu`, `ubers`, `lc`… */
+    val format: String,
+    val name: String,
+    val role: SetRole,
+    /** One list per move slot; more than one id is a choice. `hidden_power_<type>` is Hidden Power of that type. */
+    val moves: List<List<String>>,
+    val items: List<String> = emptyList(),
+    val abilities: List<String> = emptyList(),
+    /** Nature ids, lowercase (`timid`). */
+    val natures: List<String> = emptyList(),
+    /** EV spreads by stat id; usually one. */
+    val evs: List<Map<String, Int>> = emptyList(),
+)
+
 /** Everything static about one game, indexed for lookup. */
 class GameData(
     val game: Game,
@@ -391,6 +413,8 @@ class GameData(
     val abilityDescriptions: Map<String, String> = emptyMap(),
     /** Every trainer a map script can battle (no parties): the location screen lists them. */
     val trainers: List<TrainerInfo> = emptyList(),
+    /** Species id → Smogon ADV sets for it (shared sets.json); absent when Smogon has none. */
+    val competitiveSets: Map<String, List<CompetitiveSet>> = emptyMap(),
 ) {
     val species: List<Species> = species.sortedBy { it.dex }
     val moves: List<Move> = moves.sortedBy { it.name }

@@ -4,5 +4,13 @@
     "commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
     "tarball": "https://codeload.github.com/pret/pokefirered/tar.gz/ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
     "sha256": "d579fab947760498e9ec1288df76bc051ed415702acc11ecdfcc4a391080a218"
+  },
+  "smogon_sets": {
+    "url": "https://github.com/pkmn/smogon",
+    "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+    "path": "data/sets/gen3.json",
+    "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen3.json",
+    "sha256": "bcf65ed355f45cb45176391553da49627e3b0325b9efdd5c217851167125a0b2",
+    "license": "MIT"
   }
 }

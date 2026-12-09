@@ -47,6 +47,20 @@ internal class StoryFlagDto(
 
 @Serializable internal class TypeDto(val id: String, val name: String)
 
+@Serializable internal class SetsFileDto(val species: Map<String, List<SetDto>> = emptyMap())
+
+@Serializable
+internal class SetDto(
+    val format: String,
+    val name: String,
+    val role: String,
+    val moves: List<List<String>>,
+    val items: List<String> = emptyList(),
+    val abilities: List<String> = emptyList(),
+    val natures: List<String> = emptyList(),
+    val evs: List<Map<String, Int>> = emptyList(),
+)
+
 @Serializable internal class MovesFileDto(val moves: List<MoveDto>)
 
 @Serializable

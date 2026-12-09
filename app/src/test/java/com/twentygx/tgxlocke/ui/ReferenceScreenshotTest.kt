@@ -85,6 +85,8 @@ class ReferenceScreenshotTest {
 
     @Test fun speciesLight() = both("species") { SpeciesContent(it, "bulbasaur", "starter", {}, noop) }
     @Test fun speciesDark() { enabled(); shoot("species", true) { SpeciesContent(it, "bulbasaur", "starter", {}, noop) } }
+    @Test fun speciesEeveeLight() = both("species-eevee") { SpeciesContent(it, "eevee", null, {}, noop) }
+    @Test fun speciesEeveeDark() { enabled(); shoot("species-eevee", true) { SpeciesContent(it, "eevee", null, {}, noop) } }
     @Test fun speciesTmsLight() = both("species-tms") { SpeciesContent(it, "bulbasaur", "starter", {}, noop, LearnTab.MACHINES) }
     @Test fun speciesTmsDark() { enabled(); shoot("species-tms", true) { SpeciesContent(it, "bulbasaur", "starter", {}, noop, LearnTab.MACHINES) } }
     @Test fun speciesGatedLight() = both("species-gated") { SpeciesContent(it, "golbat", null, {}, noop, LearnTab.TUTORS) }

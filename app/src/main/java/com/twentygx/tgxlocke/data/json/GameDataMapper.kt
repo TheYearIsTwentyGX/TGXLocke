@@ -7,6 +7,7 @@ import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.BossGroup
 import com.twentygx.tgxlocke.domain.model.BossPokemon
 import com.twentygx.tgxlocke.domain.model.BossVariant
+import com.twentygx.tgxlocke.domain.model.CompetitiveSet
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.Evolution
 import com.twentygx.tgxlocke.domain.model.EvolutionMethod
@@ -26,6 +27,7 @@ import com.twentygx.tgxlocke.domain.model.Move
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.PokemonType
 import com.twentygx.tgxlocke.domain.model.Requirement
+import com.twentygx.tgxlocke.domain.model.SetRole
 import com.twentygx.tgxlocke.domain.model.SpecialEncounter
 import com.twentygx.tgxlocke.domain.model.SpecialType
 import com.twentygx.tgxlocke.domain.model.Species
@@ -51,6 +53,7 @@ internal class GameFiles(
     val itemLocations: ItemLocationsFileDto,
     val trainers: TrainersFileDto,
     val bosses: BossesFileDto,
+    val sets: SetsFileDto = SetsFileDto(),
 )
 
 /** Data that breaks the contract: a dangling id, an unknown enum value. */
@@ -91,8 +94,20 @@ internal object GameDataMapper {
             typeChart = typeChart(f.types),
             abilityDescriptions = f.abilities.abilities.mapNotNull { a -> a.description?.let { a.id to it } }.toMap(),
             trainers = f.trainers.trainers.mapNotNull(::trainerInfo),
+            competitiveSets = f.sets.species.mapValues { (id, sets) -> sets.map { competitiveSet(it, id) } },
         )
     }
+
+    private fun competitiveSet(s: SetDto, speciesId: String) = CompetitiveSet(
+        format = s.format,
+        name = s.name,
+        role = enumOf<SetRole>(s.role, "set ${s.name} of $speciesId"),
+        moves = s.moves,
+        items = s.items,
+        abilities = s.abilities,
+        natures = s.natures,
+        evs = s.evs,
+    )
 
     private fun species(s: SpeciesDto) = Species(
         id = s.id,
