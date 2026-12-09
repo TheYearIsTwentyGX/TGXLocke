@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -90,6 +91,7 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
     var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<String?>(null) }
+    val refNav = com.twentygx.tgxlocke.ui.reference.LocalReferenceNav.current
     var renaming by remember { mutableStateOf<RouteEntry.Place?>(null) }
     var inserting by remember { mutableStateOf<RouteEntry.Place?>(null) }
     var hiding by remember { mutableStateOf<RouteEntry.Place?>(null) }
@@ -177,6 +179,9 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
                         onMenu = { menuFor = entry.id },
                     )
                     DropdownMenu(expanded = menuFor == entry.id, onDismissRequest = { menuFor = null }) {
+                        entry.locationId?.let { id ->
+                            DropdownMenuItem(text = { Text("Encounter table") }, onClick = { menuFor = null; refNav.openLocation(id) })
+                        }
                         DropdownMenuItem(text = { Text("Rename") }, onClick = { menuFor = null; renaming = entry })
                         DropdownMenuItem(text = { Text("Add a place after this") }, onClick = { menuFor = null; inserting = entry })
                         DropdownMenuItem(
@@ -365,6 +370,12 @@ private fun SlotRow(
         }
         if (species != null) {
             DexToken(species, size = if (isTitleRow) 40.dp else 32.dp, dimmed = greyed)
+        }
+        if (isTitleRow && place.locationId != null) {
+            val refNav = com.twentygx.tgxlocke.ui.reference.LocalReferenceNav.current
+            IconButton(onClick = { refNav.openLocation(place.locationId) }) {
+                Icon(Icons.Filled.Info, contentDescription = "Encounter table for ${place.name}", tint = c.inkMuted.copy(alpha = 0.55f))
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,6 +16,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.twentygx.tgxlocke.ui.bosses.BossDetailScreen
+import com.twentygx.tgxlocke.ui.reference.LocalReferenceNav
+import com.twentygx.tgxlocke.ui.reference.LocationScreen
+import com.twentygx.tgxlocke.ui.reference.ReferenceNav
+import com.twentygx.tgxlocke.ui.reference.SpeciesScreen
 import com.twentygx.tgxlocke.ui.runs.NewRunScreen
 import com.twentygx.tgxlocke.ui.runs.RunsScreen
 import com.twentygx.tgxlocke.ui.settings.AppSettingsScreen
@@ -28,6 +33,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class RunRoute(val runId: String)
 @Serializable data class BossRoute(val runId: String, val bossId: String)
 @Serializable data class RunSettingsRoute(val runId: String)
+@Serializable data class SpeciesRoute(val runId: String, val speciesId: String, val slotKey: String? = null)
+@Serializable data class LocationRoute(val runId: String, val locationId: String)
 @Serializable data object AppSettingsRoute
 
 @Composable
@@ -71,17 +78,35 @@ fun AppNavHost(app: AppViewModel) {
         composable<RunRoute> { entry ->
             val route = entry.toRoute<RunRoute>()
             val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
-            RunHomeScreen(
-                vm = vm,
-                onSwitchRun = { nav.navigate(RunsRoute) { popUpTo(0) { inclusive = true } } },
-                onOpenBoss = { bossId -> nav.navigate(BossRoute(route.runId, bossId)) },
-                onRunSettings = { nav.navigate(RunSettingsRoute(route.runId)) },
-            )
+            CompositionLocalProvider(LocalReferenceNav provides nav.referenceNav(route.runId)) {
+                RunHomeScreen(
+                    vm = vm,
+                    onSwitchRun = { nav.navigate(RunsRoute) { popUpTo(0) { inclusive = true } } },
+                    onOpenBoss = { bossId -> nav.navigate(BossRoute(route.runId, bossId)) },
+                    onRunSettings = { nav.navigate(RunSettingsRoute(route.runId)) },
+                )
+            }
+        }
+        composable<SpeciesRoute> { entry ->
+            val route = entry.toRoute<SpeciesRoute>()
+            val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
+            CompositionLocalProvider(LocalReferenceNav provides nav.referenceNav(route.runId)) {
+                SpeciesScreen(vm = vm, speciesId = route.speciesId, slotKey = route.slotKey, onBack = { nav.popBackStack() })
+            }
+        }
+        composable<LocationRoute> { entry ->
+            val route = entry.toRoute<LocationRoute>()
+            val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
+            CompositionLocalProvider(LocalReferenceNav provides nav.referenceNav(route.runId)) {
+                LocationScreen(vm = vm, locationId = route.locationId, onBack = { nav.popBackStack() })
+            }
         }
         composable<BossRoute> { entry ->
             val route = entry.toRoute<BossRoute>()
             val vm: RunViewModel = viewModel(key = "run-${route.runId}") { RunViewModel(route.runId, container) }
-            BossDetailScreen(vm = vm, bossId = route.bossId, onBack = { nav.popBackStack() })
+            CompositionLocalProvider(LocalReferenceNav provides nav.referenceNav(route.runId)) {
+                BossDetailScreen(vm = vm, bossId = route.bossId, onBack = { nav.popBackStack() })
+            }
         }
         composable<RunSettingsRoute> { entry ->
             val route = entry.toRoute<RunSettingsRoute>()
@@ -105,3 +130,10 @@ fun AppNavHost(app: AppViewModel) {
 private fun NavHostController.openRun(id: String) {
     navigate(RunRoute(id)) { popUpTo(0) { inclusive = true } }
 }
+
+/** Links from any screen of a run to the Pokémon and place screens of the same run. */
+private fun NavHostController.referenceNav(runId: String) = ReferenceNav(
+    openSpecies = { id, slotKey -> navigate(SpeciesRoute(runId, id, slotKey)) },
+    openLocation = { id -> navigate(LocationRoute(runId, id)) },
+    openBoss = { id -> navigate(BossRoute(runId, id)) },
+)

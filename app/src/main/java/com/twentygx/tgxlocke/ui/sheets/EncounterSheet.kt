@@ -1,5 +1,11 @@
 package com.twentygx.tgxlocke.ui.sheets
 
+import com.twentygx.tgxlocke.domain.logic.Learnsets
+import com.twentygx.tgxlocke.ui.reference.LocalReferenceNav
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -23,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -31,8 +36,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -146,6 +149,7 @@ private fun PickContent(
     val c = Locke.colors
     val run = state.run
     val haptics = LocalHapticFeedback.current
+    val refNav = LocalReferenceNav.current
     var query by rememberSaveable { mutableStateOf("") }
     var selected by rememberSaveable { mutableStateOf(encounter?.speciesId) }
 
@@ -195,6 +199,7 @@ private fun PickContent(
                         blocked = false,
                         selected = selected == sp.id,
                         onClick = { selected = sp.id },
+                        onInfo = { refNav.openSpecies(sp.id, null) },
                     )
                 }
                 if (query.isBlank() && candidates.isEmpty()) {
@@ -217,6 +222,7 @@ private fun PickContent(
                         blocked = cand.missing.isNotEmpty(),
                         selected = selected == cand.species.id,
                         onClick = { selected = cand.species.id },
+                        onInfo = { refNav.openSpecies(cand.species.id, null) },
                     )
                 }
             }
@@ -303,7 +309,7 @@ private fun levels(min: Int?, max: Int?): String = when {
 }
 
 @Composable
-private fun SpeciesRow(species: Species, detail: String, isDupe: Boolean, blocked: Boolean, selected: Boolean, onClick: () -> Unit) {
+private fun SpeciesRow(species: Species, detail: String, isDupe: Boolean, blocked: Boolean, selected: Boolean, onClick: () -> Unit, onInfo: (() -> Unit)? = null) {
     val c = Locke.colors
     Row(
         Modifier
@@ -327,6 +333,9 @@ private fun SpeciesRow(species: Species, detail: String, isDupe: Boolean, blocke
             }
             Text(detail, style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
         }
+        if (onInfo != null) {
+            IconButton(onClick = onInfo) { Icon(Icons.Filled.Info, contentDescription = "Open ${species.name} in the Dex", tint = c.inkMuted) }
+        }
     }
 }
 
@@ -347,6 +356,7 @@ private fun DetailsContent(
     var draft by remember(encounter) { mutableStateOf(encounter) }
     var evolving by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
+    val refNav = LocalReferenceNav.current
     val locked = run.ruleset.permadeath && encounter.status == EncounterStatus.DEAD
     val onTeam = slotKey in run.team
 
@@ -360,8 +370,19 @@ private fun DetailsContent(
                         species?.types?.forEach { TypeChip(it) }
                         StatusLabel(encounter.status, encounter.isPlanned, Modifier.padding(start = 2.dp, top = 2.dp))
                     }
+                    val next = if (species != null && encounter.level != null) Learnsets.nextLevelUp(state.data, species.id, encounter.level) else null
+                    if (next != null) {
+                        Text(
+                            "Next move: ${state.data.move(next.moveId)?.name ?: next.moveId} at Lv ${next.level}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.leaf,
+                        )
+                    }
                 }
-                if (!locked) TextButton(onClick = onChangeSpecies) { Text("Change", color = c.leaf) }
+                Column(horizontalAlignment = Alignment.End) {
+                    if (species != null) TextButton(onClick = { refNav.openSpecies(species.id, slotKey) }) { Text("Dex entry", color = c.leaf) }
+                    if (!locked) TextButton(onClick = onChangeSpecies) { Text("Change", color = c.leaf) }
+                }
             }
         }
         if (encounter.status == EncounterStatus.DEAD && encounter.death != null) {

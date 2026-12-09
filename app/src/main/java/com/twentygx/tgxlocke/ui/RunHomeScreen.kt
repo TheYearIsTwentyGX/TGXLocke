@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twentygx.tgxlocke.ui.bosses.BossesTab
 import com.twentygx.tgxlocke.ui.party.PartyTab
+import com.twentygx.tgxlocke.ui.reference.DexIcon
+import com.twentygx.tgxlocke.ui.reference.DexTab
 import com.twentygx.tgxlocke.ui.route.RouteTab
 import com.twentygx.tgxlocke.ui.sheets.DeathSheet
 import com.twentygx.tgxlocke.ui.sheets.EncounterSheet
@@ -37,6 +39,7 @@ enum class RunTab(val label: String, val icon: ImageVector) {
     ROUTE("Route", Icons.AutoMirrored.Filled.List),
     PARTY("Party", Icons.Filled.Face),
     BOSSES("Bosses", Icons.Filled.Star),
+    DEX("Dex", DexIcon),
 }
 
 /** What a run's tabs need to open sheets and screens. */
@@ -101,6 +104,7 @@ fun RunHomeScreen(
             RunTab.ROUTE -> RouteTab(s, vm, padding, actions)
             RunTab.PARTY -> PartyTab(s, vm, padding, actions)
             RunTab.BOSSES -> BossesTab(s, padding, actions)
+            RunTab.DEX -> DexTab(s, vm, padding)
         }
     }
 

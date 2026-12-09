@@ -115,6 +115,15 @@ The status sits beside the species as a `StatusLabel` in the same colour. A row 
 - **Pills** (`FilterPill`, `PillSegments`). Unselected pills are outlined in surface; the selected pill is filled pine (lineStrong) with ground-coloured text. They are never tinted primary.
 - **Settings rows** (`ToggleRow`, `ChoiceRow`, `ActionRow`, `GroupHeading`). The whole row is the touch target (56dp minimum). Group headings use leaf `titleMedium` and have no divider lines.
 
+## Reference screens (Dex tab, Pokémon, place)
+
+Code: `ui/reference/`. Logic: `domain/logic/Pokedex.kt`, `LocationReference.kt`, `ItemReference.kt`.
+
+- **Dex tab** (fourth tab, a ring-and-band icon). Two panes under a pill switch: *Pokémon* (search, an "In LeafGreen" pill, type pills) and *TMs and items* (TMs, HMs, Encounter keys, Key items, Hidden items). A TM row expands in place to every way to get it. The ring at the right of a row is the "got it" mark: hollow = not yet, leaf with a tick = have, the same shape language as the route's nodes. Marking an item stores `item:<id>` in the run's `obtained`, so it also opens the gates on the route.
+- **Pokémon screen** (from the Dex, an encounter picker row's info button, a run Pokémon's "Dex entry", a boss's party, an evolution row or a place's table). Order: types and abilities, "next move" (only when a run Pokémon of that species has a level), base stats, evolution, where to catch it, then the moves in four tabs. Base stats and rates are bars, never rings. Move rows carry type dot, Gen 3 category, then power, accuracy and PP in condensed figures; column heads sit once above the list.
+- **Place screen** (route row's info button, or "Encounter table" in its long-press menu). One panel per method per area. Gates are outlined chips: gold "Needs …" while unmet, leaf "Have …" once met, and an unmet method is drawn at reduced strength with no odds. The *Now* column is the first-encounter odds after the dupes clause removes claimed families and re-scales the rest.
+- Linking: screens open each other through `LocalReferenceNav`, which the nav host provides per run.
+
 ## Motion
 
 Source: `ui/theme/Motion.kt`. There is one signature moment, and everything else answers the player's input.

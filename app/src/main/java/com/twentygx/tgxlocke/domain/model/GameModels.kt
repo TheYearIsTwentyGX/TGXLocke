@@ -387,6 +387,8 @@ class GameData(
     /** `typeChart[attacker][defender]`: multipliers for the 17 types; missing pairs are 1×. */
     val typeChart: Map<PokemonType, Map<PokemonType, Double>> = emptyMap(),
     val abilityDescriptions: Map<String, String> = emptyMap(),
+    /** Every trainer a map script can battle (no parties): the location screen lists them. */
+    val trainers: List<TrainerInfo> = emptyList(),
 ) {
     val species: List<Species> = species.sortedBy { it.dex }
     val moves: List<Move> = moves.sortedBy { it.name }
@@ -414,6 +416,9 @@ class GameData(
     fun familyOf(speciesId: String): String = speciesById[speciesId]?.family ?: speciesId
 
     fun abilityName(id: String): String = abilityNames[id] ?: prettify(id)
+
+    /** A location's name even when [locations] does not hold it (a data slice), else a prettified id. */
+    fun locationName(id: String): String = location(id)?.name ?: prettify(id)
 
     fun itemName(id: String): String = itemNames[id] ?: prettify(id)
 

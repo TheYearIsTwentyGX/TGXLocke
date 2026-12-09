@@ -238,6 +238,11 @@ internal class ItemLocationDto(
 @Serializable
 internal class TrainerDto(
     val id: String,
+    val name: String = "",
+    @SerialName("class_name") val className: String = "",
+    val location: String? = null,
+    @SerialName("is_boss") val isBoss: Boolean = false,
+    @SerialName("max_level") val maxLevel: Int = 0,
     @SerialName("double_battle") val doubleBattle: Boolean = false,
     val items: List<String> = emptyList(),
     val party: List<TrainerMonDto>,
