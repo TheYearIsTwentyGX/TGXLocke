@@ -226,6 +226,7 @@ internal fun PickContent(
                             anyCostly && !cand.isDupe -> ""
                             else -> null
                         },
+                        lockoutPoolOnly = cost?.poolOnly == true,
                         isDupe = cand.isDupe,
                         blocked = cand.missing.isNotEmpty(),
                         selected = selected == cand.species.id,
@@ -327,6 +328,7 @@ private fun SpeciesRow(
     onInfo: (() -> Unit)? = null,
     /** Null: no lockout mark. Empty: safe. Otherwise what the catch costs. */
     lockout: String? = null,
+    lockoutPoolOnly: Boolean = false,
 ) {
     val c = Locke.colors
     Row(
@@ -357,7 +359,7 @@ private fun SpeciesRow(
             }
             Text(detail, style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
             if (!lockout.isNullOrEmpty()) {
-                LockoutLine(lockout, Modifier.padding(top = 2.dp), maxLines = 2)
+                LockoutLine(lockout, Modifier.padding(top = 2.dp), maxLines = 2, hollow = lockoutPoolOnly)
             }
         }
         if (onInfo != null) {

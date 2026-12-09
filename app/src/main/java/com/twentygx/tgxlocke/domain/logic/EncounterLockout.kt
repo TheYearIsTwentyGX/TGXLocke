@@ -55,6 +55,16 @@ data class CatchCost(
     val lost: Int,
     /** Other open slots left with no new family at all, as slot keys in route order. */
     val emptied: List<String>,
+) {
+    /** Thins a pool that several places share, without emptying any one of them. */
+    val poolOnly: Boolean get() = emptied.isEmpty()
+}
+
+/** What a route row says about the cost of catching there. */
+data class RouteWarning(
+    val text: String,
+    /** True for the quieter warning: an encounter is lost, but no named place is emptied. */
+    val poolOnly: Boolean,
 )
 
 object EncounterLockout {
@@ -122,27 +132,37 @@ object EncounterLockout {
     }
 
     /**
-     * The route row's warning, in words: "Catching Sandshrew here leaves Route 9 with no
-     * new encounters. Do Route 9 first." Only catches that empty a named place make the
-     * row speak; a catch that only thins a shared pool (water Pokémon that many water
-     * places need) is flagged in the picker instead, to keep the route line calm.
+     * The route row's warning, in words. A catch that empties a named place gets the
+     * full one: "Catching Sandshrew here leaves Route 9 with no new encounters. Do
+     * Route 9 first." A row whose only costs thin a shared pool (water Pokémon that
+     * many water places need, say) gets a short one, [RouteWarning.poolOnly]. When a
+     * row has both, the named place wins.
      */
     fun warning(
         slot: PlannedSlot,
         analysis: LockoutAnalysis,
         data: GameData,
         slotName: (String) -> String,
-    ): String? {
-        val lockout = analysis.slot(slot.key) ?: return null
-        val emptying = lockout.costly.filterValues { it.emptied.isNotEmpty() }
-        if (emptying.isEmpty()) return null
-        val species = slot.candidates.map { it.speciesId }.distinct()
-            .filter { data.familyOf(it) in emptying }
-            .mapNotNull { data.species(it)?.name }
+    ): RouteWarning? {
+        val costly = analysis.slot(slot.key)?.costly.orEmpty()
+        if (costly.isEmpty()) return null
+        val candidates = slot.candidates.map { it.speciesId }.distinct()
+        val emptying = costly.filterValues { !it.poolOnly }
+        if (emptying.isEmpty()) {
+            // One name per family, the base form when it is here: the line stays short.
+            val names = candidates.filter { data.familyOf(it) in costly }
+                .groupBy(data::familyOf)
+                .mapNotNull { (family, ids) -> data.species(ids.firstOrNull { it == family } ?: ids.first())?.name }
+            return RouteWarning("Costs a later encounter: ${orList(shorten(names, "more"))}", poolOnly = true)
+        }
+        val species = candidates.filter { data.familyOf(it) in emptying }.mapNotNull { data.species(it)?.name }
         val names = emptying.values.flatMap { it.emptied }.map(slotName).distinct()
         // Places emptied by one family all want that family: only one of them can have it.
         val advice = if (names.size == 1) "Do ${names[0]} first." else "Do one of them first."
-        return "Catching ${orList(species)} here leaves ${andList(shorten(names))} with no new encounters. $advice"
+        return RouteWarning(
+            "Catching ${orList(species)} here leaves ${andList(shorten(names))} with no new encounters. $advice",
+            poolOnly = false,
+        )
     }
 
     /** "Only Sandshrew is new here", for a slot down to its last family. */
@@ -170,8 +190,8 @@ object EncounterLockout {
     }
 
     /** At most three names, then "4 more places". */
-    private fun shorten(names: List<String>): List<String> =
-        if (names.size <= 3) names else names.take(2) + "${names.size - 2} more places"
+    private fun shorten(names: List<String>, rest: String = "more places"): List<String> =
+        if (names.size <= 3) names else names.take(2) + "${names.size - 2} $rest"
 
     private fun orList(items: List<String>): String = joinWords(items, "or")
     private fun andList(items: List<String>): String = joinWords(items, "and")

@@ -6,6 +6,7 @@ import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.NzsavImport
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RouteEntry
+import com.twentygx.tgxlocke.domain.logic.RouteWarning
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.model.DupesMode
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
@@ -49,13 +50,13 @@ class EncounterLockoutTest {
         assertEquals(1, cost!!.lost)
         assertEquals(listOf("route_9"), cost.emptied)
         // Drowzee is safe. The water Pokémon cost an encounter too (water-only places
-        // outnumber water families) but empty no one place, so only the picker says so.
+        // outnumber water families) but empty no one place: the named warning wins the row.
         assertNull(analysis.cost("route_11", "drowzee", data))
         assertEquals(emptyList<String>(), analysis.cost("route_11", "tentacool", data)!!.emptied)
 
         assertEquals(
             "Catching Sandshrew here leaves Route 9 with no new encounters. Do Route 9 first.",
-            EncounterLockout.warning(slot(beforeRoute11, "route_11"), analysis, data, slotName(beforeRoute11)),
+            EncounterLockout.warning(slot(beforeRoute11, "route_11"), analysis, data, slotName(beforeRoute11))!!.text,
         )
     }
 
@@ -63,8 +64,11 @@ class EncounterLockoutTest {
     fun `once Route 9 is done, Sandshrew on Route 11 is safe`() {
         val done = EncounterEdits.log(beforeRoute11, "route_9", "sandshrew", EncounterStatus.CAPTURED, 5).ok()
         val analysis = EncounterLockout.analyse(done, data)
-        // Sandshrew is now a dupe on Route 11, and nothing else there is costly.
-        assertNull(EncounterLockout.warning(slot(done, "route_11"), analysis, data, slotName(done)))
+        // Sandshrew is now a dupe on Route 11, which leaves only the pool cost.
+        assertEquals(
+            RouteWarning("Costs a later encounter: Tentacool, Krabby or 2 more", poolOnly = true),
+            EncounterLockout.warning(slot(done, "route_11"), analysis, data, slotName(done)),
+        )
     }
 
     @Test
@@ -145,9 +149,59 @@ class EncounterLockoutTest {
         val analysis = EncounterLockout.analyse(beforeRoute11, data)
         val text = EncounterLockout.warning(slot(beforeRoute11, "safari_zone"), analysis, data, slotName(beforeRoute11))
         assertEquals(
-            "Catching Doduo here leaves Route 17 (Cycling Road) and Route 18 with no new encounters. Do one of them first.",
+            RouteWarning(
+                "Catching Doduo here leaves Route 17 (Cycling Road) and Route 18 with no new encounters. Do one of them first.",
+                poolOnly = false,
+            ),
             text,
         )
+    }
+
+    private fun routeWarnings(run: Run): Map<String, RouteWarning> {
+        val analysis = EncounterLockout.analyse(run, data)
+        val name = slotName(run)
+        return RouteBuilder.build(run, data).filterIsInstance<RouteEntry.Place>().flatMap { it.slots }
+            .filter { run.encounter(it.key)?.status == null }
+            .mapNotNull { slot -> EncounterLockout.warning(slot, analysis, data, name)?.let { slot.key to it } }
+            .toMap()
+    }
+
+    @Test
+    fun `rows with only pool costs get the quieter warning`() {
+        val pool = routeWarnings(beforeRoute11).filterValues { it.poolOnly }.mapValues { it.value.text }
+        assertEquals(
+            mapOf(
+                "rock_tunnel" to "Costs a later encounter: Mankey",
+                "celadon_city" to "Costs a later encounter: Slowpoke",
+                "seafoam_islands" to "Costs a later encounter: Slowpoke, Krabby or Horsea",
+                "cinnabar_island" to "Costs a later encounter: Tentacool, Krabby or 3 more",
+                "power_plant" to "Costs a later encounter: Voltorb",
+                "kindle_road" to "Costs a later encounter: Slowpoke, Tentacool or Krabby",
+                "mt_ember" to "Costs a later encounter: Ponyta",
+                "berry_forest" to "Costs a later encounter: Venonat, Drowzee or 3 more",
+            ),
+            pool,
+        )
+    }
+
+    @Test
+    fun `the named-place warnings are the rows that empty a place`() {
+        val sandshrew = "Catching Sandshrew here leaves Route 9 with no new encounters. Do Route 9 first."
+        assertEquals(
+            mapOf(
+                "route_11" to sandshrew,
+                "route_10" to sandshrew,
+                "safari_zone" to "Catching Doduo here leaves Route 17 (Cycling Road) and Route 18 with no new encounters. Do one of them first.",
+                "pokemon_mansion" to "Catching Vulpix here leaves Route 7 with no new encounters. Do Route 7 first.",
+                // Only the evolved form is found here; the warning names what is.
+                "victory_road" to sandshrew.replace("Sandshrew here", "Sandslash here"),
+            ),
+            routeWarnings(beforeRoute11).filterValues { !it.poolOnly }.mapValues { it.value.text },
+        )
+        // The save as it stands: 12 of its 40 open slots warn, 2 of them by name.
+        val saved = routeWarnings(imported)
+        assertEquals(setOf("safari_zone", "pokemon_mansion"), saved.filterValues { !it.poolOnly }.keys)
+        assertEquals(10, saved.count { it.value.poolOnly })
     }
 
     @Test
