@@ -184,7 +184,10 @@ def validate_game(game):
     for p in placements:
         ctx = f"item_location {p['item']}@{p['area']}"
         it(p["item"], ctx)
-        place(p["location"], p["area"], ctx)
+        if p["method"] == "pickup":
+            check(p["location"] is None and 0 < p["chance_percent"] <= 100, ctx)
+        else:
+            place(p["location"], p["area"], ctx)
         req_ok(p["requires"], ctx)
     for i in items.values():
         if "machine" in i:
@@ -287,6 +290,9 @@ def spot_checks_leafgreen(D):
     fact("Bulbasaur learns Vine Whip at 10 (FRLG)", [10, "vine_whip"] in D["learn"]["bulbasaur"]["level_up"])
     fact("Lapras gift Lv25 in Silph Co.", any(x["species"] == "lapras" and x["level"] == 25 and x["location"] == "silph_co" for x in D["special"] if x.get("species")))
     fact("Mewtwo Lv70 in Cerulean Cave", any(x["species"] == "mewtwo" and x["level"] == 70 and x["location"] == "cerulean_cave" for x in D["special"] if x.get("species")))
+    fact("Every TM and HM has at least one placement (TM10 via Pickup, 5%)", all(
+        any(p["item"] == m for p in D["placements"]) for m in [f"tm{n:02d}" for n in range(1, 51)] + [f"hm{n:02d}" for n in range(1, 8)])
+        and any(p["item"] == "tm10" and p["method"] == "pickup" and p["chance_percent"] == 5 for p in D["placements"]))
     return c
 
 
