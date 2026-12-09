@@ -377,6 +377,8 @@ class GameData(
     /** Item id → display name; at least the items gates and TMs mention. */
     val itemNames: Map<String, String> = emptyMap(),
     val abilityNames: Map<String, String> = emptyMap(),
+    /** Area id → display name, for every map of every location (not only those with wild tables). */
+    val areaNames: Map<String, String> = emptyMap(),
     /** Machine item id (`tm39`) → move id. */
     val machines: Map<String, String> = emptyMap(),
     val itemLocations: List<ItemLocation> = emptyList(),

@@ -1,6 +1,8 @@
 package com.twentygx.tgxlocke.domain
 
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
+import com.twentygx.tgxlocke.domain.logic.ItemFilter
+import com.twentygx.tgxlocke.domain.logic.ItemGroupKind
 import com.twentygx.tgxlocke.domain.logic.ItemReference
 import com.twentygx.tgxlocke.domain.logic.Learnsets
 import com.twentygx.tgxlocke.domain.logic.LocationReference
@@ -224,6 +226,75 @@ class ItemReferenceTest {
         assertTrue("old_rod" in keys || "silph_scope" in keys || "coin_case" in keys)
         assertTrue(ItemReference.keyItems(data, encountersOnly = false).size >= keys.size)
         assertTrue(ItemReference.hidden(data).all { it.method == ItemMethod.HIDDEN })
+    }
+}
+
+class ItemsByLocationTest {
+    private fun groups(filter: ItemFilter) = ItemReference.byLocation(data, filter)
+    private fun placesOf(filter: ItemFilter, itemId: String) =
+        groups(filter).filter { g -> g.entries.any { it.itemId == itemId } }
+
+    @Test fun placesComeInStoryOrderWithPickupLast() {
+        val tms = groups(ItemFilter.TMS)
+        val orders = tms.filter { it.kind == ItemGroupKind.PLACE }.map { data.location(it.locationId!!)!!.order }
+        assertEquals(orders.sorted(), orders)
+        assertEquals(ItemGroupKind.PICKUP, tms.last().kind)
+    }
+
+    @Test fun tm28IsUnderCeruleanCity() {
+        assertEquals("Cerulean City", placesOf(ItemFilter.TMS, "tm28").first().title)
+    }
+
+    @Test fun tm10IsUnderPickupAlone() {
+        assertEquals(listOf("Anywhere: Pickup"), placesOf(ItemFilter.TMS, "tm10").map { it.title })
+    }
+
+    @Test fun aMultiSourceTmAppearsInEachPlaceWithThatPlacesSource() {
+        val places = placesOf(ItemFilter.TMS, "tm28")
+        assertEquals(listOf("cerulean_city", "celadon_city"), places.map { it.locationId })
+        val methods = places.map { g -> g.entries.single { it.itemId == "tm28" }.sources.map { it.method } }
+        assertEquals(listOf(listOf(ItemMethod.GIFT), listOf(ItemMethod.MART)), methods)
+    }
+
+    @Test fun everyObtainableMachineIsListed() {
+        val listed = (groups(ItemFilter.TMS) + groups(ItemFilter.HMS)).flatMap { g -> g.entries.map { it.itemId } }.toSet()
+        assertEquals(ItemReference.machines(data).filter { it.obtainable }.map { it.itemId }.toSet(), listed)
+    }
+
+    @Test fun keyItemsWithoutAPlacementComeLast() {
+        val keys = groups(ItemFilter.KEY_ITEMS)
+        assertEquals(ItemGroupKind.UNPLACED, keys.last().kind)
+        assertEquals(
+            ItemReference.keyItems(data, encountersOnly = false).map { it.id }.toSet(),
+            keys.flatMap { g -> g.entries.map { it.itemId } }.toSet(),
+        )
+    }
+
+    @Test fun hiddenItemsAreCollapsedPerPlace() {
+        val mtMoon = groups(ItemFilter.HIDDEN).first { it.locationId == "mt_moon" }
+        val mushroom = mtMoon.entries.single { it.itemId == "big_mushroom" }
+        assertTrue(mushroom.sources.size > 1)
+    }
+
+    @Test fun sourceLinesNameThePartOfThePlace() {
+        fun lines(id: String) = ItemReference.placementsOf(data, id).map { ItemReference.sourceLine(data, it) }
+        assertEquals(listOf("B2F, item ball"), lines("tm46"))
+        assertEquals(listOf("Gym, gift from Brock"), lines("tm39"))
+        assertTrue("Department Store 2F, mart ¥2,000" in lines("tm28"))
+        assertEquals(listOf("1F, item ball"), lines("hm07"))
+        assertEquals("Game Corner, 4,000 coins", lines("tm13").single())
+        assertTrue("North South Tunnel, hidden" in lines("antidote"))
+        assertEquals(listOf("House 2, gift"), lines("good_rod"))
+    }
+
+    @Test fun finishedPlacesCanBeDropped() {
+        val tms = groups(ItemFilter.TMS)
+        val pickup = tms.last()
+        var run = newRun()
+        assertEquals(tms, ItemReference.unfinished(run, tms))
+        run = RunEdits.setObtained(run, ItemReference.token("tm10"), true, 2)
+        assertEquals(1, ItemReference.gotIn(run, pickup))
+        assertEquals(tms - pickup, ItemReference.unfinished(run, tms))
     }
 }
 
