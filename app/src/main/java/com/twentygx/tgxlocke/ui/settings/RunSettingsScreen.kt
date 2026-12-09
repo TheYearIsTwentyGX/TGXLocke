@@ -1,0 +1,178 @@
+package com.twentygx.tgxlocke.ui.settings
+
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.twentygx.tgxlocke.domain.logic.Evolutions
+import com.twentygx.tgxlocke.domain.logic.RouteBuilder
+import com.twentygx.tgxlocke.domain.logic.RunCodec
+import com.twentygx.tgxlocke.domain.logic.RunEdits
+import com.twentygx.tgxlocke.domain.model.Requirement
+import com.twentygx.tgxlocke.domain.model.RequirementKind
+import com.twentygx.tgxlocke.domain.model.SubAreaMode
+import com.twentygx.tgxlocke.ui.RunViewModel
+import com.twentygx.tgxlocke.ui.components.ActionRow
+import com.twentygx.tgxlocke.ui.components.ChoiceRow
+import com.twentygx.tgxlocke.ui.components.GroupHeading
+import com.twentygx.tgxlocke.ui.components.ScreenHeader
+import com.twentygx.tgxlocke.ui.components.ToggleRow
+import com.twentygx.tgxlocke.ui.runs.StarterPicker
+import com.twentygx.tgxlocke.ui.theme.Locke
+import com.twentygx.tgxlocke.ui.theme.LockeShapes
+
+@Composable
+fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Unit) {
+    val c = Locke.colors
+    val context = LocalContext.current
+    val state by vm.state.collectAsStateWithLifecycle()
+    val s = state ?: return
+    val run = s.run
+    var name by remember(run.id) { mutableStateOf(run.name) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var confirmAttempt by remember { mutableStateOf(false) }
+
+    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            runCatching { RunFiles.write(context, uri, run, System.currentTimeMillis()) }
+                .onSuccess { Toast.makeText(context, "Run saved", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, "Could not save the run: ${it.message}", Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState())) {
+        ScreenHeader("Run settings", onBack = onBack, subtitle = run.name)
+
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(26) },
+            label = { Text("Run name") },
+            singleLine = true,
+            shape = LockeShapes.field,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        )
+        if (name.isNotBlank() && name != run.name) {
+            TextButton(onClick = { vm.apply { r, now -> r.copy(name = name.trim(), updatedAt = now) } }, modifier = Modifier.padding(horizontal = 12.dp)) {
+                Text("Save name", color = c.leaf)
+            }
+        }
+
+        GroupHeading("Attempts")
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${run.attempts}", style = MaterialTheme.typography.displayMedium)
+            Text(if (run.attempts == 1) "attempt" else "attempts", style = MaterialTheme.typography.bodyLarge, color = c.inkMuted, modifier = Modifier.padding(start = 10.dp).weight(1f))
+            OutlinedButton(onClick = { confirmAttempt = true }, shape = LockeShapes.slot) { Text("Count a wipe", color = c.ink) }
+        }
+
+        GroupHeading("Starter")
+        Text(
+            "Your starter decides which team your rival uses.",
+            style = MaterialTheme.typography.bodySmall,
+            color = c.inkMuted,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        StarterPicker(
+            data = s.data,
+            selected = run.encounter(RouteBuilder.STARTER_KEY)?.speciesId,
+            onSelect = { id -> vm.edit { r, now -> RunEdits.setStarter(r, id, s.data, now) } },
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+        )
+
+        GroupHeading("Progress")
+        Text(
+            "What you have unlocks encounters on the route: rods, Surf, the Silph Scope.",
+            style = MaterialTheme.typography.bodySmall,
+            color = c.inkMuted,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        (s.data.requirements + listOfNotNull(
+            Requirement(
+                RequirementKind.STORY,
+                Evolutions.NATIONAL_DEX,
+                "National Dex",
+            ).takeIf { r -> s.data.requirements.none { it.id == r.id } },
+        )).forEach { req ->
+            ToggleRow(req.label, req.id in run.obtained, { on -> vm.apply { r, now -> RunEdits.setObtained(r, req.id, on, now) } })
+        }
+
+        val groups = s.data.locations.mapNotNull { it.subAreaGroup }.distinctBy { it.id }
+        if (groups.isNotEmpty()) {
+            GroupHeading("Floors and areas")
+            groups.forEach { g ->
+                ChoiceRow(
+                    title = g.name,
+                    options = SubAreaMode.entries,
+                    selected = run.subAreaMode(g.id),
+                    label = { it.label },
+                    onSelect = { mode -> vm.apply { r, now -> RunEdits.setSubAreaMode(r, g.id, mode, now) } },
+                )
+            }
+        }
+
+        GroupHeading("Rules")
+        RulesetEditor(run.ruleset, onChange = { rs -> vm.apply { r, now -> RunEdits.setRuleset(r, rs, now) } })
+
+        if (run.hiddenLocationIds.isNotEmpty()) {
+            GroupHeading("Hidden places")
+            ActionRow(
+                title = "Show ${run.hiddenLocationIds.size} hidden ${if (run.hiddenLocationIds.size == 1) "place" else "places"}",
+                detail = "They come back empty.",
+                onClick = { vm.apply { r, now -> RunEdits.unhideAll(r, now) } },
+            )
+        }
+
+        GroupHeading("Export")
+        ActionRow("Save to a file", onClick = { saveFile.launch(RunCodec.fileName(run)) }, detail = "A JSON file you can import on any phone.")
+        ActionRow("Share", onClick = { RunFiles.share(context, run, System.currentTimeMillis()) })
+
+        GroupHeading("Danger zone")
+        ActionRow("Delete this run", onClick = { confirmDelete = true }, danger = true, detail = "Everything logged in it is gone for good.")
+        Spacer(Modifier.navigationBarsPadding().padding(bottom = 24.dp))
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete ${run.name}?") },
+            text = { Text("Every encounter, death and win in this run is deleted. Export it first if you might want it back.") },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDeleted() }) { Text("Delete run", color = c.berry) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep it") } },
+        )
+    }
+    if (confirmAttempt) {
+        AlertDialog(
+            onDismissRequest = { confirmAttempt = false },
+            title = { Text("Count a wipe?") },
+            text = { Text("The attempt counter goes up by one. Your logged encounters stay; clear them yourself if you are starting over.") },
+            confirmButton = {
+                TextButton(onClick = { confirmAttempt = false; vm.apply { r, now -> RunEdits.newAttempt(r, now) } }) { Text("Count it") }
+            },
+            dismissButton = { TextButton(onClick = { confirmAttempt = false }) { Text("Cancel") } },
+        )
+    }
+}

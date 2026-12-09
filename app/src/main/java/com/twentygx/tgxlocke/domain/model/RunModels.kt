@@ -1,0 +1,112 @@
+package com.twentygx.tgxlocke.domain.model
+
+import kotlinx.serialization.Serializable
+
+/**
+ * The nuzlocke.app status set. Available statuses keep a Pokémon in play; the
+ * unavailable ones grey its row and take it off the team. An encounter with a species
+ * but no status is "planned".
+ */
+@Serializable
+enum class EncounterStatus(val label: String, val available: Boolean) {
+    CAPTURED("Captured", true),
+    RECEIVED("Received", true),
+    SHINY("Shiny", true),
+    TRADED("Traded", true),
+    MISSED("Missed", false),
+    DEAD("Dead", false),
+    TRASH("Released", false),
+}
+
+@Serializable
+enum class Gender(val symbol: String) { MALE("♂"), FEMALE("♀"), GENDERLESS("–") }
+
+@Serializable
+enum class DeathCause(val label: String) { BOSS("Boss"), TRAINER("Trainer"), WILD("Wild"), OTHER("Other") }
+
+@Serializable
+data class Death(
+    val cause: DeathCause,
+    /** Boss id when [cause] is BOSS. */
+    val bossId: String? = null,
+    /** Trainer or boss name as the player wants it remembered. */
+    val opponentName: String = "",
+    val opponentSpeciesId: Int? = null,
+    val locationName: String = "",
+    val level: Int? = null,
+    val epitaph: String = "",
+    val at: Long = 0,
+)
+
+@Serializable
+data class Encounter(
+    val slotKey: String,
+    val speciesId: Int? = null,
+    val status: EncounterStatus? = null,
+    val nickname: String = "",
+    val nature: String? = null,
+    val ability: String? = null,
+    val gender: Gender? = null,
+    val level: Int? = null,
+    val metLevel: Int? = null,
+    val heldItem: String = "",
+    /** Up to four move ids (or free text for moves the data does not know). */
+    val moves: List<String> = emptyList(),
+    val death: Death? = null,
+    val updatedAt: Long = 0,
+) {
+    val isPlanned: Boolean get() = speciesId != null && status == null
+    val isAvailable: Boolean get() = speciesId != null && status?.available == true
+}
+
+@Serializable
+data class CustomLocation(
+    val id: String,
+    val name: String,
+    /** The location (game or custom) this one follows; null puts it first. */
+    val afterLocationId: String?,
+)
+
+@Serializable
+data class BossVictory(
+    val bossId: String,
+    /** Slot keys of the team that won, in team order. */
+    val teamSlotKeys: List<String>,
+    val at: Long = 0,
+)
+
+@Serializable
+data class Run(
+    val id: String,
+    val name: String,
+    val gameId: GameId,
+    val ruleset: Ruleset = Ruleset(),
+    val starter: StarterType? = null,
+    val attempts: Int = 1,
+    val createdAt: Long = 0,
+    val updatedAt: Long = 0,
+    val encounters: Map<String, Encounter> = emptyMap(),
+    /** Slot keys of the team, in order; at most [com.twentygx.tgxlocke.domain.logic.Party.MAX]. */
+    val team: List<String> = emptyList(),
+    val victories: Map<String, BossVictory> = emptyMap(),
+    val customLocations: List<CustomLocation> = emptyList(),
+    val hiddenLocationIds: Set<String> = emptySet(),
+    val renamedLocations: Map<String, String> = emptyMap(),
+    /** Per sub-area-group override of [Ruleset.subAreas]. */
+    val subAreaOverrides: Map<String, SubAreaMode> = emptyMap(),
+    /** Requirement ids the player has (Old Rod, Surf, National Dex…). */
+    val obtained: Set<String> = emptySet(),
+) {
+    fun encounter(key: String): Encounter? = encounters[key]
+
+    fun subAreaMode(groupId: String): SubAreaMode = subAreaOverrides[groupId] ?: ruleset.subAreas
+}
+
+/** Per-app preferences, not part of any run. */
+@Serializable
+enum class ThemeMode(val label: String) { SYSTEM("Match system"), LIGHT("Light"), DARK("Dark") }
+
+@Serializable
+data class AppSettings(
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+)
