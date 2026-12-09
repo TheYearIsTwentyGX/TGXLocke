@@ -102,6 +102,9 @@ class LockoutScreenshotTest {
 
     @Test fun routeLight() { enabled(); shoot("lockout-route", false, scrollTo = "Diglett's Cave") { RouteTab(it, vm, PaddingValues(), actions) } }
     @Test fun routeDark() { enabled(); shoot("lockout-route", true, scrollTo = "Diglett's Cave") { RouteTab(it, vm, PaddingValues(), actions) } }
+    /** Further down, where the shared-pool rows are closest together. */
+    @Test fun poolLight() { enabled(); shoot("lockout-pool", false, scrollTo = "Cinnabar Island") { RouteTab(it, vm, PaddingValues(), actions) } }
+    @Test fun poolDark() { enabled(); shoot("lockout-pool", true, scrollTo = "Cinnabar Island") { RouteTab(it, vm, PaddingValues(), actions) } }
     @Test fun pickerLight() { enabled(); shoot("lockout-picker", false) { Picker(it) } }
     @Test fun pickerDark() { enabled(); shoot("lockout-picker", true) { Picker(it) } }
     @Test fun headerLight() { enabled(); shoot("lockout-header", false) { RouteTab(it, vm, PaddingValues(), actions) } }

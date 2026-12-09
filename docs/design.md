@@ -118,12 +118,13 @@ The status sits beside the species as a `StatusLabel` in the same colour. A row 
 
 ## Encounter lockout
 
-Code: `ui/components/LockoutMarks.kt`, read in `RouteTab.kt`, `EncounterSheet.kt` and `RunHeader.kt`. Logic: `domain/logic/EncounterLockout.kt`. Renders: `docs/screenshots/lockout-{route,picker}-{light,dark}.png`, `lockout-header-light.png`.
+Code: `ui/components/LockoutMarks.kt`, read in `RouteTab.kt`, `EncounterSheet.kt` and `RunHeader.kt`. Logic: `domain/logic/EncounterLockout.kt`. Renders: `docs/screenshots/lockout-{route,pool,picker}-{light,dark}.png`, `lockout-header-light.png`.
 
 Under the dupes clause, catching one family can leave a later place with nothing new. The warning is advice, so it is gold, not berry, and its shape carries the meaning: a small gold **triangle**, point up, beside a sentence in `goldInk`. It is the same register as "Needs a nickname".
 
-- **Route row.** An open row speaks only when a catch would empty a named place: "Catching Sandshrew here leaves Route 9 with no new encounters. Do Route 9 first." Up to three lines, hung from the triangle. When several places would be emptied, they all want the same family, so the advice is "Do one of them first." A row down to one new family says so in a muted label ("Only Sandshrew is new here"), and a row with nothing new left says "Nothing new left here".
-- **Picker.** A costly species carries the triangle and what it costs under its detail ("Leaves Route 9 with no new encounters", or "Places further on need it" when it thins a shared pool, such as water Pokémon that the water-only places need). When any species in the slot is costly, the others get a leaf tick and "Safe" beside the name, as "Dupe" sits in berry. When nothing is costly, nothing is marked.
+- **Route row, named place.** When a catch would empty a named place the row says so: "Catching Sandshrew here leaves Route 9 with no new encounters. Do Route 9 first." Up to three lines, hung from the triangle. When several places would be emptied, they all want the same family, so the advice is "Do one of them first." A row down to one new family says so in a muted label ("Only Sandshrew is new here"), and a row with nothing new left says "Nothing new left here".
+- **Route row, shared pool.** When the costs only thin a pool that several places share (water Pokémon that the water-only places need, say), the row gets one quieter line: a **hollow** triangle and muted `labelSmall`, "Costs a later encounter: Tentacool, Krabby or 2 more". One name per family, at most three. It gives no reason or advice, to keep the line calm. The named-place warning wins when a row has both.
+- **Picker.** A costly species carries the triangle (hollow for a pool cost) and what it costs under its detail ("Leaves Route 9 with no new encounters", or "Places further on need it" when it thins a shared pool, such as water Pokémon that the water-only places need). When any species in the slot is costly, the others get a leaf tick and "Safe" beside the name, as "Dupe" sits in berry. When nothing is costly, nothing is marked.
 - **Header.** One muted line under the tally: "Up to N new encounters still possible", the maximum the analysis finds. It is shown only while the dupes clause is on.
 
 ## Reference screens (Dex tab, Pokémon, place)

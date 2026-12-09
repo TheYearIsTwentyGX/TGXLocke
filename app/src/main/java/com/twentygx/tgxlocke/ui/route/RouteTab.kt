@@ -63,6 +63,7 @@ import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.ui.RunActions
 import com.twentygx.tgxlocke.ui.RunState
 import com.twentygx.tgxlocke.ui.components.LockoutLine
+import com.twentygx.tgxlocke.ui.components.PoolLockoutLine
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.components.CapCapsule
 import com.twentygx.tgxlocke.ui.components.CapsuleEmphasis
@@ -363,7 +364,11 @@ private fun SlotRow(
             // Lockout: what a catch here would cost places further on (open slots only).
             if (encounter?.status == null) {
                 EncounterLockout.warning(slot, state.lockout, state.data, state::slotName)?.let {
-                    LockoutLine(it, Modifier.padding(top = 4.dp))
+                    if (it.poolOnly) {
+                        PoolLockoutLine(it.text, Modifier.padding(top = 2.dp))
+                    } else {
+                        LockoutLine(it.text, Modifier.padding(top = 4.dp))
+                    }
                 }
                 EncounterLockout.lastFamilyNote(slot, state.lockout, state.data)?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
