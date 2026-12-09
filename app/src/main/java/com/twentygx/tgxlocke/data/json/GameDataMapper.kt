@@ -30,6 +30,7 @@ import com.twentygx.tgxlocke.domain.model.SpecialEncounter
 import com.twentygx.tgxlocke.domain.model.SpecialType
 import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.domain.model.StoryFlag
+import com.twentygx.tgxlocke.domain.model.TrainerInfo
 import com.twentygx.tgxlocke.domain.model.Tutor
 import com.twentygx.tgxlocke.domain.model.WildEncounter
 
@@ -88,6 +89,7 @@ internal object GameDataMapper {
             tutors = f.tutors.tutors.map { Tutor(it.move, it.location, it.area, it.requires.map(::Requirement), it.oneTime, it.species, it.notes) },
             typeChart = typeChart(f.types),
             abilityDescriptions = f.abilities.abilities.mapNotNull { a -> a.description?.let { a.id to it } }.toMap(),
+            trainers = f.trainers.trainers.mapNotNull(::trainerInfo),
         )
     }
 
@@ -225,6 +227,11 @@ internal object GameDataMapper {
         postgame = b.postgame,
         rematch = b.rematch,
     )
+
+    /** A trainer without a location cannot be listed on a place, so it is skipped. */
+    private fun trainerInfo(t: TrainerDto): TrainerInfo? = t.location?.let {
+        TrainerInfo(t.id, t.name, t.className, it, t.maxLevel, t.party.size, t.isBoss, t.doubleBattle)
+    }
 
     private fun itemLocation(i: ItemLocationDto) = ItemLocation(
         itemId = i.item,

@@ -85,22 +85,25 @@ class ReferenceScreenshotTest {
 
     @Test fun speciesLight() = both("species") { SpeciesContent(it, "bulbasaur", "starter", {}, noop) }
     @Test fun speciesDark() { enabled(); shoot("species", true) { SpeciesContent(it, "bulbasaur", "starter", {}, noop) } }
-    @Test fun speciesTmsLight() = both("species-tms") { SpeciesContent(it, "pikachu", null, {}, noop, LearnTab.MACHINES) }
-    @Test fun speciesTmsDark() { enabled(); shoot("species-tms", true) { SpeciesContent(it, "pikachu", null, {}, noop, LearnTab.MACHINES) } }
+    @Test fun speciesTmsLight() = both("species-tms") { SpeciesContent(it, "bulbasaur", "starter", {}, noop, LearnTab.MACHINES) }
+    @Test fun speciesTmsDark() { enabled(); shoot("species-tms", true) { SpeciesContent(it, "bulbasaur", "starter", {}, noop, LearnTab.MACHINES) } }
     @Test fun speciesGatedLight() = both("species-gated") { SpeciesContent(it, "golbat", null, {}, noop, LearnTab.TUTORS) }
     @Test fun speciesGatedDark() { enabled(); shoot("species-gated", true) { SpeciesContent(it, "golbat", null, {}, noop, LearnTab.TUTORS) } }
+    @Test fun speciesEggLight() = both("species-egg") { SpeciesContent(it, "pikachu", null, {}, noop, LearnTab.EGG) }
+    @Test fun speciesEggDark() { enabled(); shoot("species-egg", true) { SpeciesContent(it, "pikachu", null, {}, noop, LearnTab.EGG) } }
 
-    @Test fun locationLight() = both("location") { LocationContent(it, "route_1", {}, noop) }
-    @Test fun locationDark() { enabled(); shoot("location", true) { LocationContent(it, "route_1", {}, noop) } }
-    @Test fun locationWaterLight() = both("location-water") { LocationContent(it, "pallet_town", {}, noop) }
-    @Test fun locationWaterDark() { enabled(); shoot("location-water", true) { LocationContent(it, "pallet_town", {}, noop) } }
-    @Test fun locationCaveLight() = both("location-cave") { LocationContent(it, "cerulean_city", {}, noop) }
-    @Test fun locationCaveDark() { enabled(); shoot("location-cave", true) { LocationContent(it, "cerulean_city", {}, noop) } }
+    @Test fun locationLight() = both("location-mt-moon") { LocationContent(it, "mt_moon", {}, noop) }
+    @Test fun locationDark() { enabled(); shoot("location-mt-moon", true) { LocationContent(it, "mt_moon", {}, noop) } }
+    @Test fun locationRodLight() = both("location-route-12") { LocationContent(it, "route_12", {}, noop) }
+    @Test fun locationRodDark() { enabled(); shoot("location-route-12", true) { LocationContent(it, "route_12", {}, noop) } }
+    @Test fun locationTowerLight() = both("location-pokemon-tower") { LocationContent(it, "pokemon_tower", {}, noop) }
+    @Test fun locationTowerDark() { enabled(); shoot("location-pokemon-tower", true) { LocationContent(it, "pokemon_tower", {}, noop) } }
 
     @Test fun dexLight() = both("dex") { DexContent(it, PaddingValues(), noop) }
     @Test fun dexDark() { enabled(); shoot("dex", true) { DexContent(it, PaddingValues(), noop) } }
-    @Test fun tmsLight() = both("tms") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS) }
-    @Test fun tmsDark() { enabled(); shoot("tms", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS) } }
+    @Test fun tmsLight() = both("tms") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.TMS, setOf("tm28", "tm10")) }
+    @Test fun tmsDark() { enabled(); shoot("tms", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.TMS, setOf("tm28", "tm10")) } }
+    @Test fun hiddenLight() = both("hidden") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.HIDDEN) }
     @Test fun keysLight() = both("keys") { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.ENCOUNTER_KEYS) }
     @Test fun keysDark() { enabled(); shoot("keys", true) { DexContent(it, PaddingValues(), noop, DexPane.ITEMS, ItemFilter.ENCOUNTER_KEYS) } }
 }

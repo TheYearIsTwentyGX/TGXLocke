@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -146,13 +150,7 @@ fun LocationContent(
 
         if (items.isNotEmpty()) {
             item { GroupHeading("Items here") }
-            item {
-                Panel {
-                    items.sortedWith(compareBy({ !it.itemId.isMachine(data) }, { it.itemId })).forEach { place ->
-                        ItemRow(data, place, got = ItemReference.has(run, place.itemId), onSetObtained = onSetObtained)
-                    }
-                }
-            }
+            item { ItemsBlock(state, items, onSetObtained) }
         }
 
         if (bosses.isNotEmpty()) {
@@ -332,3 +330,31 @@ internal fun sourceText(data: GameData, place: ItemLocation): String {
 }
 
 private fun trimPercent(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
+
+private const val ItemsShownCollapsed = 6
+
+/** TMs, HMs and key items first (they carry a got-it mark), then the rest, collapsed past a few. */
+@Composable
+private fun ItemsBlock(state: RunState, items: List<ItemLocation>, onSetObtained: (String, Boolean) -> Unit) {
+    val data = state.data
+    var all by rememberSaveable { mutableStateOf(false) }
+    val sorted = remember(items) {
+        items.sortedWith(
+            compareBy<ItemLocation>(
+                { if (it.itemId.isMachine(data)) 0 else if (data.item(it.itemId)?.keyItem == true) 1 else 2 },
+                { it.method == ItemMethod.HIDDEN },
+                { data.itemName(it.itemId) },
+            ),
+        )
+    }
+    val tracked = sorted.count { it.itemId.isMachine(data) || data.item(it.itemId)?.keyItem == true }
+    val shown = if (all || sorted.size <= ItemsShownCollapsed + 2) sorted else sorted.take(maxOf(tracked, ItemsShownCollapsed))
+    Panel {
+        shown.forEach { place -> ItemRow(data, place, got = ItemReference.has(state.run, place.itemId), onSetObtained = onSetObtained) }
+        if (shown.size < sorted.size) {
+            TextButton(onClick = { all = true }, Modifier.padding(horizontal = 8.dp)) {
+                Text("Show all ${sorted.size} items", color = Locke.colors.leaf)
+            }
+        }
+    }
+}

@@ -22,7 +22,7 @@ object Pokedex {
         return data.species.filter { s ->
             (type == null || type in s.types) &&
                 (!availableOnly || isAvailable(data, s.id)) &&
-                (q.isEmpty() || s.name.lowercase().contains(q) || s.id.contains(q.replace(' ', '_')) || "%03d".format(s.dex).contains(q) || s.dex.toString() == q)
+                (q.isEmpty() || if (q.all { it.isDigit() }) s.dex == q.toInt() else s.name.lowercase().contains(q) || s.id.contains(q.replace(' ', '_')))
         }
     }
 }

@@ -61,10 +61,10 @@ class WhereToFindTest {
     @Test fun mentionsSpecialsAndEvolutions() {
         val mime = WhereToFind.of(data, "mr_mime")
         assertTrue(mime.specials.any { it.id == "trade_mr_mime" })
-        val raticate = WhereToFind.of(data, "raticate")
-        assertTrue(raticate.wild.isEmpty())
-        assertEquals("rattata", raticate.evolvesFrom?.id)
-        assertEquals(20, raticate.evolution?.level)
+        val venusaur = WhereToFind.of(data, "venusaur")
+        assertTrue(venusaur.wild.isEmpty())
+        assertEquals("ivysaur", venusaur.evolvesFrom?.id)
+        assertEquals(32, venusaur.evolution?.level)
     }
 
     @Test fun nationalDexEvolutionsStayFlagged() {
@@ -245,7 +245,7 @@ class EvolutionAndContextTest {
     @Test fun howToGetNamesTheFirstPlaceOrTheEarlierStage() {
         val index = com.twentygx.tgxlocke.domain.logic.HowToGet.index(data)
         assertTrue(index["pidgey"]!!.startsWith("Route 1"))
-        assertEquals("Evolves from Rattata", index["raticate"])
+        assertEquals("Evolves from Ivysaur", index["venusaur"])
         assertEquals("Starter", index["bulbasaur"])
     }
 
@@ -257,5 +257,29 @@ class EvolutionAndContextTest {
         assertNull(Learnsets.contextLevel(run, "pidgey", null))
         // A slot that holds another species gives no level for this one.
         assertNull(Learnsets.contextLevel(run, "pidgey", RouteBuilder.STARTER_KEY))
+    }
+}
+
+class ReferenceDataMappingTest {
+    @Test fun trainersMapWithLocationClassAndTopLevel() {
+        val forest = data.trainers.filter { it.locationId == "viridian_forest" && !it.isBoss }
+        assertTrue(forest.size >= 3)
+        assertTrue(forest.all { it.className.isNotBlank() && it.partySize > 0 && it.maxLevel > 0 })
+        assertTrue(data.trainers.any { it.isBoss && it.name == "Rival" })
+        // Every trainer sits at a location the game data knows.
+        assertEquals(emptyList<String>(), data.trainers.filter { data.location(it.locationId) == null }.map { it.id }.distinct().take(5))
+    }
+
+    @Test fun everyReferenceFieldTheScreensReadIsFilled() {
+        assertTrue(data.species.all { it.baseStats != null && it.pokemondbUrl != null })
+        assertTrue(data.species.any { it.versionExclusive == "firered" })
+        assertTrue(data.species.any { !it.obtainable })
+        assertEquals(15, data.tutors.count { it.oneTime })
+        assertTrue(data.items.any { it.keyItem && it.unlocks != null })
+        assertTrue(data.itemLocations.any { it.method == ItemMethod.HIDDEN })
+        assertEquals(1, data.itemLocations.count { it.method == ItemMethod.PICKUP && it.itemId == "tm10" })
+        assertTrue(data.abilityDescriptions.isNotEmpty())
+        // Real learnsets carry egg moves and tutors.
+        assertTrue(Learnsets.of(data, "pikachu").eggs.isNotEmpty())
     }
 }

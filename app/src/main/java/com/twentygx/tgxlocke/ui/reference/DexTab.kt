@@ -71,6 +71,7 @@ fun DexContent(
     onSetObtained: (token: String, got: Boolean) -> Unit,
     initialPane: DexPane = DexPane.POKEMON,
     initialItemFilter: ItemFilter = ItemFilter.TMS,
+    initialOpen: Set<String> = emptySet(),
 ) {
     var pane by rememberSaveable { mutableStateOf(initialPane) }
     Column(Modifier.fillMaxSize()) {
@@ -85,7 +86,7 @@ fun DexContent(
         )
         when (pane) {
             DexPane.POKEMON -> PokedexPane(state, padding)
-            DexPane.ITEMS -> ItemsPane(state, padding, onSetObtained, initialItemFilter)
+            DexPane.ITEMS -> ItemsPane(state, padding, onSetObtained, initialItemFilter, initialOpen)
         }
     }
 }
@@ -163,13 +164,14 @@ private fun ItemsPane(
     padding: PaddingValues,
     onSetObtained: (String, Boolean) -> Unit,
     initialFilter: ItemFilter,
+    initialOpen: Set<String> = emptySet(),
 ) {
     val c = Locke.colors
     val data = state.data
     val run = state.run
     val nav = LocalReferenceNav.current
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
-    var open by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var open by rememberSaveable { mutableStateOf(initialOpen) }
     val machines = remember(data) { ItemReference.machines(data).filter { it.obtainable } }
 
     Column(Modifier.fillMaxSize()) {
