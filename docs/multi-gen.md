@@ -1,0 +1,222 @@
+# Many generations and ROM hacks
+
+TGXLocke started as a Gen 3 tracker. This document describes how it handles the other generations and ROM hacks.
+
+- **Rules:** everything that differs between generations is one value, the game's `Mechanics`. Every rule reads it, so nothing assumes Gen 3.
+- **Data:** the data contract is v2 (`docs/data-schema.md`). It keeps the v1 files valid and adds what later games need: encounter conditions, an open set of methods and optional files.
+- **ROM hacks:** a ROM hack is a base game plus patch files. Its mechanics can be overridden, and its difficulty variants are separate game ids that share the base's data.
+
+## The mechanics model
+
+`domain/model/Mechanics.kt` holds one `Mechanics` per game, reached as `data.game.mechanics`.
+
+| Field | What it covers | Values |
+|---|---|---|
+| `generation` | the generation the rules come from | 1–9 |
+| `statModel` | how stats are computed | `GEN1_SPECIAL` (one Special stat, DVs and stat exp), `GEN2_DV` (split Special, DVs and stat exp), `MODERN` (IVs, EVs, natures) |
+| `abilities`, `natures`, `genders`, `heldItems` | whether each exists | abilities and natures from Gen 3; genders and held items from Gen 2. Let's Go has no abilities or held items. |
+| `categorySplit` | physical or special | `BY_TYPE` up to Gen 3, `PER_MOVE` from Gen 4 |
+| `typeChart` | which chart era, for labels and validation | `GEN1` (15 types), `GEN2_5` (17), `GEN6_PLUS` (18, with Fairy) |
+| `damageFormula` | the damage formula | `GEN1`, `GEN2`, `GEN3` (the FireRed decomp's, unchanged), `GEN4`, `GEN5`, `GEN6_PLUS` |
+| `critMultiplier`, `maxEv` | numbers that moved | 2.0 and 255 up to Gen 5; 1.5 and 252 from Gen 6 |
+| `badgeBoosts` | stat → badge id, for the badges that boost a stat | Gen 1–4 only |
+| `encounterConditions` | which condition kinds the game's tables use | `time`, `season`, `weather`, `swarm`, `radar`, `dual_slot`, `radio`, … |
+| `smogonGen` | the Smogon format the shared `sets.json` comes from | `rby`, `gsc`, `adv`, `dpp`, `bw`, `xy`, `sm`, `ss`, `sv` |
+| `breeding` | where breeding opens, which times egg moves | for example, "the Four Island Day-Care" behind `flag:sevii_4_7` |
+
+The table holds the data. The type chart itself is still data (`types.json`), and `GameData.types` is the list of types in this game's chart, so Fairy appears only where it exists.
+
+### How a game's mechanics resolve
+
+Each layer overrides the one before:
+
+1. `Mechanics.forGeneration(generation)` gives the generation's defaults.
+2. The version group (`domain/model/VersionGroups.kt`) adds its tweaks. Its ids are PokeAPI's version-group names with underscores (`firered_leafgreen`, `ruby_sapphire`, `platinum`). It holds:
+   - the badge boosts: Kanto's in Gen 1 and FRLG (two different maps), Johto's, and Hoenn's (Stone, Dynamo, Balance, Mind);
+   - the day-care;
+   - the condition kinds;
+   - Let's Go's and Legends Arceus's missing abilities and held items.
+3. A ROM hack gets its base game's resolved mechanics (see below).
+4. The game's own `game.json` `mechanics` block comes last. Its fields use the names above in snake_case. Each field is optional, and `badge_boosts` replaces the whole map.
+
+A `game.json` without `version_group`, such as the Gen 3 files that predate v2, falls back to `VersionGroups.forGame(id)`. So `leafgreen` resolves to `firered_leafgreen` with no rebuild.
+
+### What reads it
+
+| Where | What changes |
+|---|---|
+| `Stats` | stat formulas for DVs and stat exp, or IVs and EVs. The HP DV comes from the others. Gen 1 uses one Special stat. |
+| `DamageCalc` | the formula, category by `categoryOf(move)`, the crit multiplier and the badge boosts. Abilities count only where they exist, and natures likewise. |
+| `BossPrep` | neutral spreads (DV 8, or IV 15). Natures and abilities are dropped where they don't exist. |
+| `TeamAnalysis` | iterates `data.types`. Ability immunities count only where abilities exist. |
+| `NatureGrades` | no grades where natures don't exist. Physical or special follows the split. The split note is written only for a by-type split. |
+| `Movesets` | category by the split, the egg-move timing from `breeding`, and the Smogon label from `smogonGen` |
+| `LevelCaps` | a boss's `enforced_level_cap` comes before its party's highest level |
+| UI | Hides what doesn't exist: nature, ability, gender and held item rows and pickers, "Best natures", the calculator's nature button, and boss abilities and items. Uses "DVs" and "Stat Exp" in place of "IVs" and "EVs" for Gen 1 and 2. Shows one "Spc" row for Gen 1. Labels footnotes with the chart era and the Speed badge. Names the evil team from `game.json` `evil_team`. |
+
+The screenshots `docs/screenshots/gen2-*` show LeafGreen's data under Crystal's rules: `data.withMechanics(VersionGroups.byId("crystal")!!.mechanics)`.
+
+### Verified against
+
+- `DamageFormulaTest` pins one or more golden cases per formula. Each case comes from a Python port of `@smogon/calc`'s mechanics files (`tools/data/tests/golden/damage_reference.py`). Gen 3 keeps its own 20 decomp-derived tests, unchanged.
+- The Gen 1, Gen 2–5 and Gen 6+ type charts are pinned against PokeAPI's `past_damage_relations` at a fixed commit (`tools/data/tests/golden/type_charts.json`). `python3 -I -m unittest discover -s tools/data/tests -t tools/data` checks the charts in `tgxdata/typechart.py` against those files.
+
+## Contract v2, in short
+
+`docs/data-schema.md` is authoritative. In short, v1 files are valid v2 files, and v2 adds:
+
+- `game.json`: `version_group`, `mechanics`, `hack`, `patches`, and a `preview` status.
+- Shared folders, one of:
+  - `shared/gen<N>` when a whole generation agrees;
+  - `shared/<version_group>` otherwise (for example `shared/platinum`).
+
+  `natures.json`, `abilities.json` and `sets.json` are optional (none exist in Gen 1–2).
+- `encounters.json`:
+  - each method object can carry `conditions[]`, and rates sum to 100 per (method, conditions) table;
+  - methods are an open set;
+  - `slots[]` is optional.
+- `bosses.json`: `enforced_level_cap`.
+- `species.json`: `abilities` may be empty, and `female_percent` may be null (Gen 1).
+
+### Encounter methods
+
+An unknown method still loads, with a prettified label. The known methods are:
+
+- `land`, `dark_grass`, `rustling_grass`
+- `surf`, `rippling_water`
+- `rock_smash`, `headbutt`
+- the rods: `old_rod`, `good_rod`, `super_rod`, `fishing_bubbles`
+- `dust_cloud`, `shadows`, `honey_tree`
+- `horde`, `sos`, `island_scan`
+- `overworld`, `symbol`, `wanderer`
+- `safari`, `bug_contest`
+- `raid`, `max_raid`, `tera_raid`
+- `gift_egg`, `trade`
+
+The Kotlin type is a value class with that catalogue (label, rod or not, sort order). Rods are found from the data, not a fixed list. The slot key `<place>#<rod>` is unchanged.
+
+### Encounter conditions
+
+Conditions describe circumstances, which you can choose or wait for. `requires[]` stays the monotonic progression gate. A Poké Radar table, for example, has both `conditions: ["radar"]` and `requires: ["item:poke_radar"]`.
+
+| Token | Meaning |
+|---|---|
+| `time:morning`, `time:day`, `time:dusk`, `time:night` | time of day (dusk from Gen 7) |
+| `season:spring` … `season:winter` | Gen 5 seasons |
+| `weather:<id>` | overworld weather (Gen 8+) |
+| `swarm`, `radar`, `radio:<station>` | DPPt and HGSS replacement slots |
+| `dual_slot:<game>` | a GBA cartridge in the DS's slot |
+| `daily:<id>` | one-a-day spawns |
+| `story:<flag>` | a table that changes with the story without being a gate |
+| `variant:<id>` | added by the loader for a v1 `variant` other than `default` |
+
+A table without conditions is the default. The route's picker offers the union of every table's species. Odds after dupes (`Encounters.oddsAfterDupes`) and the place screen's tables (`LocationReference`) are keyed by `EncounterTable(method, conditions)` and labelled "Grass or cave, Night".
+
+## Adding a mainline game
+
+1. **Pick its version group** in `VersionGroups.kt`. If the group is missing, add it with its tweaks: badge boosts, day-care, condition kinds.
+2. **Write a source module** under `tools/data/tgxdata/` that emits v2. Prefer a pret decomp, pinned by commit in `sources.lock.json`. Fill gaps from PokeAPI's static mirror through `tgxdata/pokeapi.py`, which is pinned, rate-limited and cached by `tgxdata/remote.py`. Map onto the contract's ids and tokens; don't invent parallel ones. Keep shared pipeline files (`build.py`, `validate.py`) to small additive hooks.
+3. **Curate the progression** by hand: the timeline, badges, field moves and story flags, the gates, starters, gifts and statics, and the boss order.
+4. **Spot-check** well-known facts in a per-game module, registered in `validate.py`'s `SPOT_CHECKS`. Cross-check wild species against a second source where one exists.
+5. **Ship it as `preview`** until it has been checked in play, then set it to `complete`. A preview game is bundled only with `-Ptgx.games=…`. `GameStatus` keeps preview games out of New run.
+6. **Write a test on the real data:** route building, lockout, one damage case, and the level caps.
+
+## ROM hacks: the overlay
+
+A hack is a folder under `data/games/<id>/` whose `game.json` names a base:
+
+```json
+{
+  "schema_version": 2, "kind": "game",
+  "id": "emerald_imperium", "name": "Pokémon Emerald Imperium", "status": "preview",
+  "hack": {"base": "emerald", "version": "1.3", "url": "https://github.com/…", "credits": "…"},
+  "evil_team": "Teams Magma and Aqua",
+  "mechanics": {"category_split": "per_move", "type_chart": "gen6_plus", "damage_formula": "gen6_plus", "crit_multiplier": 1.5},
+  "patches": {
+    "types": "patches/types.json", "moves": "patches/moves.json", "abilities": "patches/abilities.json",
+    "species": "patches/species.json", "learnsets": "patches/learnsets.json",
+    "encounters": "patches/encounters.json", "trainers": "patches/trainers.json", "bosses": "patches/bosses.json"
+  }
+}
+```
+
+### Resolution
+
+- **`game.json`** is an RFC 7386 merge patch over the base's resolved `game.json`:
+  - objects merge key by key;
+  - arrays and scalars replace;
+  - `null` deletes.
+
+  So a hack inherits the starters, badges, timeline and files unless it overrides them. `patches` belongs to each layer and is never inherited.
+- **Every other file** is read from the root game, the first non-hack in the chain. Each layer's patch for that file is then applied, base first. A file the root has no copy of starts empty, so a hack can add one.
+- **Mechanics** resolve as the base's mechanics, then the hack's `mechanics` block. The version group is the root's.
+- **Chains** are allowed and cycles are refused. A difficulty variant is a hack whose base is the hack: `radred_hardcore` over `radred` patches only `trainers` and `bosses`, and shares everything else.
+
+### Patch files
+
+```json
+{"schema_version": 2, "kind": "patch", "target": "species",
+ "replace": null,
+ "merge":  { },
+ "remove": ["<key>"],
+ "upsert": {"<key>": { }},
+ "append": [ ]}
+```
+
+The ops are applied in this order:
+
+1. `replace` swaps the whole file.
+2. `merge` is a merge patch over the file's top level. Use it for `types.json`'s `chart`, for example.
+3. `remove` deletes records by key.
+4. `upsert` merge-patches each record. A record that doesn't exist is created, and its key field is filled in from the key.
+5. `append` adds records with no key, such as `item_locations`.
+
+Record keys:
+
+| File | Key |
+|---|---|
+| species, moves, abilities, natures, items, locations, trainers, bosses, special_encounters, `types[]` | `id` |
+| machines | `item` |
+| learnsets, sets | the map key (species id) |
+| encounters | `area`, or `area#variant` when the variant is not `default` |
+| tutors | `move@location` |
+
+A new record's fields follow the merge-patch rules, so `null` values are dropped; leave them out.
+
+### Expressing a pokeemerald-expansion fork
+
+Emerald Imperium and Inclement Emerald are Gen 3 games built with later generations' rules. Each part maps onto the overlay like this:
+
+| The hack has | The overlay says |
+|---|---|
+| Fairy | `types` patch: `merge` adds the `fairy` row and column to `chart` and changes Steel's resistances; `upsert` adds `fairy` to `types[]`. The mechanics give `type_chart: gen6_plus`. |
+| the per-move split | `mechanics.category_split: per_move`, plus a `moves` patch that upserts each move's `category` |
+| new moves and abilities | upserts into `moves` and `abilities`. Abilities are names and text only: the calculator models a few by id, and others don't change numbers. |
+| an expanded dex | `species` upserts with new ids and `dex` numbers past 386, `learnsets` entries, and sprites in the hack's own folder (`games/<hack>/sprites/…`). Bundling copies `games/<hack>/**`. |
+| new wild tables | `encounters` upserts keyed by area, with `conditions` where the hack has day and night |
+| trainers from `.party` files | a pipeline converter, `tools/data/tgxdata/<hack>.py`, turns the hack's `trainers.party` and `wild_encounters.json` into `trainers` and `encounters` patches. This step is designed but not written yet. |
+| the hack's own level caps | `bosses` upserts with `enforced_level_cap` |
+| a hard mode | a second game id whose base is the hack, with `trainers` and `bosses` patches only |
+
+### What the loader implements, and what is design only
+
+**Implemented and tested:**
+- `OverlayResolver` (Kotlin) and `tgxdata/overlay.py` (Python) implement the same semantics: chains, cycle refusal, every op, and the record keys above.
+- `JsonGameDataRepository` lists hacks with their resolved mechanics. Mainline games stream-decode; hack files are patched as JSON trees before decoding.
+- `validate.py` validates hacks as resolved. `--overlay-dir` adds a root such as the test fixtures.
+- Gradle's `bundleGameData` follows `hack.base`, so bundling a hack brings its base chain.
+- The fixture `app/src/test/resources/fixtures/games/tiny_hack` sits over LeafGreen, with `tiny_hack_hard` over it. `HackMechanicsTest`, `OverlayResolverTest` and `test_overlay.py` check that every patched file reaches the domain:
+  - Fairy, and the split;
+  - a new species with dex number 387;
+  - a Route 1 night table and headbutt;
+  - Brock's party and enforced cap;
+  - the hard variant's inheritance.
+
+**Design only:**
+- converters from a hack's source files (`.party`, `wild_encounters.json`, documentation spreadsheets) to patches;
+- ability and move effects beyond the ids the calculator already knows;
+- a hack whose mechanics need a formula the model lacks (such as a custom damage formula).
+
+### Licensing
+
+Ship a hack's data only when its source is open and its licence allows it (for example, a pokeemerald-expansion fork on GitHub), or when the data is facts transcribed from public documentation. Never ship assets taken from a closed hack's ROM. Record provenance in `hack.url` and `hack.credits` and in `game.json` `sources`, and pin the commit in `tools/data/sources.lock.json`.
