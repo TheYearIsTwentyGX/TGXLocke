@@ -14,6 +14,7 @@ Standard library only.
 import hashlib
 import json
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +36,7 @@ class PinnedRepo:
         self.min_interval = 1.0 / rate if rate > 0 else 0.0
         self.root = Path(cache) / f"{repo.replace('/', '__')}@{commit}"
         self._last = 0.0
+        self._lock = threading.Lock()
         self.fetched = 0
 
     def url(self, path):
@@ -70,6 +72,9 @@ class PinnedRepo:
         tmp.replace(dest)
         return data
 
+    def read_text(self, path):
+        return self.get(path).decode("utf-8")
+
     def json(self, path, missing_ok=False):
         data = self.get(path, missing_ok=missing_ok)
         return None if data is None else json.loads(data)
@@ -77,10 +82,11 @@ class PinnedRepo:
     def _download(self, path):
         delay = 2.0
         for attempt in range(6):
-            wait = self._last + self.min_interval - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-            self._last = time.monotonic()
+            with self._lock:  # the rate is for all threads together
+                wait = self._last + self.min_interval - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                self._last = time.monotonic()
             req = urllib.request.Request(self.url(path), headers={"User-Agent": UA})
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
@@ -99,6 +105,30 @@ class PinnedRepo:
             time.sleep(delay)
             delay *= 2
         raise RuntimeError(f"giving up on {self.url(path)}")
+
+    def get_many(self, paths, workers=6, missing_ok=True):
+        """Caches many files with a few threads; the request rate stays capped at ``rate``."""
+        from concurrent.futures import ThreadPoolExecutor
+        todo = [p for p in paths if not self.has(p) and not self.cached(p).with_name(self.cached(p).name + ".404").is_file()]
+        with ThreadPoolExecutor(workers) as pool:
+            list(pool.map(lambda p: self.get(p, missing_ok=missing_ok), todo))
+        return len(todo)
+
+    def tree(self):
+        """Every file path in the repository at the pinned commit (GitHub's tree API, one request, cached)."""
+        dest = self.root / ".tree.json"
+        if not dest.is_file():
+            if self.offline:
+                raise OfflineError(f"the file list of {self.repo} is not cached; run the fetch step with network")
+            url = f"https://api.github.com/repos/{self.repo}/git/trees/{self.commit}?recursive=1"
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.loads(r.read())
+            if data.get("truncated"):
+                raise RuntimeError(f"{self.repo}: the tree listing is truncated")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(json.dumps(sorted(x["path"] for x in data["tree"] if x["type"] == "blob")))
+        return json.loads(dest.read_text())
 
     def digest(self, paths):
         """sha256 over sorted 'path sha256' lines of the given cached files: what a lock records."""

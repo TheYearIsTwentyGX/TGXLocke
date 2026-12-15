@@ -17,7 +17,18 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.twentygx.tgxlocke.TgxLockeApp
+import androidx.compose.foundation.layout.PaddingValues
 import com.twentygx.tgxlocke.domain.data
+import com.twentygx.tgxlocke.domain.gameDataRepository
+import com.twentygx.tgxlocke.domain.logic.RunEdits
+import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.LevelCapScope
+import com.twentygx.tgxlocke.domain.model.Ruleset
+import com.twentygx.tgxlocke.ui.bosses.BossesTab
+import com.twentygx.tgxlocke.ui.reference.LocationContent
+import com.twentygx.tgxlocke.ui.reference.SpeciesContent
+import com.twentygx.tgxlocke.ui.route.RouteTab
+import kotlinx.coroutines.runBlocking
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
@@ -48,7 +59,8 @@ import java.io.File
 /**
  * The screens under other generations' rules (docs/multi-gen.md). `gen2-*` renders LeafGreen's data
  * under Crystal's mechanics: no natures or abilities, DVs and stat exp. `hack-*` renders the synthetic
- * ROM hack (fixtures/games/tiny_hack): Fairy in the chart and the per-move split. Skipped unless
+ * ROM hack (fixtures/games/tiny_hack): Fairy in the chart and the per-move split. `platinum-*` renders
+ * the Platinum preview (data/games/platinum): time-of-day tables, Barry by starter, Gen 4 evolutions. Skipped unless
  * Gradle runs with -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -58,6 +70,7 @@ class MultiGenScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
     private val now = 1_796_817_600_000L
+    private val platinum by lazy { runBlocking { gameDataRepository.load(GameId("platinum")) } }
     private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
     private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
 
@@ -72,9 +85,31 @@ class MultiGenScreenshotTest {
         return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
     }
 
-    private fun shoot(name: String, dark: Boolean, d: GameData, capture: SemanticsMatcher = isRoot(), content: @Composable (RunState) -> Unit) {
+    /** A Platinum run a few routes in: Turtwig, a Starly and a Shinx, Barry beaten once. */
+    private fun platinumState(): RunState {
+        val d = platinum
+        var run = newRun(Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.EVERYTHING), starter = "turtwig", game = d)
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(nickname = "Sprig", level = 11, nature = "adamant", moves = listOf("tackle", "withdraw", "absorb")) }.ok()
+        run = EncounterEdits.log(run, "route_201", "starly", EncounterStatus.CAPTURED, 2, 3).ok()
+        run = EncounterEdits.update(run, "route_201", 3) { it.copy(nickname = "Pip", level = 10, nature = "jolly") }.ok()
+        run = RunEdits.beatBoss(run, "rival_route_201", 4)
+        run = EncounterEdits.log(run, "route_202", "shinx", EncounterStatus.CAPTURED, 5, 4).ok()
+        run = EncounterEdits.update(run, "route_202", 6) { it.copy(nickname = "Volt", level = 9) }.ok()
+        run = EncounterEdits.log(run, "route_203", "abra", EncounterStatus.MISSED, 7).ok()
+        val route = RouteBuilder.build(run, d)
+        return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
+    }
+
+    private fun shoot(
+        name: String,
+        dark: Boolean,
+        d: GameData,
+        capture: SemanticsMatcher = isRoot(),
+        state: () -> RunState = { stateOf(d) },
+        content: @Composable (RunState) -> Unit,
+    ) {
         assumeTrue(System.getProperty("tgx.screenshots").orEmpty().isNotEmpty())
-        val state = stateOf(d)
+        val state = state()
         compose.setContent {
             TgxLockeTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 Box(Modifier.fillMaxSize().background(Locke.colors.ground)) { content(state) }
@@ -95,6 +130,23 @@ class MultiGenScreenshotTest {
     }
     private fun hackCalc(dark: Boolean) = shoot("hack-calc", dark, tinyHack) { DamageCalcPanel(it, tinyHack.boss("brock"), CalcStart("m:route_1", "b:1", "bite")) }
 
+    private val actions = RunActions({}, {}, {}, {})
+    private val noop: (String, Boolean) -> Unit = { _, _ -> }
+    private fun pt(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) =
+        shoot("platinum-$name", dark, platinum, state = ::platinumState, content = content)
+    private fun ptRoute(dark: Boolean) = pt("route", dark) { RouteTab(it, vm, PaddingValues(), actions) }
+    private fun ptBosses(dark: Boolean) = pt("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
+    private fun ptLocation(dark: Boolean) = pt("location-route-201", dark) { LocationContent(it, "route_201", {}, noop) }
+    private fun ptEevee(dark: Boolean) = pt("species-eevee", dark) { SpeciesContent(it, "eevee", null, {}, noop) }
+
+    @Test fun platinumRouteLight() = ptRoute(false)
+    @Test fun platinumRouteDark() = ptRoute(true)
+    @Test fun platinumBossesLight() = ptBosses(false)
+    @Test fun platinumBossesDark() = ptBosses(true)
+    @Test fun platinumLocationLight() = ptLocation(false)
+    @Test fun platinumLocationDark() = ptLocation(true)
+    @Test fun platinumEeveeLight() = ptEevee(false)
+    @Test fun platinumEeveeDark() = ptEevee(true)
     @Test fun gen2PokemonLight() = gen2Pokemon(false)
     @Test fun gen2PokemonDark() = gen2Pokemon(true)
     @Test fun gen2CalcLight() = gen2Calc(false)
