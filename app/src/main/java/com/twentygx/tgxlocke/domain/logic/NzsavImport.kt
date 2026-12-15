@@ -232,10 +232,13 @@ object NzsavImport {
     }
 
     /**
-     * nuzlocke.app's boss ids for FRLG: gyms by badge number, rivals `r1`–`r7` in
-     * story order, Team Rocket `g1`/`g2`, the Elite Four `e1`–`e4` and the Champion `c`.
+     * nuzlocke.app's boss ids. A boss whose data names its id ([com.twentygx.tgxlocke.domain.model.Boss.nzsav],
+     * the Hoenn games) matches that. Otherwise the FRLG rule: gyms by badge number, rivals
+     * `r1`–`r7` in story order, Team Rocket `g1`/`g2`, the Elite Four `e1`–`e4` and the Champion `c`.
      */
     internal fun bossId(saveId: String, data: GameData): String? {
+        data.bosses.firstOrNull { it.nzsav == saveId }?.let { return it.id }
+        if (data.bosses.any { it.nzsav != null }) return null
         saveId.toIntOrNull()?.let { n -> return data.badges.firstOrNull { it.num == n }?.bossId }
         val story = data.bosses.filter { !it.rematch && !it.postgame }
         fun nth(group: BossGroup, n: Int?) =
@@ -311,6 +314,9 @@ object NzsavImport {
                 "Pokemon Tower" to "pokemon_tower",
                 "Pokemon Mansion" to "pokemon_mansion",
                 "Cycling Road" to "route_17",
+                // Hoenn: Emerald's hideout is "Magma Hideout" in the game; Mirage Island's grass is part of Route 130 here.
+                "Team Magma Hideout" to "magma_hideout",
+                "Mirage Island" to "route_130",
             )
         }
     }

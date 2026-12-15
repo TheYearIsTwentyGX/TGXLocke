@@ -86,6 +86,8 @@ data class Run(
     val ruleset: Ruleset = Ruleset(),
     /** The player's starter species id: it picks rival and Champion variants. */
     val starter: String? = null,
+    /** The player character ([PlayerCharacter.id], `brendan`) in games that have them; it picks rival variants. Null: the game's first. */
+    val player: String? = null,
     val attempts: Int = 1,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,

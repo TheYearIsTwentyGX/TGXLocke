@@ -20,13 +20,16 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.twentygx.tgxlocke.domain.frData
 import com.twentygx.tgxlocke.domain.gameDataRepository
+import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.ThemeMode
 import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
 import com.twentygx.tgxlocke.ui.runs.GamePicker
+import com.twentygx.tgxlocke.ui.runs.PlayerPicker
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.TgxLockeTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +39,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** The top of New run: the game picker over the real catalog, then FireRed's starters. Skipped unless -Pscreenshots. */
+/** The top of New run: the game picker over the real catalog, then the player (Emerald) and the starters. Skipped unless -Pscreenshots. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h1100dp-xxhdpi")
@@ -57,13 +60,19 @@ class NewRunScreenshotTest {
     @Composable
     private fun Screen(initial: String) {
         var game by remember { mutableStateOf(initial) }
-        var starter by remember { mutableStateOf<String?>("charmander") }
+        var starter by remember { mutableStateOf<String?>(if (initial == "emerald") "mudkip" else "charmander") }
+        val d = if (initial == "emerald") runBlocking { gameDataRepository.load(GameId("emerald")) } else frData
+        var player by remember { mutableStateOf(d.game.players.firstOrNull()?.id) }
         Column(Modifier.fillMaxSize().background(Locke.colors.ground).verticalScroll(rememberScrollState())) {
             ScreenHeader("New run", onBack = {})
             GroupHeading("Game")
             GamePicker(gameDataRepository.games(), game, { game = it.id.value }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            if (d.game.players.isNotEmpty()) {
+                GroupHeading("Player")
+                PlayerPicker(d.game.players, player!!, { player = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            }
             GroupHeading("Starter")
-            StarterPicker(frData, starter, { starter = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            StarterPicker(d, starter, { starter = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
         }
     }
 
@@ -72,4 +81,6 @@ class NewRunScreenshotTest {
     @Test fun fireRedLight() { enabled(); shoot(false, "firered") }
     @Test fun fireRedDark() { enabled(); shoot(true, "firered") }
     @Test fun leafGreenLight() { enabled(); shoot(false, "leafgreen") }
+    @Test fun emeraldLight() { enabled(); shoot(false, "emerald") }
+    @Test fun emeraldDark() { enabled(); shoot(true, "emerald") }
 }

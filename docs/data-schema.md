@@ -79,6 +79,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `counterpart` | string or null | the paired version's game id; `null` for Emerald, which has no pair |
 | `evil_team` | string? | the villain team's name for `evil_team` boss labels; omitted means Team Rocket. Ruby: `Team Magma`, Sapphire: `Team Aqua`, Emerald: `Teams Magma and Aqua` |
 | `starters` | string[] | species ids the player can pick |
+| `players` | object[]? | `{id, name, gender}`: the player characters, when bosses differ by them (Hoenn: `brendan`, `may`). A run picks one; boss variants name it in `player`. Absent in FRLG. |
 | `badges[]` | object | `{id, num 1-8, name, leader, boss}`; `boss` is a `bosses.json` id |
 | `field_moves{}` | map | `id → {requires[], badge, hm}` |
 | `story_flags[]` | object | `{id, name, description, implies?[], unobtainable?}` |
@@ -350,9 +351,10 @@ Each `party[]` entry has:
 | `location`, `area`, `order` | `order` is the timeline position. A boss can appear after a later location than its own. The late Route 22 rival, for example, comes after the Sevii 1–3 locations. |
 | `badge?`, `gym?` | gym leaders only |
 | `optional?`, `postgame?`, `rematch?` | flags |
+| `nzsav?` | the boss's id in a nuzlocke.app save (`r1`, `mt1`, `c1`), where it differs from the FRLG rule (gyms by badge number, `r`/`g`/`e` + story order, `c`); Hoenn only |
 | `level_cap` | the highest level in the boss's party, maximised over its variants |
 | `enforced_level_cap` | v2, optional. A cap the game itself enforces (a hack's level caps, a difficulty mode). The app's level caps use it before `level_cap`. |
-| `variants[]` | `{player_starter, player_gender?, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. Hoenn rivals have six: the rival is May when `player_gender` is `male` and Brendan when it is `female`, and a few of their parties differ. |
+| `variants[]` | `{player_starter, player?, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. Hoenn rivals have six, also keyed by `player`, a `game.json.players` id: Brendan's rival is May and May's is Brendan, and a few of their parties differ. |
 
 The bosses are:
 
@@ -381,7 +383,8 @@ Every change is additive; nothing a v1 file says changes meaning.
 - Shared folders may be `shared/<version_group>`; `natures.json`, `abilities.json`, `machines.json` and `sets.json` are optional; the type chart is 15, 17 or 18 square.
 - `species.json`: `abilities` may be empty; `female_percent` may be null for every species.
 - `encounters.json`: method objects gain `conditions[]`; `method` is an open set; rate sums are per (method, conditions) table; `slots[]` is optional.
-- `bosses.json`: `enforced_level_cap`.
+- `game.json`: `players[]`; boss variants gain `player`, an id from it (this replaces the Hoenn files' earlier `player_gender`, which no reader used).
+- `bosses.json`: `enforced_level_cap`, `nzsav`.
 - `special_encounters.json`: an unknown `type` is treated like `static`.
 - Trainer Pokémon `ability` and `nature` may be null, where a generator cannot derive them.
 - Patch files (`"kind": "patch"`) for ROM hacks: `docs/multi-gen.md`.
@@ -427,7 +430,7 @@ Some values are **derived** by the build:
 
 **Smogon ADV sets** (`shared/gen3/sets.json`) come from the **pkmn/smogon** repository (MIT), file `data/sets/gen3.json`, pinned to a commit and sha256 in `sources.lock.json` under `smogon_sets`. This is the file `data.pkmn.cc/sets/gen3.json` serves. `fetch.py` caches it; `build.py` (`tgxdata/smogon.py`) maps Smogon's names onto our ids by normalised name, with two Gen 3 spellings aliased (Feint Attack → `faint_attack`, High Jump Kick → `hi_jump_kick`), and fails on any name it can't map. Sets are competitive (level 100, full EVs), so they are a signal for natures and movesets, not in-game advice.
 
-**Validation** comes from `tools/data/validate.py`. It checks every game's referential integrity, runs spot checks of well-known facts per game (`tgxdata/hoenn_checks.py` for Ruby, Sapphire and Emerald), and cross-checks FRLG learnsets for 24 species against **pokemondb.net** pages, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
+**Validation** comes from `tools/data/validate.py`. It checks every game's referential integrity, runs spot checks of well-known facts per game (`tgxdata/hoenn_checks.py` for Ruby, Sapphire and Emerald), and cross-checks the learnsets of 50 species (24 picked for FRLG, 26 for Hoenn, including tutor-heavy ones) against **pokemondb.net** pages, each game against its own tab, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
 
 **Sprites** are Nintendo/Game Freak artwork from the decomp's graphics, bundled for this personal, non-commercial app. Do not redistribute them commercially.
 
@@ -439,9 +442,7 @@ Some values are **derived** by the build:
 - **Hoenn gaps:**
   - Gym leader and trainer rematches (Match Call, PokéNav), the Battle Tower, Battle Frontier facilities and Trainer Hill are not modelled.
   - Pickup is not listed for Hoenn (FRLG's `pickup` placements stay FRLG-only).
-  - The app has no player gender yet, so it shows a Hoenn rival's first variant for the starter (the male player's, May). Four rival fights differ by one Pokémon between May and Brendan.
-  - Shoal Cave's tides are separate areas; the tide schedule is not modelled.
-  - Hoenn learnsets are not cross-checked against pokemondb.net; `tgxdata/hoenn_checks.py` spot-checks each Hoenn game instead.
+  - Shoal Cave's tide swaps two rooms' layout, not their wild tables, so the encounters apply at either tide; the tide schedule is an area note. The decomp's high-tide maps are listed as areas without wild Pokémon.
   - The nuzlocke.app importer accepts Ruby, Sapphire and Emerald saves, but its place-name mapping was written against FRLG and is untested on Hoenn saves; anything it can't map lands in the import report.
 - **Not included:**
   - VS Seeker rematch teams

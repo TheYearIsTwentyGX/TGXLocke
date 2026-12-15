@@ -422,7 +422,7 @@ private fun BossStopRow(
     ) {
         Box(Modifier.width(NodeColumn), contentAlignment = Alignment.Center) {
             CapCapsule(
-                level = boss.levelCap(state.run.starter),
+                level = boss.levelCap(state.run.starter, state.run.player),
                 emphasis = when {
                     beaten -> CapsuleEmphasis.BEATEN
                     isNext -> CapsuleEmphasis.NEXT

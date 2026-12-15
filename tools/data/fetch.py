@@ -20,10 +20,14 @@ HERE = Path(__file__).resolve().parent
 CACHE = HERE / ".cache"
 UA = "Mozilla/5.0 (compatible; tgxlocke-data-pipeline/1.0)"
 
-# Species whose FRLG learnsets validate.py compares with pokemondb.net.
+# Species whose learnsets validate.py compares with pokemondb.net (every Gen 3 game's tab).
 POKEMONDB_SAMPLE = ["bulbasaur", "charmander", "squirtle", "pidgey", "pikachu", "sandshrew", "vulpix", "nidoran-f",
                     "abra", "geodude", "gastly", "onix", "slowpoke", "magikarp", "lapras", "eevee", "snorlax",
-                    "dratini", "mewtwo", "dugtrio", "chansey", "pinsir", "hitmonlee", "deoxys"]
+                    "dratini", "mewtwo", "dugtrio", "chansey", "pinsir", "hitmonlee", "deoxys",
+                    # Hoenn (Ruby/Sapphire and Emerald tabs): starters, early routes, tutor-heavy and Emerald-changed species.
+                    "treecko", "torchic", "mudkip", "zigzagoon", "wurmple", "ralts", "shroomish", "slakoth", "makuhita",
+                    "aron", "electrike", "roselia", "carvanha", "wailmer", "numel", "trapinch", "swablu", "feebas",
+                    "castform", "absol", "bagon", "beldum", "kecleon", "spheal", "mew", "gengar"]
 
 
 def get(url):

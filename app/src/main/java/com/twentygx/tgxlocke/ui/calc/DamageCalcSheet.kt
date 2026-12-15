@@ -72,7 +72,7 @@ private fun fighters(s: RunState, boss: Boss?): List<Fighter> {
     val mine = TeamAnalysis.members(s.run, s.data, includeBox = true).map {
         Fighter("m:${it.slotKey}", it.species, it.name, true, it, null, it.moves)
     }
-    val theirs = boss?.teamFor(s.run.starter)?.party.orEmpty().mapIndexedNotNull { i, mon ->
+    val theirs = boss?.teamFor(s.run.starter, s.run.player)?.party.orEmpty().mapIndexedNotNull { i, mon ->
         val species = s.data.species(mon.speciesId) ?: return@mapIndexedNotNull null
         Fighter("b:$i", species, "${species.name} (boss)", false, null, mon, mon.moveIds.mapNotNull(s.data::move))
     }
@@ -115,7 +115,7 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
 
     val attacker = all.firstOrNull { it.key == attackerKey }
     val defender = all.firstOrNull { it.key == defenderKey }
-    val fallback = boss?.levelCap(state.run.starter) ?: 50
+    val fallback = boss?.levelCap(state.run.starter, state.run.player) ?: 50
 
     run {
         Column(
