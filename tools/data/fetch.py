@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the raw sources into tools/data/.cache/ (gitignored).
 
-    python3 tools/data/fetch.py              # decomp tarballs and Smogon ADV sets (pinned in sources.lock.json)
+    python3 tools/data/fetch.py              # decomp tarballs and Smogon ADV/GSC sets (pinned in sources.lock.json)
     python3 tools/data/fetch.py --pokemondb  # also the pokemondb.net pages validate.py cross-checks
 
 After this, build.py and validate.py run fully offline.
@@ -29,6 +29,12 @@ POKEMONDB_SAMPLE = ["bulbasaur", "charmander", "squirtle", "pidgey", "pikachu", 
                     "aron", "electrike", "roselia", "carvanha", "wailmer", "numel", "trapinch", "swablu", "feebas",
                     "castform", "absol", "bagon", "beldum", "kecleon", "spheal", "mew", "gengar"]
 
+# Species whose Gen 2 learnsets validate.py compares with pokemondb.net's /moves/2 pages (Gold/Silver and Crystal tabs).
+POKEMONDB_SAMPLE_GEN2 = ["chikorita", "cyndaquil", "totodile", "sentret", "hoothoot", "spinarak", "mareep", "togepi", "marill",
+                         "sudowoodo", "hoppip", "aipom", "sunkern", "yanma", "wooper", "murkrow", "misdreavus", "girafarig",
+                         "dunsparce", "gligar", "snubbull", "qwilfish", "heracross", "sneasel", "teddiursa", "larvitar",
+                         "pikachu", "gengar", "dratini", "eevee", "lugia", "ho-oh"]
+
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -36,8 +42,12 @@ def get(url):
         return r.read()
 
 
-# Decomp tarballs in sources.lock.json: FRLG, and the Hoenn games (Emerald; Ruby and Sapphire).
-DECOMPS = ["pokefirered", "pokeemerald", "pokeruby"]
+# Decomp tarballs in sources.lock.json: FRLG, the Hoenn games (Emerald; Ruby and Sapphire), and Gen 2
+# (pokegold builds Gold and Silver; pokecrystal).
+DECOMPS = ["pokefirered", "pokeemerald", "pokeruby", "pokegold", "pokecrystal"]
+
+# Smogon set files in sources.lock.json: lock key -> generation.
+SMOGON = {"smogon_sets": 3, "smogon_sets_gen2": 2}
 
 
 def fetch_decomp(lock, allow_mismatch, name="pokefirered"):
@@ -62,14 +72,14 @@ def fetch_decomp(lock, allow_mismatch, name="pokefirered"):
     print(f"extracted to {dest}")
 
 
-def smogon_path(lock):
-    return CACHE / "smogon" / f"gen3-{lock['smogon_sets']['commit']}.json"
+def smogon_path(lock, key="smogon_sets"):
+    return CACHE / "smogon" / f"gen{SMOGON[key]}-{lock[key]['commit']}.json"
 
 
-def fetch_smogon(lock, allow_mismatch):
-    """Smogon's ADV (Gen 3) sets from the pkmn/smogon repo, pinned to a commit."""
-    src = lock["smogon_sets"]
-    dest = smogon_path(lock)
+def fetch_smogon(lock, allow_mismatch, key="smogon_sets"):
+    """Smogon's sets (ADV, GSC) from the pkmn/smogon repo, pinned to a commit."""
+    src = lock[key]
+    dest = smogon_path(lock, key)
     if not dest.exists():
         print(f"downloading {src['raw']}")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -86,11 +96,11 @@ def fetch_smogon(lock, allow_mismatch):
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug in POKEMONDB_SAMPLE:
-        f = out / f"{slug}-moves-3.html"
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2]:
+        f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue
-        url = f"https://pokemondb.net/pokedex/{slug}/moves/3"
+        url = f"https://pokemondb.net/pokedex/{slug}/moves/{gen}"
         print("fetching", url)
         f.write_bytes(get(url))
         time.sleep(delay)
@@ -106,7 +116,8 @@ def main():
     lock = json.loads((HERE / "sources.lock.json").read_text())
     for name in DECOMPS:
         fetch_decomp(lock, a.allow_hash_mismatch, name)
-    fetch_smogon(lock, a.allow_hash_mismatch)
+    for key in SMOGON:
+        fetch_smogon(lock, a.allow_hash_mismatch, key)
     if a.pokemondb:
         fetch_pokemondb(a.delay)
 

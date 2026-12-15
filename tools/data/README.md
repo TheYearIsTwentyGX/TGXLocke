@@ -1,6 +1,6 @@
 # tools/data: game data pipeline
 
-This pipeline generates `data/` (the bundled game data) from the pret decompilations: pokefirered (FireRed, LeafGreen), pokeemerald (Emerald), pokeruby (Ruby, Sapphire) and pokeplatinum (Platinum, a preview). It uses only the Python 3 standard library.
+This pipeline generates `data/` (the bundled game data) from the pret decompilations: pokefirered (FireRed, LeafGreen), pokeemerald (Emerald), pokeruby (Ruby, Sapphire), pokegold (Gold, Silver), pokecrystal (Crystal) and pokeplatinum (Platinum, a preview). It uses only the Python 3 standard library.
 
 ```sh
 python3 -I tools/data/fetch.py --pokemondb   # once; needs network. Caches into tools/data/.cache/ (gitignored)
@@ -8,9 +8,9 @@ python3 -I tools/data/build.py               # offline and deterministic; rewrit
 python3 -I tools/data/validate.py            # integrity checks, spot checks, pokemondb.net learnset cross-check
 ```
 
-- `fetch.py` downloads the three decomp tarballs and Smogon's ADV sets (pkmn/smogon `data/sets/gen3.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches 24 pokemondb.net learnset pages, with a 2 s delay between requests, for the cross-check.
-- `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into the content-addressed store `data/shared/gen3/sprites/` (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `fetch.py` downloads the five decomp tarballs and Smogon's ADV and GSC sets (pkmn/smogon `data/sets/gen3.json` and `gen2.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2), with a 2 s delay between requests, for the cross-check.
+- `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`) and Gold, Silver and Crystal (`tgxdata/gen2_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum (a preview) has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -37,7 +37,11 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/hoenn_curated.py` | Hand-written Hoenn knowledge, per game where Ruby, Sapphire and Emerald differ |
 | `tgxdata/hoenn_build.py` | Builds `data/games/{ruby,sapphire,emerald}` (called from `build.py`) |
 | `tgxdata/hoenn_checks.py` | Hoenn spot checks for `validate.py` |
-| `tgxdata/sprite_store.py` | Content-addressed sprite store shared by every game |
+| `tgxdata/gen2.py` | pokegold and pokecrystal readers: asm macros, `_GOLD`/`_SILVER` build blocks and `checkver` run-time branches, wild/fishing/Headbutt tables, map events, trainer parties, Gen 2 sprites |
+| `tgxdata/gen2_curated.py` | Hand-written Johto and Kanto knowledge: location order, gates, gifts and statics, bosses, per game where they differ |
+| `tgxdata/gen2_build.py` | Builds `data/shared/gen2` and `data/games/{gold,silver,crystal}` (called from `build.py`) |
+| `tgxdata/gen2_checks.py` | Gen 2 spot checks for `validate.py` |
+| `tgxdata/sprite_store.py` | Content-addressed sprite store, one per generation |
 | `tgxdata/overlay.py` | ROM-hack overlays: merge patch and patch-file ops, mirroring the app's `OverlayResolver` (`docs/multi-gen.md`) |
 | `tgxdata/remote.py` | Pinned GitHub file fetcher: raw files at a commit, rate-limited, cached under `.cache/remote/`, 404s remembered |
 | `tgxdata/pokeapi.py` | PokeAPI over its static mirror (PokeAPI/api-data at the commit in `sources.lock.json`): resources, indexes, per-generation type charts |

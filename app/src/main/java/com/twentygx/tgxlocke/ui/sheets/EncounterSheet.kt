@@ -274,7 +274,7 @@ internal fun PickContent(
                 SlotKind.STARTER -> EncounterStatus.RECEIVED
                 SlotKind.SPECIAL -> when (slot.candidates.firstOrNull()?.special?.type) {
                     SpecialType.TRADE -> EncounterStatus.TRADED
-                    SpecialType.STATIC, null -> EncounterStatus.CAPTURED
+                    SpecialType.STATIC, SpecialType.BUG_CONTEST, null -> EncounterStatus.CAPTURED
                     else -> EncounterStatus.RECEIVED
                 }
                 else -> EncounterStatus.CAPTURED
@@ -322,7 +322,7 @@ internal fun PickContent(
 
 private fun candidateDetail(cand: Candidate, state: RunState): String {
     val wild = cand.options.filter { it.table != null }.groupBy { it.table!! }.toSortedMap(
-        compareBy<com.twentygx.tgxlocke.domain.model.EncounterTable>({ it.method.sortOrder }, { it.conditions.joinToString() }),
+        compareBy<com.twentygx.tgxlocke.domain.model.EncounterTable>({ it.method.sortOrder }, { com.twentygx.tgxlocke.domain.model.EncounterConditions.sortKey(it.conditions) }),
     ).map { (table, list) ->
         val rate = list.sumOf { it.rate ?: 0 }
         val odds = cand.oddsAfterDupes[table]
@@ -335,7 +335,9 @@ private fun candidateDetail(cand: Candidate, state: RunState): String {
     val specials = cand.options.mapNotNull { it.special }.distinct().map { s ->
         buildString {
             append(s.name)
-            s.level?.let { append(", Lv $it") }
+            val p = s.pool.firstOrNull { it.speciesId == cand.species.id }
+            if (p != null) append(" ${p.rate}%, ").append(levels(p.minLevel, p.maxLevel))
+            else s.level?.let { append(", Lv $it") }
             s.requestedSpecies?.let { want -> append(". Wants ").append(state.data.species(want)?.name ?: want) }
         }
     }

@@ -248,8 +248,19 @@ object EncounterConditions {
             "dual_slot" -> "With ${nameOf(value)} inserted"
             "radio" -> "Radio: ${GameData.prettify(value)}"
             "daily" -> "Daily: ${GameData.prettify(value)}"
+            // Headbutt trees: each tree is a common or a rare one for your Trainer ID.
+            "tree" -> "${GameData.prettify(value)} tree"
             else -> GameData.prettify(token.replace(':', '_'))
         }
+    }
+
+    /**
+     * Sorts a set of conditions after the default table, with times in the order the day runs
+     * (Morning, Day, Dusk, Night) and anything else alphabetically.
+     */
+    fun sortKey(tokens: List<String>): String = "${tokens.size}|" + tokens.joinToString(",") { t ->
+        val time = TIME.keys.indexOf(t.removePrefix("time:")).takeIf { t.startsWith("time:") && it >= 0 }
+        if (time != null) "time:$time" else t
     }
 
     /** "Night", "Swarm, Day": a set of conditions in words; empty for the default table. */
@@ -336,6 +347,8 @@ enum class SpecialType(val label: String) {
     ROAMER("Roamer"),
     TRADE("Trade"),
     GAME_CORNER("Game Corner"),
+    /** The Bug-Catching Contest: one catch from its own pool, always its own encounter. */
+    BUG_CONTEST("Bug-Catching Contest"),
     ;
 
     /** Which ruleset switch decides whether this kind is its own encounter. */
@@ -362,7 +375,12 @@ data class SpecialEncounter(
     val requestedSpecies: String? = null,
     val uncatchable: Boolean = false,
     val eventOnly: Boolean = false,
+    /** The odds and levels of each species, where the encounter draws from a pool (the Bug-Catching Contest). */
+    val pool: List<SpecialPoolEntry> = emptyList(),
 )
+
+/** One species of a special encounter's pool: its chance in % and its level range. */
+data class SpecialPoolEntry(val speciesId: String, val rate: Int, val minLevel: Int, val maxLevel: Int)
 
 enum class BossGroup(val id: String, val label: String, val single: String) {
     GYM_LEADER("gym_leader", "Gym leaders", "Gym leader"),

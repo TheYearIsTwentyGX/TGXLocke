@@ -46,7 +46,7 @@ class JsonGameDataRepositoryTest {
     @Test
     fun `lists the bundled games in registry order, with the paired version named`() {
         val games = gameDataRepository.games().filter { it.supported }
-        assertEquals(listOf("ruby", "sapphire", "emerald", "firered", "leafgreen"), games.map { it.id.value })
+        assertEquals(listOf("gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen"), games.map { it.id.value })
         val byId = games.associateBy { it.id.value }
         assertEquals("FireRed", byId.getValue("firered").name)
         assertEquals(GameId("leafgreen"), byId.getValue("firered").counterpart)
@@ -55,10 +55,12 @@ class JsonGameDataRepositoryTest {
         assertEquals("Sapphire", byId.getValue("ruby").counterpartName)
         assertEquals("Ruby", byId.getValue("sapphire").counterpartName)
         assertNull(byId.getValue("emerald").counterpart)
+        assertEquals("Silver", byId.getValue("gold").counterpartName)
+        assertNull(byId.getValue("crystal").counterpart)
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun `an unknown game is refused`(): Unit = runBlocking { gameDataRepository.load(GameId("crystal")); Unit }
+    fun `an unknown game is refused`(): Unit = runBlocking { gameDataRepository.load(GameId("yellow")); Unit }
 
     @Test
     fun `Ruby, Sapphire and Emerald map through the same loader, sprites included`() = runBlocking {

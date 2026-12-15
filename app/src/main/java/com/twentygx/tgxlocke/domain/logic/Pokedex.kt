@@ -4,6 +4,7 @@ import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.Evolution
 import com.twentygx.tgxlocke.domain.model.EvolutionMethod
 import com.twentygx.tgxlocke.domain.model.Game
+import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.model.PokemonType
@@ -39,7 +40,12 @@ data class CatchSpot(
     val minLevel: Int,
     val maxLevel: Int,
     val requires: List<Requirement>,
-)
+    /** The table's conditions (`time:night`); empty for the default table. */
+    val conditions: List<String> = emptyList(),
+) {
+    /** "Grass or cave", "Grass or cave, Night". */
+    val label: String get() = EncounterTable(method, conditions).label
+}
 
 /** Where a species can be had in the game: wild tables, special encounters, or evolving. */
 data class Availability(
@@ -66,6 +72,7 @@ object WhereToFind {
                         minLevel = it.minLevel,
                         maxLevel = it.maxLevel,
                         requires = (loc.requires + area.requires + it.requires).distinct(),
+                        conditions = it.conditions,
                     )
                 }
             }

@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"tutors",
+"game":"crystal",
+"tutors":[
+{"move":"flamethrower","one_time":false,"location":"goldenrod_city","area":"goldenrod_city","requires":["flag:champion","item:coin_case"],"cost":{"coins":4000},"notes":"The Goldenrod City move tutor, on Wednesdays and Saturdays after the Hall of Fame: one of his three moves for 4000 coins, once a day.","source":{"decomp":"MoveTutorScript (maps/GoldenrodCity.asm)"}},
+{"move":"ice_beam","one_time":false,"location":"goldenrod_city","area":"goldenrod_city","requires":["flag:champion","item:coin_case"],"cost":{"coins":4000},"notes":"The Goldenrod City move tutor, on Wednesdays and Saturdays after the Hall of Fame: one of his three moves for 4000 coins, once a day.","source":{"decomp":"MoveTutorScript (maps/GoldenrodCity.asm)"}},
+{"move":"thunderbolt","one_time":false,"location":"goldenrod_city","area":"goldenrod_city","requires":["flag:champion","item:coin_case"],"cost":{"coins":4000},"notes":"The Goldenrod City move tutor, on Wednesdays and Saturdays after the Hall of Fame: one of his three moves for 4000 coins, once a day.","source":{"decomp":"MoveTutorScript (maps/GoldenrodCity.asm)"}}
+]
+}

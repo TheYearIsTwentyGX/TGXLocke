@@ -36,8 +36,10 @@ data class EncounterOption(
 
     companion object {
         fun wild(w: WildEncounter) = EncounterOption(w.speciesId, w.method, null, w.rate, w.minLevel, w.maxLevel, w.requires, w.conditions)
-        fun special(s: SpecialEncounter, speciesId: String) =
-            EncounterOption(speciesId, null, s, null, s.level, s.level, s.requires)
+        fun special(s: SpecialEncounter, speciesId: String): EncounterOption {
+            val p = s.pool.firstOrNull { it.speciesId == speciesId }
+            return EncounterOption(speciesId, null, s, p?.rate, p?.minLevel ?: s.level, p?.maxLevel ?: s.level, s.requires)
+        }
     }
 }
 
@@ -210,7 +212,9 @@ object RouteBuilder {
                 s.type == SpecialType.STARTER ->
                     slots += PlannedSlot(STARTER_KEY, SlotKind.STARTER, s.type.label, options)
                 s.type == SpecialType.TRADE && !ruleset.tradesCount -> Unit
-                s.type == SpecialType.TRADE ||
+                // The contest is a catch of its own, whatever the gift and static rules say.
+                s.type == SpecialType.BUG_CONTEST ||
+                    s.type == SpecialType.TRADE ||
                     (s.type.isGiftLike && ruleset.giftsSeparate) ||
                     (s.type == SpecialType.STATIC && ruleset.staticsSeparate) ->
                     separate.getOrPut(specialKey(s)) { s.type.label to mutableListOf() }.second += options

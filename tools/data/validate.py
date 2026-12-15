@@ -30,12 +30,13 @@ sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
 from tgxdata import hoenn_checks, platinum_checks  # noqa: E402
+from tgxdata import gen2_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
 
 errors = []
 notes = []
-GAME_ORDER = ["leafgreen", "firered", "ruby", "sapphire", "emerald"]
+GAME_ORDER = ["leafgreen", "firered", "ruby", "sapphire", "emerald", "gold", "silver", "crystal"]
 
 
 def err(msg):
@@ -413,8 +414,13 @@ def _hoenn(game):
     return lambda D: hoenn_checks.spot_checks(game, D, check, land_species, all_wild)
 
 
+def _gen2(game):
+    return lambda D: gen2_checks.spot_checks(game, D, check)
+
+
 SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered,
                **{g: _hoenn(g) for g in ("ruby", "sapphire", "emerald")},
+               **{g: _gen2(g) for g in ("gold", "silver", "crystal")},
                "platinum": lambda D: platinum_checks.spot_checks(D, check)}
 
 
@@ -451,7 +457,7 @@ def norm(slug):
 
 
 POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen", "ruby": "Ruby/Sapphire",
-                 "sapphire": "Ruby/Sapphire", "emerald": "Emerald"}
+                 "sapphire": "Ruby/Sapphire", "emerald": "Emerald", "gold": "Gold/Silver", "silver": "Gold/Silver", "crystal": "Crystal"}
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):
@@ -493,8 +499,9 @@ def pokemondb_crosscheck(D, game):
         return []
     results = []
     slug_to_id = {s["pokemondb_url"].rsplit("/", 1)[1]: sid for sid, s in D["species"].items()}
-    for f in sorted(pdir.glob("*-moves-3.html")):
-        slug = f.name[:-len("-moves-3.html")]
+    gen = D["g"]["generation"]
+    for f in sorted(pdir.glob(f"*-moves-{gen}.html")):
+        slug = f.name[:-len(f"-moves-{gen}.html")]
         sid = slug_to_id.get(slug)
         theirs = parse_pokemondb(f, POKEMONDB_TAB[game])
         if not sid or theirs is None:

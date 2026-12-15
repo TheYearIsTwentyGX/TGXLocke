@@ -252,6 +252,15 @@ internal class SpecialDto(
     @SerialName("requested_species") val requestedSpecies: String? = null,
     val uncatchable: Boolean = false,
     @SerialName("event_only") val eventOnly: Boolean = false,
+    val pool: List<SpecialPoolDto> = emptyList(),
+)
+
+@Serializable
+internal class SpecialPoolDto(
+    val species: String,
+    val rate: Int,
+    @SerialName("min_level") val minLevel: Int,
+    @SerialName("max_level") val maxLevel: Int,
 )
 
 @Serializable internal class ItemsFileDto(val items: List<ItemDto>)

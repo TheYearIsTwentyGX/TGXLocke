@@ -36,5 +36,25 @@
     "commit": "adc2f66f0717f43f65eb0342fad329ce5760ca2d",
     "license": "none stated (decompilation; data used for this personal, non-commercial app)",
     "note": "Platinum game data as JSON (species, moves, maps, encounters, trainers, text). Files are read raw at this commit, rate-limited and cached by tgxdata/remote.py; tgxdata/platinum.py lists them."
+  },
+  "pokegold": {
+    "url": "https://github.com/pret/pokegold",
+    "commit": "5141f8d2348550609e7a9d181fb4c82007254805",
+    "tarball": "https://codeload.github.com/pret/pokegold/tar.gz/5141f8d2348550609e7a9d181fb4c82007254805",
+    "sha256": "5b6a12a5f60034279158a9b2a7167c1b89f93ea305c3321ab9ac9431ef569484"
+  },
+  "pokecrystal": {
+    "url": "https://github.com/pret/pokecrystal",
+    "commit": "96e5274b540c3b7f82be6622c18b6c419ea81f72",
+    "tarball": "https://codeload.github.com/pret/pokecrystal/tar.gz/96e5274b540c3b7f82be6622c18b6c419ea81f72",
+    "sha256": "c2b629a2be5a2f4ecbce9f94e82dff1c4ec1246faddd06126cedab989a34e6a8"
+  },
+  "smogon_sets_gen2": {
+    "url": "https://github.com/pkmn/smogon",
+    "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+    "path": "data/sets/gen2.json",
+    "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen2.json",
+    "sha256": "e1e99a5e9b0d9952dff5c15399f50186c974eb6c72be60d1eb90848c6075b551",
+    "license": "MIT"
   }
 }

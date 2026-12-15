@@ -49,6 +49,7 @@ object NzsavImport {
     val games: Map<String, GameId> = mapOf(
         "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"),
         "fr" to GameId("firered"), "lg" to GameId("leafgreen"),
+        "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"),
     )
 
     /** True when [text] looks like a nuzlocke.app save rather than a TGXLocke export. */
@@ -317,6 +318,8 @@ object NzsavImport {
                 // Hoenn: Emerald's hideout is "Magma Hideout" in the game; Mirage Island's grass is part of Route 130 here.
                 "Team Magma Hideout" to "magma_hideout",
                 "Mirage Island" to "route_130",
+                // Johto: the Mahogany hideout is "Team Rocket HQ" here.
+                "Rocket Hideout" to "team_rocket_base",
             )
         }
     }

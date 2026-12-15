@@ -79,9 +79,9 @@ class GameCatalogTest {
         assertEquals("fr", byId.getValue("firered").nzsav)
         val withData = FileGameDataSource(dataDir).list("games").toSet()
         catalog.filter { it.id.value !in withData }.forEach { assertEquals(it.id.value, GameStatus.COMING_SOON, it.status) }
-        // Every bundled game is in the catalog; the picker groups put Generation III first.
+        // Every bundled game is in the catalog; the picker groups put the supported generations first, oldest first.
         assertTrue(withData.all { it in byId })
-        assertEquals(3, GameCatalog.groups(catalog).first().generation)
+        assertEquals(listOf(2, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
         // Every generation in the picker has at least one game and a title.
         assertTrue(GameCatalog.groups(catalog).all { it.games.isNotEmpty() && it.title.startsWith("Generation ") })
     }
@@ -90,7 +90,10 @@ class GameCatalogTest {
     fun `nuzlocke app game keys come from the registry`() {
         val keys = gameDataRepository.games().filter { it.supported }.mapNotNull { e -> e.nzsav?.let { it to e.id } }.toMap()
         assertEquals(
-            mapOf("ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen),
+            mapOf(
+                "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen,
+                "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"),
+            ),
             keys,
         )
         assertEquals(keys, NzsavImport.games)
