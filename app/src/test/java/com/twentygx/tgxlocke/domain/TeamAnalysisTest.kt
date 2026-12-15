@@ -132,7 +132,7 @@ class TeamAnalysisTest {
         val rep = report(run(Triple("a", "pikachu", listOf("thunderbolt")), Triple("b", "squirtle", listOf("water_gun"))))
         val covered = rep.coverage.filter { it.covered }.map { it.type }.toSet()
         assertEquals(setOf(WATER, FLYING, FIRE, GROUND, ROCK), covered)
-        assertEquals(PokemonType.entries.toSet() - covered, rep.uncovered.toSet())
+        assertEquals(game.types.toSet() - covered, rep.uncovered.toSet())
     }
 
     // --- who is in the group ----------------------------------------------------------------------

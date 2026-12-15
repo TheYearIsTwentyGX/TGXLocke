@@ -121,7 +121,7 @@ object TeamAnalysis {
     }
 
     fun analyse(members: List<Member>, data: GameData): TeamReport {
-        val types = PokemonType.entries
+        val types = data.types
         val defense = types.map { attack -> DefenseRow(attack, members.map { DefenseCell(it, Matchups.incoming(data, attack, it)) }) }
         val coverage = types.map { target ->
             CoverageRow(target, members.filter { m -> m.attackTypes.any { Gen3.effectiveness(data, it, listOf(target)) >= 2.0 } })

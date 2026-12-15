@@ -67,12 +67,15 @@ data class Game(
         if (gameId == counterpart?.value && counterpartName != null) counterpartName else GameData.prettify(gameId)
 }
 
-/** The 17 real types; ids are the contract's (`fire`, `water`…). */
+/**
+ * Every real type of any generation; ids are the contract's (`fire`, `water`…). A game uses
+ * the subset in its chart ([GameData.types]): Gen 1 has no Dark or Steel, Fairy is Gen 6 on.
+ */
 enum class PokemonType(val label: String) {
     NORMAL("Normal"), FIRE("Fire"), WATER("Water"), GRASS("Grass"), ELECTRIC("Electric"),
     ICE("Ice"), FIGHTING("Fighting"), POISON("Poison"), GROUND("Ground"), FLYING("Flying"),
     PSYCHIC("Psychic"), BUG("Bug"), ROCK("Rock"), GHOST("Ghost"), DRAGON("Dragon"),
-    DARK("Dark"), STEEL("Steel"),
+    DARK("Dark"), STEEL("Steel"), FAIRY("Fairy"),
     ;
 
     val id: String get() = name.lowercase()
@@ -452,7 +455,7 @@ class GameData(
     val starters: List<String>,
     val items: List<Item> = emptyList(),
     val tutors: List<Tutor> = emptyList(),
-    /** `typeChart[attacker][defender]`: multipliers for the 17 types; missing pairs are 1×. */
+    /** `typeChart[attacker][defender]`: multipliers for this game's types; missing pairs are 1×. */
     val typeChart: Map<PokemonType, Map<PokemonType, Double>> = emptyMap(),
     val abilityDescriptions: Map<String, String> = emptyMap(),
     /** Every trainer a map script can battle (no parties): the location screen lists them. */
@@ -461,6 +464,12 @@ class GameData(
     val competitiveSets: Map<String, List<CompetitiveSet>> = emptyMap(),
 ) {
     val species: List<Species> = species.sortedBy { it.dex }
+
+    /** The types this game has, in the enum's order: those its chart names. */
+    val types: List<PokemonType> by lazy {
+        val named = typeChart.keys + typeChart.values.flatMap { it.keys }
+        if (named.isEmpty()) PokemonType.entries.filter { it != PokemonType.FAIRY } else PokemonType.entries.filter { it in named }
+    }
     val moves: List<Move> = moves.sortedBy { it.name }
     val locations: List<Location> = locations.sortedBy { it.order }
     val bosses: List<Boss> = bosses.sortedBy { it.order }
@@ -469,6 +478,18 @@ class GameData(
     private val movesById = moves.associateBy { it.id }
     private val locationsById = locations.associateBy { it.id }
     private val bossesById = bosses.associateBy { it.id }
+
+    /**
+     * The same data under another [game] (its mechanics) or [typeChart]: for previews and tests,
+     * such as rendering a Gen 3 run with Gen 2 rules.
+     */
+    fun withGame(game: Game = this.game, typeChart: Map<PokemonType, Map<PokemonType, Double>> = this.typeChart): GameData = GameData(
+        game, species, moves, learnsets, locations, specials, bosses, badges, fieldMoves, storyFlags, itemNames, abilityNames,
+        areaNames, machines, itemLocations, starters, items, tutors, typeChart, abilityDescriptions, trainers, competitiveSets,
+    )
+
+    /** The same data under other [mechanics]. */
+    fun withMechanics(mechanics: Mechanics): GameData = withGame(game.copy(mechanics = mechanics))
 
     fun species(id: String): Species? = speciesById[id]
     fun move(id: String): Move? = movesById[id]

@@ -258,7 +258,7 @@ object Movesets {
             candidates.firstOrNull { it.move.type == t }?.let { chosen += it to "STAB" }
         }
         chosen.sortByDescending { it.first.score }
-        fun hits(type: PokemonType): Set<PokemonType> = PokemonType.entries.filter { data.effectiveness(type, listOf(it)) > 1.0 }.toSet()
+        fun hits(type: PokemonType): Set<PokemonType> = data.types.filter { data.effectiveness(type, listOf(it)) > 1.0 }.toSet()
         while (chosen.size < 4) {
             val covered = chosen.flatMap { hits(it.first.move.type) }.toSet()
             val usedTypes = chosen.map { it.first.move.type }.toSet()

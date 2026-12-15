@@ -48,6 +48,7 @@ import com.twentygx.tgxlocke.domain.logic.Spread
 import com.twentygx.tgxlocke.domain.logic.TeamAnalysis
 import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.BossPokemon
+import com.twentygx.tgxlocke.domain.model.Mechanics
 import com.twentygx.tgxlocke.domain.model.Move
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.Natures
@@ -77,8 +78,8 @@ private fun fighters(s: RunState, boss: Boss?): List<Fighter> {
     return mine + theirs
 }
 
-private fun Fighter.combatant(fallbackLevel: Int): Combatant =
-    if (member != null) BossPrepLogic.memberCombatant(member, fallbackLevel) else BossPrepLogic.bossCombatant(boss!!, species)
+private fun Fighter.combatant(fallbackLevel: Int, mechanics: Mechanics): Combatant =
+    if (member != null) BossPrepLogic.memberCombatant(member, fallbackLevel, mechanics) else BossPrepLogic.bossCombatant(boss!!, species, mechanics)
 
 /**
  * Gen 3 damage calculator over your Pokémon and a boss's. It estimates: IVs and EVs are inputs,
@@ -131,15 +132,16 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
             }
 
             // Both sides' inputs are remembered per Pokémon chosen, so switching resets them to that Pokémon's own.
-            val attackerSide = sideState(attacker, fallback)
-            val defenderSide = sideState(defender, fallback)
+            val mechanics = state.data.game.mechanics
+            val attackerSide = sideState(attacker, fallback, mechanics)
+            val defenderSide = sideState(defender, fallback, mechanics)
 
             val move = moveId?.let(state.data::move)
             val outcome = move?.let {
                 DamageCalc.calculate(
                     DamageInput(
-                        attacker = attackerSide.combatant(attacker),
-                        defender = defenderSide.combatant(defender),
+                        attacker = attackerSide.combatant(attacker, mechanics),
+                        defender = defenderSide.combatant(defender, mechanics),
                         move = it,
                         badges = BossPrepLogic.badgesOf(state.run, state.data),
                         critical = crit,
@@ -194,19 +196,19 @@ private class Side(level: String, nature: String?, iv: Int, ev: Int) {
     var ev by mutableStateOf(ev)
     var power by mutableStateOf("")
 
-    fun combatant(f: Fighter): Combatant {
-        val base = f.combatant(level.toIntOrNull() ?: 1)
+    fun combatant(f: Fighter, mechanics: Mechanics): Combatant {
+        val base = f.combatant(level.toIntOrNull() ?: 1, mechanics)
         return base.copy(
             level = (level.toIntOrNull() ?: base.level).coerceIn(1, 100),
             spread = Spread(iv, ev),
-            nature = Natures.byName(nature),
+            nature = Natures.byName(nature).takeIf { mechanics.natures },
         )
     }
 }
 
 @Composable
-private fun sideState(f: Fighter, fallback: Int): Side = remember(f.key) {
-    val base = f.combatant(fallback)
+private fun sideState(f: Fighter, fallback: Int, mechanics: Mechanics): Side = remember(f.key) {
+    val base = f.combatant(fallback, mechanics)
     Side(base.level.toString(), base.nature?.name, base.spread.iv, base.spread.ev)
 }
 
