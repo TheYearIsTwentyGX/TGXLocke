@@ -8,7 +8,7 @@ import java.io.InputStream
 /**
  * Read access to the bundled `data/` tree (docs/data-schema.md). Paths are relative to
  * `data/`, as the contract writes them: `games/leafgreen/game.json`,
- * `shared/gen3/moves.json`, `games/leafgreen/sprites/icon/bulbasaur.png`.
+ * `shared/gen3/moves.json`, `shared/gen3/sprites/icon/bulbasaur-<sha8>.png`.
  */
 interface GameDataSource {
     /** Opens a file; throws [FileNotFoundException] when it is not bundled. */

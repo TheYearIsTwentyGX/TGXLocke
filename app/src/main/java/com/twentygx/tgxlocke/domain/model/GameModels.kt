@@ -115,7 +115,7 @@ data class Species(
     val gender: GenderRule = GenderRule.MIXED,
     val baseStats: BaseStats? = null,
     val evolvesFrom: String? = null,
-    /** Sprite paths relative to `data/` (`games/leafgreen/sprites/icon/bulbasaur.png`); bundled as assets. */
+    /** Sprite paths relative to `data/` (`shared/gen3/sprites/icon/bulbasaur-<sha8>.png`); bundled as assets. */
     val frontSprite: String? = null,
     val iconSprite: String? = null,
     val catchRate: Int? = null,

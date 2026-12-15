@@ -4,7 +4,7 @@ This is the contract between the data pipeline (`tools/data/`) and the Android a
 
 - **Schema version:** `1`. Every JSON file starts with `"schema_version": 1` and a `"kind"`. Additive changes (new optional fields, new enum values listed as open below) keep the version. Renaming or removing a field, or changing a field's meaning, bumps it.
 - **Encoding:** UTF-8 JSON. Each record sits on its own line inside the top-level array or map, so diffs stay readable.
-- **Paths:** sprite paths are relative to `data/`, for example `games/leafgreen/sprites/front/bulbasaur.png`.
+- **Paths:** sprite paths are relative to `data/`, for example `shared/gen3/sprites/front/bulbasaur-5810b98f.png`.
 
 ## Layout
 
@@ -13,7 +13,9 @@ data/
   shared/gen3/            identical for every Gen 3 game (asserted by the build)
     types.json  natures.json  abilities.json  moves.json  machines.json
     sets.json             Smogon's ADV (Gen 3) competitive sets, keyed by species
-  games/<game>/           one folder per game id: "leafgreen", "firered" (both complete)
+    sprites/front/<species>-<sha8>.png   64x64, 4-bit indexed, palette index 0 transparent
+    sprites/icon/<species>-<sha8>.png    32x32 party icon (first animation frame), same format
+  games/<game>/           one folder per game id: "leafgreen", "firered", "ruby", "sapphire", "emerald" (all complete)
     game.json             manifest: badges, field moves, story flags, timeline, counts, sources
     species.json          386 species (Gen 3 stats as this game has them)
     learnsets.json        per-species level-up / TM-HM / tutor / egg moves
@@ -25,11 +27,11 @@ data/
     item_locations.json   every item placement: balls, hidden items, gifts, marts, Game Corner
     trainers.json         every trainer the map scripts can battle, with full parties
     bosses.json           gym leaders, rivals, Giovanni, admins, Elite Four, Champion, rematches
-    sprites/front/<species>.png   64x64, 4-bit indexed, palette index 0 transparent
-    sprites/icon/<species>.png    32x32 party icon (first animation frame), same format
 ```
 
-Everything is keyed by game id. To add a game, add an entry to `GAMES` in `tools/data/build.py`. Gen 3 games share `shared/gen3`, and `game.json.shared_data` names the shared folder.
+Everything is keyed by game id. To add a game, add an entry to `GAMES` in `tools/data/build.py` (Kanto) or `tools/data/tgxdata/hoenn_build.py` (Hoenn). Gen 3 games share `shared/gen3`, and `game.json.shared_data` names the shared folder.
+
+**Sprites are content-addressed.** Each game's build renders its sprites, then `tgxdata/sprite_store.py` moves them all to `shared/gen3/sprites/<kind>/<species>-<sha8>.png`, where `sha8` is the first eight hex digits of the PNG's SHA-256, and points `species[].sprites` there. Two games share a file exactly when their sprites are identical byte for byte (all of FireRed's are LeafGreen's; Sapphire's are Ruby's; Emerald's front sprites are Ruby's for 380 of 386 species). `game.json.files.sprites` names the store relative to the game folder.
 
 ## Identifiers
 
@@ -59,8 +61,8 @@ Wherever something can be gated, a `requires` array lists tokens that must **all
 |---|---|
 | `badge:<id>` | Has that badge. Ids are in `game.json.badges` (`boulder` … `earth`). |
 | `item:<item id>` | Has that item, usually a key item or HM: `item:old_rod`, `item:silph_scope`, `item:poke_flute`, `item:coin_case`, `item:tea`. |
-| `field_move:<id>` | Can use the HM move in the field. `game.json.field_moves[id].requires` expands it to `item:hmNN` + `badge:x`, which the build reads from the decomp's `FIELD_MOVE_*` → badge mapping. Ids: `flash`, `cut`, `fly`, `strength`, `surf`, `rock_smash`, `waterfall`. |
-| `flag:<id>` | A story flag from `game.json.story_flags`: `champion`, `national_dex`, `sevii_1_3`, `sevii_4_7`, `sevii_quest_complete`, `tanoby_key_solved`, `event`. Each flag has an `implies` list. `event` has `"unobtainable": true`: it means a Mystery Gift or event ticket that normal play cannot obtain. |
+| `field_move:<id>` | Can use the HM move in the field. `game.json.field_moves[id].requires` expands it to `item:hmNN` + `badge:x`, which the build reads from the decomp's `FIELD_MOVE_*` → badge mapping (FRLG) or `FIELD_MOVE_BADGE` in `hoenn_curated.py` (Hoenn). Ids: `flash`, `cut`, `fly`, `strength`, `surf`, `rock_smash`, `waterfall`, and in Hoenn `dive` (HM08, Mind Badge). |
+| `flag:<id>` | A story flag from `game.json.story_flags`. FRLG: `champion`, `national_dex`, `sevii_1_3`, `sevii_4_7`, `sevii_quest_complete`, `tanoby_key_solved`, `event`. Hoenn: `champion`, `regis_unlocked`, `mirage_island`, `event`, and in Emerald also `national_dex` and `hoenn_dex_complete`. Each flag has an `implies` list. `event` has `"unobtainable": true`: it means a Mystery Gift or event ticket that normal play cannot obtain. |
 
 New token kinds or flag ids may be added later. An app that meets an unknown token should treat it as unsatisfied.
 
@@ -70,10 +72,11 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 |---|---|---|
 | `id`, `name` | string | `leafgreen`, `Pokémon LeafGreen` |
 | `generation` | int | 3 |
-| `region` | string | `kanto` |
-| `status` | string | `complete` or `preview`. The app offers only `complete` games; a `preview` game is built but not yet verified. Both Gen 3 games here are `complete` |
+| `region` | string | `kanto` or `hoenn` |
+| `status` | string | `complete` or `preview`. The app offers only `complete` games; a `preview` game is built but not yet verified. All five Gen 3 games here are `complete` |
 | `shared_data` | string | folder under `data/` with the shared files (`shared/gen3`) |
-| `counterpart` | string | the paired version's game id |
+| `counterpart` | string or null | the paired version's game id; `null` for Emerald, which has no pair |
+| `evil_team` | string? | the villain team's name for `evil_team` boss labels; omitted means Team Rocket. Ruby: `Team Magma`, Sapphire: `Team Aqua`, Emerald: `Teams Magma and Aqua` |
 | `starters` | string[] | species ids the player can pick |
 | `badges[]` | object | `{id, num 1-8, name, leader, boss}`; `boss` is a `bosses.json` id |
 | `field_moves{}` | map | `id → {requires[], badge, hm}` |
@@ -94,7 +97,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `games[].name` | string | short display name (`FireRed`) |
 | `games[].generation`, `region` | int, string | the picker groups by generation |
 | `games[].accent` | string | design token for the picker card: `leaf`, `tide`, `ochre`, `berry`, `gold`, `slate` |
-| `games[].nzsav` | string? | the game's key in a nuzlocke.app save (`fr`, `lg`) |
+| `games[].nzsav` | string? | the game's key in a nuzlocke.app save (`fr`, `lg`, `ruby`, `saph`, `em`: the `pid` values in nuzlocke.app's `src/lib/data/games.json`) |
 
 Status is **not** stored here: it comes from `games/<id>/game.json` (`complete` or `preview`), and a registry entry with no data is coming soon. Only `complete` games can start a run. A complete game missing from the registry still appears, under its own generation, with a neutral accent. Adding a game is therefore: generate its folder, and optionally add a registry line.
 
@@ -204,10 +207,11 @@ Evolution objects:
 - `move`, `location`, `area`, `requires[]`, `notes`, `source`.
 - `one_time` is `true` for the 15 FRLG tutors (each teaches once per save) and `false` for the three Cape Brink moves.
 - `species[]` is present only on the Cape Brink entries.
+- Emerald has 10 one-time tutors and the 20 Battle Frontier tutors (`one_time: false`), which carry `cost: {bp}`, their Battle Point price. Ruby and Sapphire have no tutors; their `tutors.json` is empty.
 
 ## locations.json
 
-`regions[]` is `{id, name}`, one of `kanto`, `sevii_1_3`, `sevii_4_7` or `event`.
+`regions[]` is `{id, name}`, one of `kanto`, `sevii_1_3`, `sevii_4_7` or `event` (FRLG), or `hoenn`, `battle_frontier` or `event` (Hoenn).
 
 `locations[]` is in progression order. Each record has:
 
@@ -231,7 +235,8 @@ A location is a decomp region-map section (`MAPSEC_*`) with a few curated merges
 | Field | Notes |
 |---|---|
 | `area`, `location` | |
-| `variant` | `default`. Altering Cave also has `mystery_gift_2`–`mystery_gift_9`, the sets a Mystery Gift event switches it to, which require `flag:event`. |
+| `variant` | `default`. Altering Cave also has `mystery_gift_2`–`mystery_gift_9`, the sets a Mystery Gift event switches it to, which require `flag:event`. Route 119 in Hoenn also has `feebas_tiles`: see below. |
+| `special_tiles` | `feebas_tiles` only: `{species: "feebas", tiles: 6, chance_percent: 50}`. Six random water tiles of Route 119 (fixed per save) give Feebas half the time with any rod, and the `default` table otherwise. The variant's slots list only Feebas, at 100%. |
 | `requires[]` | extra gate for the table (variants only) |
 | `methods[]` | see below |
 
@@ -240,7 +245,7 @@ Method objects:
 | Field | Notes |
 |---|---|
 | `method` | `land` (grass or cave floor), `surf`, `rock_smash`, `old_rod`, `good_rod` or `super_rod` |
-| `requires[]` | e.g. `["field_move:surf"]`, `["item:old_rod"]`. Pokémon Tower 3F–7F `land` adds `item:silph_scope`, because unidentified ghosts cannot be caught. |
+| `requires[]` | e.g. `["field_move:surf"]`, `["item:old_rod"]`. Pokémon Tower 3F–7F `land` adds `item:silph_scope`, because unidentified ghosts cannot be caught. Hoenn's underwater seaweed tables use method `surf` and add `field_move:dive`; Route 111's desert `land` adds `item:go_goggles`. |
 | `encounter_rate` | the map's raw encounter-rate byte. Higher means more frequent encounters; it is not a percentage. |
 | `slots[]` | `{slot, species, min_level, max_level, rate, form?}` as in the game. `rate` is the slot's % chance, and the slots of a method sum to 100. Tanoby Chamber Unown carry `form` (`A`–`Z`, `!`, `?`). |
 | `species[]` | `{species, rate, min_level, max_level, forms?}`: the slots aggregated per species, sorted by rate. These rates also sum to 100. |
@@ -282,7 +287,7 @@ The record carries either `species` or `species_options[]`. Each `type` adds som
 `items[]` has these fields:
 
 - `id`, `num`, `name`, `price` (in ¥; 0 means it can't be sold), `description`
-- `pocket`: `items`, `key_items`, `poke_balls`, `tm_case` or `berry_pouch`
+- `pocket`: `items`, `key_items`, `poke_balls`, `tm_case` or `berry_pouch`. Hoenn's TM/HM pocket and berry pocket map to `tm_case` and `berry_pouch` too.
 - `key_item` (bool)
 - `machine?`: `{kind, number, move}`, on TMs and HMs
 - `unlocks?`: a short curated description of what a key item gates
@@ -294,6 +299,7 @@ The record carries either `species` or `species_options[]`. Each `type` adds som
 | Field | Notes |
 |---|---|
 | `item`, `quantity` | `quantity` is `null` for marts |
+| `bp` | Emerald only: a Battle Frontier Exchange Service Corner prize, method `mart` with `price: null` and its Battle Point price here |
 | `method` | `item_ball`, `hidden` (Itemfinder; has `coords: [x, y]`), `gift` (NPC, gym leader or event), `mart` (has `price`), `game_corner` (has `coins`) or `pickup` (see below) |
 | `location`, `area`, `requires[]` | `location` and `area` are `null` for `pickup` |
 | `hint` | optional human text derived from the script's message label, e.g. `"Recovered TM28 from Grunt"` |
@@ -337,7 +343,7 @@ Each `party[]` entry has:
 | `badge?`, `gym?` | gym leaders only |
 | `optional?`, `postgame?`, `rematch?` | flags |
 | `level_cap` | the highest level in the boss's party, maximised over its variants |
-| `variants[]` | `{player_starter, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. |
+| `variants[]` | `{player_starter, player_gender?, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. Hoenn rivals have six: the rival is May when `player_gender` is `male` and Brendan when it is `female`, and a few of their parties differ. |
 
 The bosses are:
 
@@ -347,9 +353,20 @@ The bosses are:
 - the Elite Four and the Champion
 - post-game: 2 Rocket Admins (Rocket Warehouse) and the Elite Four + Champion rematch
 
+## Ruby, Sapphire and Emerald
+
+The Hoenn games follow the same contract. `tools/data/tgxdata/hoenn.py` reads the decomps, `hoenn_curated.py` holds the hand-written facts, and `hoenn_build.py` writes the files. What differs from FRLG:
+
+- **Specials.** Starter (Birch's bag, Route 101); the Wynaut egg (Lavaridge); Castform (Weather Institute); Beldum (Steven's house, after the Hall of Fame); the Claw and Root Fossils (`choice_group: "desert_fossil"`; Route 111 desert in Ruby/Sapphire, Mirage Tower in Emerald); Kecleon (Route 119, Route 120 and the bridge one Steven reveals); the Voltorb and Electrode item balls; Sudowoodo (Emerald, Battle Frontier); Groudon or Kyogre (Cave of Origin in Ruby/Sapphire, Terra and Marine Cave post-game in Emerald); Rayquaza; the Regis (`flag:regis_unlocked`); the Southern Island Lati and the event islands (`flag:event`); the roaming Lati (Latios in Ruby, Latias in Sapphire, either in Emerald with `choice_group: "eon_roamer"`); the in-game trades; and Emerald's Johto starters (`choice_group: "johto_starter"`, `flag:hoenn_dex_complete`). A static whose script several map objects share says how many in its `notes`.
+- **Bosses.** The 8 gym leaders (Wallace in Ruby/Sapphire, Juan in Emerald), the rival five times in Emerald and four in Ruby/Sapphire, Wally (Mauville and Victory Road), the version's evil team (Team Magma in Ruby, Team Aqua in Sapphire, both in Emerald) as `evil_team`, the Elite Four, and the Champion (Steven in Ruby/Sapphire, Wallace in Emerald). Emerald adds Steven in Meteor Falls (optional, post-game).
+- **Gates.** Badges, the eight HMs, the Mach and Acro Bikes (Safari Zone areas, Sky Pillar, Mirage Tower), the Devon Scope (Kecleon), the Go-Goggles (Route 111 desert, Desert Ruins), the Basement Key (New Mauville), the Magma Emblem (Emerald's Magma Hideout), and the story flags above. Emerald's Safari Zone extension (`safari_zone_northeast`, `safari_zone_southeast`) needs `flag:champion`.
+- **Items.** Marts, item balls, hidden items, NPC gifts, the Mauville Game Corner TMs (`game_corner`, with `coins`) and Emerald's Battle Frontier exchange prizes (`bp`).
+- **Deoxys** has Normal Forme stats in Ruby/Sapphire and Speed Forme stats in Emerald.
+- **Sprites** come from each decomp's own graphics: pokeruby's for Ruby and Sapphire, pokeemerald's still front pics for Emerald.
+
 ## Provenance
 
-The pipeline downloads one source: **pret/pokefirered**, pinned to a commit in `tools/data/sources.lock.json` and recorded in `game.json.sources`. The decomp builds both FireRed and LeafGreen. A small preprocessor resolves its `#if defined(LEAFGREEN)` and `.ifdef LEAFGREEN` blocks per game. All the following data comes from it:
+The pipeline downloads three decomps, each pinned to a commit in `tools/data/sources.lock.json` and recorded in `game.json.sources`: **pret/pokefirered** (FireRed and LeafGreen), **pret/pokeemerald** (Emerald) and **pret/pokeruby** (Ruby and Sapphire). The table below names pokefirered's files; pokeemerald's layout is nearly the same, and `hoenn.py` documents where pokeruby differs (`base_stats.h`, the `*_en.h` text files, positional tables, `.set` aliases in `constants/version.inc`). The build asserts that both Hoenn decomps agree with `shared/gen3` (move battle data and the TM/HM moves); the one allowed difference is Nature Power's accuracy byte, which never rolls. The pokefirered decomp builds both FireRed and LeafGreen. A small preprocessor resolves its `#if defined(LEAFGREEN)` and `.ifdef LEAFGREEN` blocks per game. All the following data comes from it:
 
 | Data | Decomp source |
 |---|---|
@@ -388,7 +405,7 @@ Some values are **derived** by the build:
 
 **Smogon ADV sets** (`shared/gen3/sets.json`) come from the **pkmn/smogon** repository (MIT), file `data/sets/gen3.json`, pinned to a commit and sha256 in `sources.lock.json` under `smogon_sets`. This is the file `data.pkmn.cc/sets/gen3.json` serves. `fetch.py` caches it; `build.py` (`tgxdata/smogon.py`) maps Smogon's names onto our ids by normalised name, with two Gen 3 spellings aliased (Feint Attack → `faint_attack`, High Jump Kick → `hi_jump_kick`), and fails on any name it can't map. Sets are competitive (level 100, full EVs), so they are a signal for natures and movesets, not in-game advice.
 
-**Validation** comes from `tools/data/validate.py`. It cross-checks FRLG learnsets for 24 species against **pokemondb.net** pages, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
+**Validation** comes from `tools/data/validate.py`. It checks every game's referential integrity, runs spot checks of well-known facts per game (`tgxdata/hoenn_checks.py` for Ruby, Sapphire and Emerald), and cross-checks FRLG learnsets for 24 species against **pokemondb.net** pages, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
 
 **Sprites** are Nintendo/Game Freak artwork from the decomp's graphics, bundled for this personal, non-commercial app. Do not redistribute them commercially.
 
@@ -397,6 +414,13 @@ Some values are **derived** by the build:
 - **FireRed (`firered`) is complete.** The same code generates it, with the decomp's `FIRERED` branch of every preprocessor block. Wild tables, Game Corner prizes, the Nidoran/Nidorina/Lickitung trades, version-exclusive flags (`species.version_exclusive`, `species.obtainable`) and Deoxys's Attack forme come out different; locations, gates, item placements, trainers and bosses are identical to LeafGreen's. `validate.py` asserts the differences with FireRed's own spot checks, and cross-checks learnsets against pokemondb.net for both games.
 - **Progression gates are coarse.** For example, Route 2's eastern part needs Cut, and Route 12's north end is reachable before the Poké Flute. Partial reachability inside a location is not modelled, except through area-level `requires` where it matters for encounters or statics (Seafoam B3F–B4F, Mt. Ember paths, Icefall Cave back).
 - **Deoxys's Attack, Defense and Speed formes** have no Smogon sets in `sets.json`: the data has one `deoxys`, and its sets are Smogon's Normal Forme sets even though LeafGreen's Deoxys is the Defense Forme.
+- **Hoenn gaps:**
+  - Gym leader and trainer rematches (Match Call, PokéNav), the Battle Tower, Battle Frontier facilities and Trainer Hill are not modelled.
+  - Pickup is not listed for Hoenn (FRLG's `pickup` placements stay FRLG-only).
+  - The app has no player gender yet, so it shows a Hoenn rival's first variant for the starter (the male player's, May). Four rival fights differ by one Pokémon between May and Brendan.
+  - Shoal Cave's tides are separate areas; the tide schedule is not modelled.
+  - Hoenn learnsets are not cross-checked against pokemondb.net; `tgxdata/hoenn_checks.py` spot-checks each Hoenn game instead.
+  - The nuzlocke.app importer accepts Ruby, Sapphire and Emerald saves, but its place-name mapping was written against FRLG and is untested on Hoenn saves; anything it can't map lands in the import report.
 - **Not included:**
   - VS Seeker rematch teams
   - Trainer Tower

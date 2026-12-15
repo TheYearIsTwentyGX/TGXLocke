@@ -26,6 +26,8 @@ from tgxdata.pokemon import PokemonData, item_id, move_id, species_id  # noqa: E
 from tgxdata.smogon import build_sets  # noqa: E402
 from tgxdata.sprites import build_sprites  # noqa: E402
 from tgxdata.world import World, camel_words, map_id  # noqa: E402
+from tgxdata.hoenn_build import build_hoenn  # noqa: E402
+from tgxdata.sprite_store import STORE as SPRITE_STORE, dedupe_sprites  # noqa: E402
 
 REPO = HERE.parent.parent
 CACHE = HERE / ".cache"
@@ -756,6 +758,9 @@ def main():
         for w in b.warnings:
             print("  warning:", w)
     build_competitive_sets(lock, shared, builds["leafgreen"])
+    build_hoenn(sys.modules[__name__], lock, shared["moves"], p_lg.machines())
+    before, after = dedupe_sprites(OUT, dump)
+    print(f"sprites: {before} files across games -> {after} in {SPRITE_STORE}")
 
 
 def build_competitive_sets(lock, shared, ref):

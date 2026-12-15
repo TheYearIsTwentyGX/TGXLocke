@@ -89,7 +89,10 @@ class GameCatalogTest {
     @Test
     fun `nuzlocke app game keys come from the registry`() {
         val keys = gameDataRepository.games().filter { it.supported }.mapNotNull { e -> e.nzsav?.let { it to e.id } }.toMap()
-        assertEquals(mapOf("fr" to fireRed, "lg" to leafGreen), keys)
+        assertEquals(
+            mapOf("ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen),
+            keys,
+        )
         assertEquals(keys, NzsavImport.games)
     }
 }
