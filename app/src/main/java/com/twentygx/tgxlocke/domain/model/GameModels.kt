@@ -253,7 +253,8 @@ object EncounterConditions {
             // Headbutt trees: each tree is a common or a rare one for your Trainer ID.
             "tree" -> "${GameData.prettify(value)} tree"
             "story" -> if (value == "national_dex") "National Pokédex" else "After ${GameData.prettify(value)}"
-            else -> GameData.prettify(token.replace(':', '_'))
+            // Sentence case for anything else ("munchlax_tree" reads "Munchlax tree").
+            else -> GameData.prettify(token.replace(':', '_')).lowercase().replaceFirstChar { it.uppercase() }
         }
     }
 

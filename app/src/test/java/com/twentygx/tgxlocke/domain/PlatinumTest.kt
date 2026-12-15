@@ -20,6 +20,7 @@ import com.twentygx.tgxlocke.domain.model.BossVictory
 import com.twentygx.tgxlocke.domain.model.CategorySplit
 import com.twentygx.tgxlocke.domain.model.DamageFormula
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
+import com.twentygx.tgxlocke.domain.model.EncounterConditions
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.GameData
@@ -139,6 +140,7 @@ class PlatinumTest {
         assertEquals(listOf(emptyList(), listOf("munchlax_tree")), honey.map { it.conditions })
         assertEquals(listOf("combee", "burmy", "wurmple", "cherubi", "aipom", "heracross"), honey.first().rows.map { it.species.id })
         assertTrue(honey.last().rows.any { it.species.id == "munchlax" })
+        assertEquals("Munchlax tree", EncounterConditions.label(honey.last().conditions))
         // The Great Marsh's daily pool changes with the National Pokédex.
         val marsh = LocationReference.tables(pt.location("great_marsh")!!, null, pt).flatMap { it.methods }
         assertTrue(marsh.first { it.conditions == listOf("daily:great_marsh") }.requires.none { it.token == "flag:national_dex" })
