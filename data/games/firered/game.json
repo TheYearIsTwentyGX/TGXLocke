@@ -6,7 +6,7 @@
 "name":"Pokémon FireRed",
 "generation":3,
 "region":"kanto",
-"status":"preview",
+"status":"complete",
 "shared_data":"shared/gen3",
 "counterpart":"leafgreen",
 "starters":["bulbasaur","charmander","squirtle"],

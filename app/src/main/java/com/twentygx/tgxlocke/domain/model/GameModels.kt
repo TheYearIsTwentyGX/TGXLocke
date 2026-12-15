@@ -11,17 +11,55 @@ import kotlinx.serialization.Serializable
 @JvmInline
 @Serializable
 value class GameId(val value: String) {
+}
+
+/** How far a game's data goes: `complete` is playable; `preview` is built but unverified; `coming_soon` has no data yet. */
+enum class GameStatus {
+    COMPLETE, PREVIEW, COMING_SOON;
+
     companion object {
-        val LeafGreen = GameId("leafgreen")
+        fun fromId(id: String?): GameStatus = entries.firstOrNull { it.name.equals(id, ignoreCase = true) } ?: COMPLETE
     }
 }
 
+/** A design token the New run picker tints a game's card with (docs/design.md, "Palette"). */
+enum class GameAccent {
+    LEAF, TIDE, OCHRE, BERRY, GOLD, SLATE;
+
+    companion object {
+        fun fromId(id: String?): GameAccent = entries.firstOrNull { it.name.equals(id, ignoreCase = true) } ?: SLATE
+    }
+}
+
+/**
+ * A game the app knows: from `game.json` when it has data, from `data/registry.json` when it
+ * does not (then [status] is [GameStatus.COMING_SOON]). [GameData.game] is the same type.
+ */
 data class Game(
     val id: GameId,
+    /** Short name, without "Pokémon ": `FireRed`. */
     val name: String,
     val region: String,
     val generation: Int,
-)
+    val status: GameStatus = GameStatus.COMPLETE,
+    /** The paired version (`leafgreen` for FireRed), and its short name, for "Only in Pokémon …" notes. */
+    val counterpart: GameId? = null,
+    val counterpartName: String? = null,
+    /** The picker card's tint, from the registry. */
+    val accent: GameAccent = GameAccent.SLATE,
+    /** The game's key in a nuzlocke.app save (`fr`), from the registry. */
+    val nzsav: String? = null,
+) {
+    /** A run can be started in it. */
+    val supported: Boolean get() = status == GameStatus.COMPLETE
+
+    /** `Pokémon FireRed`. */
+    val fullName: String get() = "Pokémon $name"
+
+    /** The short name of [gameId]: the paired version's when it is that, else a tidied id. */
+    fun nameOf(gameId: String): String =
+        if (gameId == counterpart?.value && counterpartName != null) counterpartName else GameData.prettify(gameId)
+}
 
 /** The 17 real types; ids are the contract's (`fire`, `water`…). */
 enum class PokemonType(val label: String) {

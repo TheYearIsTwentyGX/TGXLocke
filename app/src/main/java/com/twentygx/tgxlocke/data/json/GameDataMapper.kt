@@ -15,6 +15,7 @@ import com.twentygx.tgxlocke.domain.model.FieldMove
 import com.twentygx.tgxlocke.domain.model.Game
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.GameStatus
 import com.twentygx.tgxlocke.domain.model.GenderRule
 import com.twentygx.tgxlocke.domain.model.Item
 import com.twentygx.tgxlocke.domain.model.ItemLocation
@@ -59,9 +60,13 @@ internal class GameFiles(
 /** Data that breaks the contract: a dangling id, an unknown enum value. */
 class GameDataException(message: String) : IllegalStateException(message)
 
+/** `Pokémon FireRed` → `FireRed`. */
+internal fun shortName(full: String) = full.removePrefix("Pokémon ").trim()
+
 /** Maps the contract's JSON (docs/data-schema.md) onto domain/model. Pure. */
 internal object GameDataMapper {
-    fun map(f: GameFiles): GameData {
+    /** [names]: game id → short name, for the paired version's name. */
+    fun map(f: GameFiles, names: Map<String, String> = emptyMap()): GameData {
         val g = f.game
         val machines = f.machines.machines.associate { it.item to it.move }
         val moves = f.moves.moves.mapNotNull { move(it) }
@@ -73,7 +78,10 @@ internal object GameDataMapper {
         val trainers = f.trainers.trainers.associateBy { it.id }
 
         return GameData(
-            game = Game(GameId(g.id), g.name.removePrefix("Pokémon ").trim(), g.region, g.generation),
+            game = Game(
+                GameId(g.id), shortName(g.name), g.region, g.generation, GameStatus.fromId(g.status),
+                g.counterpart?.let(::GameId), g.counterpart?.let { names[it] ?: GameData.prettify(it) },
+            ),
             species = f.species.species.map(::species),
             moves = moves,
             learnsets = f.learnsets.learnsets.mapValues { (_, l) -> learnset(l, machines) },

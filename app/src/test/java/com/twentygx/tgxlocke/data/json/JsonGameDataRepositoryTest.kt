@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.data.json
 
+import com.twentygx.tgxlocke.domain.leafGreen
 import com.twentygx.tgxlocke.domain.data
 import com.twentygx.tgxlocke.domain.dataDir
 import com.twentygx.tgxlocke.domain.gameDataRepository
@@ -27,8 +28,8 @@ class JsonGameDataRepositoryTest {
     fun `parses LeafGreen within the cold start budget`() = runBlocking {
         // A fresh repository each time, so nothing is cached. The first parse also pays
         // for class loading and JIT warm-up, which is what a cold app start sees.
-        val cold = measureTimeMillis { JsonGameDataRepository(FileGameDataSource(dataDir)).load(GameId.LeafGreen) }
-        val warm = (1..3).minOf { measureTimeMillis { JsonGameDataRepository(FileGameDataSource(dataDir)).load(GameId.LeafGreen) } }
+        val cold = measureTimeMillis { JsonGameDataRepository(FileGameDataSource(dataDir)).load(leafGreen) }
+        val warm = (1..3).minOf { measureTimeMillis { JsonGameDataRepository(FileGameDataSource(dataDir)).load(leafGreen) } }
         println("LeafGreen JSON parse: cold ${cold}ms, warm ${warm}ms")
         assertTrue("Cold parse took ${cold}ms", cold < 4_000)
         assertTrue("Warm parse took ${warm}ms", warm < 600)
@@ -37,17 +38,19 @@ class JsonGameDataRepositoryTest {
     @Test
     fun `loads are cached and concurrent callers share one parse`() = runBlocking {
         val repo = JsonGameDataRepository(FileGameDataSource(dataDir))
-        val loads = (1..4).map { async { repo.load(GameId.LeafGreen) } }.awaitAll()
+        val loads = (1..4).map { async { repo.load(leafGreen) } }.awaitAll()
         loads.forEach { assertSame(loads.first(), it) }
-        assertSame(loads.first(), repo.load(GameId.LeafGreen))
+        assertSame(loads.first(), repo.load(leafGreen))
     }
 
     @Test
-    fun `lists the bundled games, LeafGreen first`() {
-        val games = gameDataRepository.games()
-        assertEquals(GameId.LeafGreen, games.first().id)
-        assertEquals("LeafGreen", games.first().name)
-        assertTrue(games.any { it.id == GameId("firered") })
+    fun `lists the bundled games in registry order, with the paired version named`() {
+        val games = gameDataRepository.games().filter { it.supported }
+        assertEquals(listOf("firered", "leafgreen"), games.map { it.id.value })
+        assertEquals("FireRed", games.first().name)
+        assertEquals(GameId("leafgreen"), games.first().counterpart)
+        assertEquals("LeafGreen", games.first().counterpartName)
+        assertEquals("FireRed", games.last().counterpartName)
     }
 
     @Test(expected = IllegalArgumentException::class)

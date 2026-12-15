@@ -1,6 +1,6 @@
 # TGXLocke
 
-A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app, starting with Pokémon LeafGreen. Everything game-specific is keyed by game id, so FireRed and other games slot in without changing the run model.
+A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. LeafGreen and FireRed are complete. Everything game-specific is keyed by game id, so other games slot in without changing the run model.
 
 ## Build
 
@@ -24,8 +24,9 @@ Everything lives in the `:app` module, `com.twentygx.tgxlocke`:
 - `domain/model`: game data models (shaped after `docs/data-schema.md`), plus the run, ruleset and settings models (serializable user data).
 - `domain/logic`: every rule, as pure functions over `Run` and `GameData`. This covers `Pokedex`/`WhereToFind`/`Learnsets` (Dex search, catch spots, learnsets, next move), `LocationReference` (per-method encounter tables with gates and post-dupes odds, special-encounter treatment) and `ItemReference` (TM/HM sources, key items), plus `RouteBuilder` (timeline → places and slots), `Encounters` (gates, dupes, picker candidates and odds), `RunEdits` (encounter, party and run edits returning `Edit.Ok`/`Edit.Rejected`), `QuickLevel` (the party's +1/−1 under the cap rule), `Drafts` (edit-sheet drafts: dirty check, rebase), `LevelCaps`, `RouteFilters`, `RunCodec` (export format), `Movesets` (recommended sets per final evolution: Smogon's checked against this game, plus an in-game pick, each move with its sources), `StoryTiming` (when a place, item or level becomes reachable, worded "After Erika") and `NatureGrades` (each nature graded against the line's final evolution(s), from stats, FRLG moves and Smogon's ADV sets in `shared/gen3/sets.json`).
 - `domain/repo`: the `GameDataRepository` and `RunRepository` interfaces.
-- `data/json`: the JSON-backed `GameDataRepository`. `JsonGameDataRepository` decodes the bundled `data/` files (DTOs in `Dtos.kt`), and `GameDataMapper` maps them onto the domain models. The Gradle task `bundleGameData` copies `data/games/<id>` and `data/shared` into generated assets, so `data/` stays the only checked-in copy. It bundles leafgreen by default; pass `-Ptgx.games=leafgreen,firered` to add FireRed.
+- `data/json`: the JSON-backed `GameDataRepository`. `JsonGameDataRepository` decodes the bundled `data/` files (DTOs in `Dtos.kt`), and `GameDataMapper` maps them onto the domain models. The Gradle task `bundleGameData` copies `data/games/<id>` and `data/shared` into generated assets, so `data/` stays the only checked-in copy. It bundles every game under `data/games/` whose `game.json` says `complete` (leafgreen and firered) plus `data/registry.json`; pass `-Ptgx.games=…` to choose.
 - Tests load the real JSON from the repo's `data/` folder. The fixture is `data` in `app/src/test/.../domain/Fixtures.kt`. There is no fake slice.
+- `domain/model/GameCatalog.kt`: the one game list. `GameDataRepository.games()` joins the hand-maintained `data/registry.json` with each bundled `game.json`; a `Game` has a `status` (`COMPLETE`, `PREVIEW`, `COMING_SOON`), an accent token and its nuzlocke.app key. The New run picker (`ui/runs/GamePicker.kt`) groups it by generation. Never name a game in code or UI strings: use `data.game.name` or `Game.nameOf`.
 - `data/store`: the DataStore-backed `RunRepository`. See `docs/architecture.md`.
 - `di/AppContainer.kt`: manual DI. Swap the game data source here.
 - `ui/`: Compose screens by feature (`route`, `party`, `bosses`, `reference`, `runs`, `settings`, `sheets`), plus `components` and `theme`. `reference` holds the Dex tab, Pokémon and place screens.

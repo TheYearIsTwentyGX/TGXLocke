@@ -46,15 +46,15 @@ object NzsavImport {
     const val IMPORTED_FROM = "Imported from nuzlocke.app"
 
     /** nuzlocke.app game keys this importer understands, to our game ids. */
-    val games: Map<String, GameId> = mapOf("lg" to GameId.LeafGreen, "fr" to GameId("firered"))
+    val games: Map<String, GameId> = mapOf("lg" to GameId("leafgreen"), "fr" to GameId("firered"))
 
     /** True when [text] looks like a nuzlocke.app save rather than a TGXLocke export. */
     fun looksLikeNzsav(text: String): Boolean = text.contains("\"__meta\"")
 
     /** The game a save is for, or throws [RunImportException] for games we do not have. */
-    fun gameOf(text: String): GameId {
+    fun gameOf(text: String, keys: Map<String, GameId> = games): GameId {
         val key = meta(parse(text))["game"].str()
-        return games[key] ?: throw RunImportException(
+        return keys[key] ?: throw RunImportException(
             if (key == null) "This nuzlocke.app save does not say which game it is for."
             else "TGXLocke cannot import nuzlocke.app saves for this game yet. It reads FireRed and LeafGreen saves.",
         )

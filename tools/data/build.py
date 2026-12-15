@@ -35,7 +35,7 @@ SCHEMA_VERSION = 1
 GAMES = {
     # game id -> decomp version define, display name, status
     "leafgreen": ("LEAFGREEN", "Pokémon LeafGreen", "complete"),
-    "firered": ("FIRERED", "Pokémon FireRed", "preview"),
+    "firered": ("FIRERED", "Pokémon FireRed", "complete"),
 }
 COUNTERPART = {"leafgreen": "firered", "firered": "leafgreen"}
 

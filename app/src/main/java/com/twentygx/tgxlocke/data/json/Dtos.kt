@@ -14,6 +14,7 @@ internal class GameFileDto(
     val generation: Int,
     val region: String,
     val status: String = "complete",
+    val counterpart: String? = null,
     @SerialName("shared_data") val sharedData: String,
     val starters: List<String>,
     val badges: List<BadgeDto>,
@@ -292,3 +293,17 @@ internal class BossDto(
 
 @Serializable
 internal class BossVariantDto(@SerialName("player_starter") val playerStarter: String? = null, val trainer: String)
+
+/** `data/registry.json`: the games the app knows about (docs/data-schema.md, "registry.json"). */
+@Serializable
+internal class RegistryFileDto(val games: List<RegistryGameDto> = emptyList())
+
+@Serializable
+internal class RegistryGameDto(
+    val id: String,
+    val name: String,
+    val generation: Int,
+    val region: String,
+    val accent: String? = null,
+    val nzsav: String? = null,
+)

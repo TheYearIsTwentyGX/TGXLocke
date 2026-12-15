@@ -1,0 +1,23 @@
+{
+"schema_version":1,
+"kind":"registry",
+"notes":"Hand-maintained list of the games the app knows about, in the order the New run picker shows them within a generation. NOT generated: build.py leaves it alone. A game is supported when data/games/<id>/game.json exists with status complete; anything else listed here shows as coming soon. A complete game missing from this list still appears, under its own generation. accent is a design token: leaf, tide, ochre, berry, gold or slate. nzsav is the game key in a nuzlocke.app save.",
+"games":[
+  {"id":"red","name":"Red","generation":1,"region":"kanto","accent":"berry"},
+  {"id":"blue","name":"Blue","generation":1,"region":"kanto","accent":"tide"},
+  {"id":"yellow","name":"Yellow","generation":1,"region":"kanto","accent":"gold"},
+  {"id":"gold","name":"Gold","generation":2,"region":"johto","accent":"gold"},
+  {"id":"silver","name":"Silver","generation":2,"region":"johto","accent":"slate"},
+  {"id":"crystal","name":"Crystal","generation":2,"region":"johto","accent":"tide"},
+  {"id":"ruby","name":"Ruby","generation":3,"region":"hoenn","accent":"berry"},
+  {"id":"sapphire","name":"Sapphire","generation":3,"region":"hoenn","accent":"tide"},
+  {"id":"emerald","name":"Emerald","generation":3,"region":"hoenn","accent":"leaf"},
+  {"id":"firered","name":"FireRed","generation":3,"region":"kanto","accent":"ochre","nzsav":"fr"},
+  {"id":"leafgreen","name":"LeafGreen","generation":3,"region":"kanto","accent":"leaf","nzsav":"lg"},
+  {"id":"diamond","name":"Diamond","generation":4,"region":"sinnoh","accent":"slate"},
+  {"id":"pearl","name":"Pearl","generation":4,"region":"sinnoh","accent":"berry"},
+  {"id":"platinum","name":"Platinum","generation":4,"region":"sinnoh","accent":"slate"},
+  {"id":"heartgold","name":"HeartGold","generation":4,"region":"johto","accent":"gold"},
+  {"id":"soulsilver","name":"SoulSilver","generation":4,"region":"johto","accent":"slate"}
+]
+}

@@ -8,7 +8,8 @@
 2. Encounter slot rates sum to 100 for every method.
 3. Spot checks of well-known FRLG facts.
 4. Cross-check a sample of FRLG learnsets against cached pokemondb.net pages
-   (fetched by `fetch.py --pokemondb`); mismatches are reported, not fatal.
+   (fetched by `fetch.py --pokemondb`), for both FireRed and LeafGreen;
+   mismatches are reported, not fatal.
 
 Exit status is non-zero if any check in 1–3 fails.
 """
@@ -323,11 +324,76 @@ def spot_checks_firered(D):
         check(cond, f"[firered] spot check failed: {name}")
 
     wild = all_wild(D)
-    fact("FR wild tables have Ekans, not Sandshrew/Vulpix", "ekans" in wild and not ({"sandshrew", "vulpix"} & wild))
-    gc = {x["species"] for x in D["special"] if x["type"] == "game_corner"}
-    fact("FR Game Corner has Scyther, not Pinsir", "scyther" in gc and "pinsir" not in gc)
+    fact("Route 1 (FR) has Pidgey and Rattata", {"pidgey", "rattata"} <= land_species(D, "route1"))
+    fact("Viridian Forest (FR) has Caterpie, Weedle, Pikachu", {"caterpie", "weedle", "pikachu"} <= land_species(D, "viridian_forest"))
+    fact("FR wild tables have Ekans, Arbok, Oddish, Growlithe, Psyduck, Shellder, Electabuzz",
+         {"ekans", "arbok", "oddish", "growlithe", "psyduck", "shellder", "electabuzz"} <= wild)
+    fact("FR wild tables never have Sandshrew, Vulpix, Bellsprout, Slowpoke, Staryu, Magmar, Pinsir",
+         not ({"sandshrew", "sandslash", "vulpix", "ninetales", "bellsprout", "weepinbell", "slowpoke", "slowbro", "staryu", "starmie", "magmar", "pinsir"} & wild))
+    fact("Version exclusives are the FRLG lists", {s_ for s_, v in D["species"].items() if v["version_exclusive"] == "firered"} == {
+        "ekans", "arbok", "oddish", "gloom", "vileplume", "bellossom", "psyduck", "golduck", "growlithe", "arcanine", "shellder", "cloyster",
+        "scyther", "scizor", "electabuzz", "elekid", "wooper", "quagsire", "murkrow", "qwilfish", "delibird", "skarmory"})
+    fact("Ekans is FR's, Sandshrew needs a trade", D["species"]["ekans"]["version_exclusive"] == "firered" and D["species"]["ekans"]["obtainable"]
+         and D["species"]["sandshrew"]["version_exclusive"] == "leafgreen" and not D["species"]["sandshrew"]["obtainable"])
+    fact("Electabuzz in the Power Plant, Scyther in the Safari Zone", "electabuzz" in land_species(D, "power_plant")
+         and "scyther" in land_species(D, "safari_zone_center"))
+    fact("Route 4 Super Rod is Horsea and Psyduck, not Krabby and Slowpoke", all(
+        {"horsea", "psyduck"} <= {s_["species"] for s_ in m["species"]} and not ({"krabby", "slowpoke"} & {s_["species"] for s_ in m["species"]})
+        for e in D["enc"] if e["area"] == "route4" and e["variant"] == "default" for m in e["methods"] if m["method"] == "super_rod"))
+    fact("Magmar is nowhere in FR; Mt. Ember has no Magmar", "magmar" not in wild)
+    gc = {x["species"]: (x["level"], x["cost"]["coins"]) for x in D["special"] if x["type"] == "game_corner"}
+    fact("FR Game Corner prizes: Abra Lv9 180, Clefairy Lv8 500, Dratini Lv18 2800, Scyther Lv25 5500, Porygon Lv26 9999",
+         gc == {"abra": (9, 180), "clefairy": (8, 500), "dratini": (18, 2800), "scyther": (25, 5500), "porygon": (26, 9999)})
+    trades = {x["id"]: (x["species"], x["requested_species"]) for x in D["special"] if x["type"] == "trade"}
+    fact("FR trades: Mr. Mime for Abra, Jynx for Poliwhirl, Farfetch'd for Spearow, Seel for Ponyta, Electrode for Raichu, Tangela for Venonat",
+         all(trades[k] == v for k, v in {
+             "trade_mr_mime": ("mr_mime", "abra"), "trade_jynx": ("jynx", "poliwhirl"), "trade_farfetchd": ("farfetchd", "spearow"),
+             "trade_seel": ("seel", "ponyta"), "trade_electrode": ("electrode", "raichu"), "trade_tangela": ("tangela", "venonat")}.items()))
+    fact("FR trades are the mirrored ones: Ms. Nido (Nidoran F) for Nidoran M, Nina (Nidorina) for Nidorino, Lickitung for Golduck",
+         trades["trade_nidoran"] == ("nidoran_f", "nidoran_m") and trades["trade_nidorinoa"] == ("nidorina", "nidorino")
+         and trades["trade_lickitung"] == ("lickitung", "golduck"))
+    fact("FR has exactly 9 trades", len(trades) == 9)
+    roam = {x["condition"]["player_starter"]: x["species"] for x in D["special"] if x["type"] == "roamer"}
+    fact("Roamer: Bulbasaur->Entei, Charmander->Suicune, Squirtle->Raikou", roam == {"bulbasaur": "entei", "charmander": "suicune", "squirtle": "raikou"})
+    fact("Starter options and Magikarp salesman", next(x for x in D["special"] if x["type"] == "starter")["species_options"] == ["bulbasaur", "charmander", "squirtle"]
+         and any(x["species"] == "magikarp" and x["level"] == 5 for x in D["special"] if x.get("species")))
     fact("FR Deoxys has Attack Forme stats", D["species"]["deoxys"]["base_stats"]["atk"] == 180)
+    fact("Deoxys's FR level-up moves are the Attack Forme's", [30, "superpower"] in D["learn"]["deoxys"]["level_up"])
+    caps = {b["id"]: b["level_cap"] for b in D["bosses"]}
+    fact("Brock level cap 14, Misty 21, Giovanni (gym) 50", caps["brock"] == 14 and caps["misty"] == 21 and caps["giovanni_viridian_gym"] == 50)
+    fact("Champion has 3 starter variants", len(next(b for b in D["bosses"] if b["id"] == "champion")["variants"]) == 3)
+    fact("Snorlax statics on Routes 12 and 16 at Lv30", {x["location"]: x["level"] for x in D["special"] if x["type"] == "static" and x["species"] == "snorlax"} == {"route_12": 30, "route_16": 30})
+    fact("Lapras gift Lv25 in Silph Co., Mewtwo Lv70 in Cerulean Cave", any(x["species"] == "lapras" and x["level"] == 25 and x["location"] == "silph_co" for x in D["special"] if x.get("species"))
+         and any(x["species"] == "mewtwo" and x["level"] == 70 and x["location"] == "cerulean_cave" for x in D["special"] if x.get("species")))
+    fact("TM28 (Dig) is a gift in Cerulean City (Rocket grunt)", any(
+        p["item"] == "tm28" and p["method"] == "gift" and p["location"] == "cerulean_city" for p in D["placements"]))
+    fact("Every TM and HM has at least one placement (TM10 via Pickup, 5%)", all(
+        any(p["item"] == m for p in D["placements"]) for m in [f"tm{n:02d}" for n in range(1, 51)] + [f"hm{n:02d}" for n in range(1, 8)])
+        and any(p["item"] == "tm10" and p["method"] == "pickup" and p["chance_percent"] == 5 for p in D["placements"]))
+    fact("15 one-time tutors + 3 Cape Brink moves", sum(t["one_time"] for t in D["tutors"]) == 15 and len(D["tutors"]) == 18)
+    fact("Bulbasaur learns Vine Whip at 10", [10, "vine_whip"] in D["learn"]["bulbasaur"]["level_up"])
+    fact("Game status is complete", D["g"]["status"] == "complete" and D["g"]["counterpart"] == "leafgreen")
     return c
+
+
+def validate_registry():
+    """data/registry.json is hand-maintained: check its shape, and that every generated game is listed or at least valid."""
+    reg = load("registry.json")
+    ids = [x["id"] for x in reg["games"]]
+    check(len(ids) == len(set(ids)), "registry: duplicate game ids")
+    accents = {"leaf", "tide", "ochre", "berry", "gold", "slate"}
+    for x in reg["games"]:
+        check(x["accent"] in accents, f"registry {x['id']}: unknown accent {x['accent']!r}")
+        check(isinstance(x["generation"], int) and x["name"] and x["region"], f"registry {x['id']}: fields")
+    for gdir in sorted((DATA / "games").iterdir()):
+        g = json.loads((gdir / "game.json").read_text(encoding="utf-8"))
+        check(g["id"] == gdir.name, f"{gdir.name}: game.json id {g['id']!r}")
+        if g["id"] not in ids:
+            notes.append(f"{g['id']} is not in data/registry.json; it will still appear in the picker, under generation {g['generation']}")
+        else:
+            entry = next(x for x in reg["games"] if x["id"] == g["id"])
+            check(entry["generation"] == g["generation"] and entry["region"] == g["region"], f"registry {g['id']}: generation/region disagree with game.json")
+    return reg
 
 
 # ------------------------------------------------------------------ pokemondb
@@ -423,14 +489,20 @@ def main():
         print(f"== {game}: " + ", ".join(f"{k}={v}" for k, v in g["counts"].items()))
         for name, ok in facts:
             print(f"  [{'ok' if ok else 'FAIL'}] {name}")
-    if not a.no_pokemondb and "leafgreen" in report:
-        res = pokemondb_crosscheck(report["leafgreen"][0])
-        if res:
-            bad = [(s, d) for s, d in res if d]
-            print(f"== pokemondb.net FRLG learnset cross-check: {len(res) - len(bad)}/{len(res)} species identical")
-            for s, d in bad:
-                for line in d:
-                    print(f"  {s}: {line}")
+    validate_registry()
+    if not a.no_pokemondb:
+        for game in ("leafgreen", "firered"):
+            if game not in report:
+                continue
+            res = pokemondb_crosscheck(report[game][0])
+            if res:
+                bad = [(s, d) for s, d in res if d and not any("not compared" in x for x in d)]
+                skipped = [s for s, d in res if d and any("not compared" in x for x in d)]
+                print(f"== pokemondb.net FRLG learnset cross-check ({game}): {len(res) - len(bad) - len(skipped)}/{len(res)} species identical"
+                      + (f", {len(skipped)} not comparable ({', '.join(skipped)})" if skipped else ""))
+                for s, d in bad:
+                    for line in d:
+                        print(f"  {s}: {line}")
     for n in notes:
         print("note:", n)
     if errors:

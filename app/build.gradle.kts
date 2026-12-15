@@ -65,8 +65,9 @@ android {
 /**
  * Copies the generated game data (docs/data-schema.md) into the APK's assets, keeping the
  * contract's paths: `games/<id>/…` and the `shared/<gen>/…` folders those games name.
- * data/ stays the only checked-in copy. Bundled games: `-Ptgx.games=leafgreen,firered`
- * (default: leafgreen; FireRed is a preview build of the data).
+ * data/ stays the only checked-in copy. Bundled games: `-Ptgx.games=leafgreen,firered`;
+ * by default every game under data/games whose game.json says `"status":"complete"`.
+ * `registry.json` (every game the app knows, for the New run picker) goes along.
  */
 abstract class BundleGameData : DefaultTask() {
     @get:InputDirectory
@@ -91,6 +92,7 @@ abstract class BundleGameData : DefaultTask() {
             from(root) {
                 ids.forEach { include("games/$it/**") }
                 include("shared/**")
+                include("registry.json")
             }
             into(outputDir)
         }
@@ -99,7 +101,16 @@ abstract class BundleGameData : DefaultTask() {
 
 val bundleGameData = tasks.register<BundleGameData>("bundleGameData") {
     dataDir.set(rootProject.layout.projectDirectory.dir("data"))
-    games.set(providers.gradleProperty("tgx.games").orElse("leafgreen").map { p -> p.split(',').map(String::trim).filter(String::isNotEmpty) })
+    games.set(
+        providers.gradleProperty("tgx.games").map { p -> p.split(',').map(String::trim).filter(String::isNotEmpty) }.orElse(
+            providers.provider {
+                // game.json is generated with one key per line: `"status":"complete",`.
+                rootProject.layout.projectDirectory.dir("data/games").asFile.listFiles().orEmpty().sortedBy { it.name }
+                    .filter { it.resolve("game.json").takeIf { f -> f.isFile }?.readText()?.contains("\"status\":\"complete\"") == true }
+                    .map { it.name }
+            },
+        ),
+    )
     outputDir.set(layout.buildDirectory.dir("generated/gameData"))
 }
 

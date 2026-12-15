@@ -17,11 +17,18 @@ val dataDir: File = File(System.getProperty("tgx.dataDir") ?: "../data")
 /** One repository for the whole test JVM, so the JSON is parsed once. */
 val gameDataRepository = JsonGameDataRepository(FileGameDataSource(dataDir))
 
-/** The real LeafGreen data, as the app loads it. */
-val data by lazy { runBlocking { gameDataRepository.load(GameId.LeafGreen) } }
+val leafGreen = GameId("leafgreen")
+val fireRed = GameId("firered")
 
-fun newRun(ruleset: Ruleset = Ruleset.Nuzlocke, starter: String? = "bulbasaur"): Run =
-    RunEdits.create("run-1", "Test", GameId.LeafGreen, ruleset, starter, data, now = 1)
+/** The real LeafGreen data, as the app loads it. */
+val data by lazy { runBlocking { gameDataRepository.load(leafGreen) } }
+
+/** The real FireRed data, as the app loads it. */
+val frData by lazy { runBlocking { gameDataRepository.load(fireRed) } }
+
+/** A run in [game] (LeafGreen unless said otherwise). */
+fun newRun(ruleset: Ruleset = Ruleset.Nuzlocke, starter: String? = "bulbasaur", game: com.twentygx.tgxlocke.domain.model.GameData = data): Run =
+    RunEdits.create("run-1", "Test", game.game.id, ruleset, starter, game, now = 1)
 
 fun Edit.ok(): Run = when (this) {
     is Edit.Ok -> run
