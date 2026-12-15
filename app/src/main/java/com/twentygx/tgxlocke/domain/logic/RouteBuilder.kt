@@ -3,6 +3,7 @@ package com.twentygx.tgxlocke.domain.logic
 import com.twentygx.tgxlocke.domain.model.Area
 import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
+import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Location
 import com.twentygx.tgxlocke.domain.model.LocationKind
@@ -25,11 +26,16 @@ data class EncounterOption(
     val minLevel: Int? = null,
     val maxLevel: Int? = minLevel,
     val requires: List<Requirement> = emptyList(),
+    /** A wild option's table conditions (`time:night`); empty for the default table. */
+    val conditions: List<String> = emptyList(),
 ) {
-    val label: String get() = method?.label ?: special?.type?.label.orEmpty()
+    val label: String get() = table?.label ?: special?.type?.label.orEmpty()
+
+    /** The wild table this option's rate is a share of; null for specials. */
+    val table: EncounterTable? get() = method?.let { EncounterTable(it, conditions) }
 
     companion object {
-        fun wild(w: WildEncounter) = EncounterOption(w.speciesId, w.method, null, w.rate, w.minLevel, w.maxLevel, w.requires)
+        fun wild(w: WildEncounter) = EncounterOption(w.speciesId, w.method, null, w.rate, w.minLevel, w.maxLevel, w.requires, w.conditions)
         fun special(s: SpecialEncounter, speciesId: String) =
             EncounterOption(speciesId, null, s, null, s.level, s.level, s.requires)
     }
@@ -212,8 +218,8 @@ object RouteBuilder {
             }
         }
         if (main.isNotEmpty()) slots += PlannedSlot(placeId, SlotKind.MAIN, null, main)
-        listOf(EncounterMethod.OLD_ROD, EncounterMethod.GOOD_ROD, EncounterMethod.SUPER_ROD).forEach { rod ->
-            rods[rod]?.let { slots += PlannedSlot("$placeId#${rod.id}", SlotKind.ROD, rod.label, it) }
+        rods.keys.sortedBy { it.sortOrder }.forEach { rod ->
+            slots += PlannedSlot("$placeId#${rod.id}", SlotKind.ROD, rod.label, rods.getValue(rod))
         }
         separate.forEach { (key, value) -> slots += PlannedSlot(key, SlotKind.SPECIAL, value.first, value.second) }
         return slots

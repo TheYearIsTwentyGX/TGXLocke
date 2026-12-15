@@ -3,7 +3,9 @@ package com.twentygx.tgxlocke.domain.logic
 import com.twentygx.tgxlocke.domain.model.Area
 import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.DupesMode
+import com.twentygx.tgxlocke.domain.model.EncounterConditions
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
+import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.ItemLocation
 import com.twentygx.tgxlocke.domain.model.Location
@@ -31,15 +33,21 @@ data class WildRow(
     val oddsNow: Int?,
 )
 
-/** One method (grass, surf, a rod…) of one area. */
+/** One wild table (grass, surf, a rod…, under its conditions such as night) of one area. */
 data class MethodTable(
     val method: EncounterMethod,
     /** All gates of the method, met or not. */
     val requires: List<Requirement>,
     val missing: List<Requirement>,
     val rows: List<WildRow>,
+    /** The table's conditions (`time:night`, `swarm`); empty for the default table. */
+    val conditions: List<String> = emptyList(),
 ) {
     val locked: Boolean get() = missing.isNotEmpty()
+    val table: EncounterTable get() = EncounterTable(method, conditions)
+
+    /** The conditions in words ("Night", "Swarm"), or null for the default table. */
+    val conditionLabel: String? get() = conditions.takeIf { it.isNotEmpty() }?.let(EncounterConditions::label)
 }
 
 data class AreaTable(val area: Area, val methods: List<MethodTable>)
@@ -52,7 +60,7 @@ enum class SpecialTreatment(val sentence: String) {
     NOT_COUNTED("Doesn't use an encounter."),
     UNCATCHABLE("Can't be caught."),
     EVENT_ONLY("Event only, so it never shows on the route."),
-    ROAMER("Roams after the post-game quest, not on the route."),
+    ROAMER("Roams the region, so it is not on the route."),
 }
 
 object LocationReference {
@@ -76,7 +84,7 @@ object LocationReference {
         val claimed = if (run == null || run.ruleset.dupes == DupesMode.OFF) emptySet()
         else DupesClause.claimedFamilies(run, data)
         return location.areas.filter { it.wild.isNotEmpty() }.map { area ->
-            val methods = area.wild.groupBy { it.method }.map { (method, list) ->
+            val methods = area.wild.groupBy { it.table }.map { (table, list) ->
                 val gates = (area.requires + list.flatMap { it.requires }).distinct()
                 val missing = if (run == null) emptyList() else Gates.missing(gates, run, data)
                 // The aggregated species[] of the contract: one row per species, rates summed.
@@ -97,8 +105,8 @@ object LocationReference {
                         oddsNow = if (dupe || liveTotal == 0) null else Math.round(rate * 100f / liveTotal),
                     )
                 }.sortedByDescending { it.rate }
-                MethodTable(method, gates, missing, rows)
-            }.sortedBy { it.method.ordinal }
+                MethodTable(table.method, gates, missing, rows, table.conditions)
+            }.sortedWith(compareBy({ it.method.sortOrder }, { it.conditions.size }, { it.conditions.joinToString() }))
             AreaTable(area, methods)
         }
     }

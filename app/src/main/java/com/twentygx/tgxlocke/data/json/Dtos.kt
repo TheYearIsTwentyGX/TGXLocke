@@ -182,7 +182,9 @@ internal class TutorDto(
     val notes: String? = null,
 )
 
-@Serializable internal class LocationsFileDto(val locations: List<LocationDto>)
+@Serializable internal class LocationsFileDto(val locations: List<LocationDto>, val regions: List<RegionDto> = emptyList())
+
+@Serializable internal class RegionDto(val id: String, val name: String)
 
 @Serializable
 internal class LocationDto(
@@ -214,6 +216,8 @@ internal class EncounterTableDto(
 internal class EncounterMethodTableDto(
     val method: String,
     val requires: List<String> = emptyList(),
+    /** v2: the table's conditions (`time:night`, `swarm`); absent for the default table. */
+    val conditions: List<String> = emptyList(),
     val species: List<EncounterSpeciesDto>,
 )
 
@@ -318,6 +322,8 @@ internal class BossDto(
     val postgame: Boolean = false,
     val rematch: Boolean = false,
     val variants: List<BossVariantDto>,
+    /** v2: a cap the game enforces (hacks, difficulty modes), instead of the party's highest level. */
+    @SerialName("enforced_level_cap") val enforcedLevelCap: Int? = null,
 )
 
 @Serializable

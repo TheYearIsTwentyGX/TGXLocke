@@ -1,7 +1,7 @@
 package com.twentygx.tgxlocke.domain.logic
 
 import com.twentygx.tgxlocke.domain.model.DupesMode
-import com.twentygx.tgxlocke.domain.model.EncounterMethod
+import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Requirement
@@ -39,7 +39,9 @@ object Gates {
     fun toggleable(data: GameData): List<Requirement> {
         val used = data.locations.flatMap { l -> l.areas.flatMap { a -> a.requires + a.wild.flatMap { it.requires } } } +
             data.specials.flatMap { it.requires }
-        return (used + Requirement(Evolutions.NATIONAL_DEX))
+        // The National Dex gates evolutions too, so it is offered whenever the game has the flag.
+        val nationalDex = Requirement(Evolutions.NATIONAL_DEX).takeIf { r -> data.storyFlags.any { "flag:${it.id}" == r.token } }
+        return (used + listOfNotNull(nationalDex))
             .filter { it.kind != "badge" && data.storyFlags.none { f -> f.unobtainable && it.token == "flag:${f.id}" } }
             .distinct()
             .sortedWith(compareBy({ listOf("item", "field_move", "flag").indexOf(it.kind) }, { it.token }))
@@ -76,10 +78,10 @@ data class Candidate(
     /** Gates not yet met for every way this species appears here. */
     val missing: List<Requirement>,
     /**
-     * Chance this species is the first encounter for each wild method once dupes and
-     * unreachable species are removed.
+     * Chance this species is the first encounter for each wild table (method and conditions,
+     * such as land at night) once dupes and unreachable species are removed.
      */
-    val oddsAfterDupes: Map<EncounterMethod, Int>,
+    val oddsAfterDupes: Map<EncounterTable, Int>,
 ) {
     val totalRate: Int get() = options.sumOf { it.rate ?: 0 }
     val minLevel: Int? get() = options.mapNotNull { it.minLevel }.minOrNull()
@@ -97,7 +99,7 @@ object EncounterOptions {
 
         val liveRates = slot.candidates
             .filter { it.method != null && it.rate != null && reachable(it) && data.familyOf(it.speciesId) !in claimed }
-            .groupBy { it.method!! }
+            .groupBy { it.table!! }
             .mapValues { (_, list) -> list.sumOf { it.rate ?: 0 } }
 
         val all = slot.candidates.groupBy { it.speciesId }.mapNotNull { (id, options) ->
@@ -108,10 +110,10 @@ object EncounterOptions {
             else Gates.missing(options.flatMap { it.requires }, run, data)
             val odds = if (dupe) emptyMap() else options
                 .filter { it.method != null && it.rate != null && reachable(it) }
-                .groupBy { it.method!! }
-                .mapNotNull { (method, list) ->
-                    val total = liveRates[method] ?: 0
-                    if (total == 0) null else method to Math.round(list.sumOf { it.rate ?: 0 } * 100f / total)
+                .groupBy { it.table!! }
+                .mapNotNull { (table, list) ->
+                    val total = liveRates[table] ?: 0
+                    if (total == 0) null else table to Math.round(list.sumOf { it.rate ?: 0 } * 100f / total)
                 }
                 .toMap()
             Candidate(species, options, dupe, missing, odds)

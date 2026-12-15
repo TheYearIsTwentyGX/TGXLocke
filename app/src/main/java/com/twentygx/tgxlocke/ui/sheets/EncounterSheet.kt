@@ -321,11 +321,13 @@ internal fun PickContent(
 }
 
 private fun candidateDetail(cand: Candidate, state: RunState): String {
-    val wild = cand.options.filter { it.method != null }.groupBy { it.method!! }.map { (method, list) ->
+    val wild = cand.options.filter { it.table != null }.groupBy { it.table!! }.toSortedMap(
+        compareBy<com.twentygx.tgxlocke.domain.model.EncounterTable>({ it.method.sortOrder }, { it.conditions.joinToString() }),
+    ).map { (table, list) ->
         val rate = list.sumOf { it.rate ?: 0 }
-        val odds = cand.oddsAfterDupes[method]
+        val odds = cand.oddsAfterDupes[table]
         buildString {
-            append(method.label).append(" $rate%")
+            append(table.label).append(" $rate%")
             if (odds != null && odds != rate) append(" ($odds% now)")
             append(", ").append(levels(list.mapNotNull { it.minLevel }.minOrNull(), list.mapNotNull { it.maxLevel }.maxOrNull()))
         }

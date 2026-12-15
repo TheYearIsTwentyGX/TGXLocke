@@ -94,7 +94,7 @@ class EncounterRulesTest {
         // Route 1 is Pidgey 50 / Rattata 50; with Rattata's family claimed, Pidgey is the only first encounter.
         val run = EncounterEdits.log(newRun(), "route_2", "rattata", EncounterStatus.CAPTURED, 2).ok()
         val pidgey = EncounterOptions.candidates(slot(run, "route_1"), run, data).first { it.species.id == "pidgey" }
-        assertEquals(100, pidgey.oddsAfterDupes[EncounterMethod.LAND])
+        assertEquals(100, pidgey.oddsAfterDupes[com.twentygx.tgxlocke.domain.model.EncounterTable(EncounterMethod.LAND)])
     }
 
     @Test

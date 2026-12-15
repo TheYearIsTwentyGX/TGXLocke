@@ -179,21 +179,76 @@ data class LearnsetEntry(
     val level: Int? = null,
 )
 
-/** Wild methods; [id] is the contract's `method` value. */
-enum class EncounterMethod(val id: String, val label: String) {
-    LAND("land", "Grass or cave"),
-    SURF("surf", "Surfing"),
-    ROCK_SMASH("rock_smash", "Rock Smash"),
-    OLD_ROD("old_rod", "Old Rod"),
-    GOOD_ROD("good_rod", "Good Rod"),
-    SUPER_ROD("super_rod", "Super Rod"),
-    ;
+/**
+ * A wild encounter method: the contract's `method` value (docs/data-schema.md). The set is
+ * open: methods of later generations (`headbutt`, `horde`, `sos`, `overworld`…) are known by
+ * [CATALOGUE] for their labels and order, and an id nobody listed still loads, with a tidied label.
+ */
+@JvmInline
+value class EncounterMethod(val id: String) {
+    private val known: Known? get() = CATALOGUE[id]
 
-    val isRod: Boolean get() = this == OLD_ROD || this == GOOD_ROD || this == SUPER_ROD
+    val label: String get() = known?.label ?: GameData.prettify(id)
+
+    /** Display order: the catalogue's, unknown methods last. */
+    val sortOrder: Int get() = known?.order ?: Int.MAX_VALUE
+
+    /** A fishing rod: the "one encounter per rod" rule gives each its own slot. */
+    val isRod: Boolean get() = known?.rod == true
+
+    private class Known(val label: String, val order: Int, val rod: Boolean = false)
 
     companion object {
-        fun fromId(id: String): EncounterMethod? = entries.firstOrNull { it.id == id }
+        val LAND = EncounterMethod("land")
+        val SURF = EncounterMethod("surf")
+        val ROCK_SMASH = EncounterMethod("rock_smash")
+        val OLD_ROD = EncounterMethod("old_rod")
+        val GOOD_ROD = EncounterMethod("good_rod")
+        val SUPER_ROD = EncounterMethod("super_rod")
+
+        private val CATALOGUE: Map<String, Known> = listOf(
+            "land" to "Grass or cave", "dark_grass" to "Dark grass", "rustling_grass" to "Rustling grass",
+            "surf" to "Surfing", "rippling_water" to "Rippling water", "rock_smash" to "Rock Smash", "headbutt" to "Headbutt",
+            "old_rod" to "Old Rod", "good_rod" to "Good Rod", "super_rod" to "Super Rod", "fishing_bubbles" to "Fishing in bubbles",
+            "dust_cloud" to "Dust cloud", "shadows" to "Flying shadows", "honey_tree" to "Honey tree", "horde" to "Horde",
+            "sos" to "SOS call", "island_scan" to "Island Scan", "overworld" to "Overworld", "symbol" to "Symbol encounter",
+            "wanderer" to "Wanderer", "safari" to "Safari Zone", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
+            "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",
+        ).mapIndexed { i, (id, label) -> id to Known(label, i, rod = id.endsWith("_rod")) }.toMap()
+
+        /** Every catalogued method, in display order. */
+        val known: List<EncounterMethod> get() = CATALOGUE.keys.map(::EncounterMethod)
+
+        fun fromId(id: String): EncounterMethod = EncounterMethod(id)
     }
+}
+
+/**
+ * An encounter condition from the contract: a circumstance, not a gate. `time:night`,
+ * `season:winter`, `weather:rain`, `swarm`, `radar`, `dual_slot:ruby`… Rates sum to 100 per
+ * method and set of conditions; a table without conditions is the default one.
+ */
+object EncounterConditions {
+    private val TIME = mapOf("morning" to "Morning", "day" to "Day", "dusk" to "Dusk", "night" to "Night")
+
+    fun label(token: String): String {
+        val kind = token.substringBefore(':')
+        val value = token.substringAfter(':', "")
+        return when (kind) {
+            "time" -> TIME[value] ?: GameData.prettify(value)
+            "season" -> GameData.prettify(value)
+            "weather" -> GameData.prettify(value)
+            "swarm" -> "Swarm"
+            "radar" -> "Poké Radar"
+            "dual_slot" -> "With ${GameData.prettify(value)} inserted"
+            "radio" -> "Radio: ${GameData.prettify(value)}"
+            "daily" -> "Daily: ${GameData.prettify(value)}"
+            else -> GameData.prettify(token.replace(':', '_'))
+        }
+    }
+
+    /** "Night", "Swarm, Day": a set of conditions in words; empty for the default table. */
+    fun label(tokens: List<String>): String = tokens.joinToString(", ") { label(it) }
 }
 
 /**
@@ -217,13 +272,26 @@ value class Requirement(val token: String) {
 data class WildEncounter(
     val speciesId: String,
     val method: EncounterMethod,
-    /** Percent; the rates of one method in one area sum to 100. */
+    /** Percent; the rates of one table (method and conditions) in one area sum to 100. */
     val rate: Int,
     val minLevel: Int,
     val maxLevel: Int = minLevel,
     /** The method's gate plus any table gate (Silph Scope in Pokémon Tower). */
     val requires: List<Requirement> = emptyList(),
-)
+    /** The table's conditions (`time:night`, `swarm`); empty for the default table. */
+    val conditions: List<String> = emptyList(),
+) {
+    /** The table this entry belongs to: its rate is a share of that table. */
+    val table: EncounterTable get() = EncounterTable(method, conditions)
+}
+
+/** One wild table of an area: a method under a set of conditions. Its rates sum to 100. */
+data class EncounterTable(val method: EncounterMethod, val conditions: List<String> = emptyList()) {
+    val isDefault: Boolean get() = conditions.isEmpty()
+
+    /** "Grass or cave", "Grass or cave, Night". */
+    val label: String get() = if (conditions.isEmpty()) method.label else "${method.label}, ${EncounterConditions.label(conditions)}"
+}
 
 /** A decomp map inside a location; only areas with wild tables are kept here. */
 data class Area(
@@ -338,13 +406,16 @@ data class Boss(
     val optional: Boolean = false,
     val postgame: Boolean = false,
     val rematch: Boolean = false,
+    /** A level cap the game itself enforces (Run & Bun, a hack's hard mode); null to use the party's highest level. */
+    val enforcedLevelCap: Int? = null,
 ) {
     fun teamFor(playerStarter: String?): BossVariant =
         variants.firstOrNull { playerStarter != null && it.playerStarter == playerStarter }
             ?: variants.firstOrNull { it.playerStarter == null }
             ?: variants.first()
 
-    fun levelCap(playerStarter: String?): Int = teamFor(playerStarter).party.maxOf { it.level }
+    /** The cap this boss sets: the game's enforced cap when it has one, else its party's highest level. */
+    fun levelCap(playerStarter: String?): Int = enforcedLevelCap ?: teamFor(playerStarter).party.maxOf { it.level }
 }
 
 data class Badge(val id: String, val num: Int, val name: String, val bossId: String)
@@ -462,6 +533,8 @@ class GameData(
     val trainers: List<TrainerInfo> = emptyList(),
     /** Species id → Smogon ADV sets for it (shared sets.json); absent when Smogon has none. */
     val competitiveSets: Map<String, List<CompetitiveSet>> = emptyMap(),
+    /** Region id → display name, from `locations.json` `regions[]` (`sevii_1_3` → "Sevii Islands 1–3"). */
+    val regionNames: Map<String, String> = emptyMap(),
 ) {
     val species: List<Species> = species.sortedBy { it.dex }
 
@@ -486,6 +559,7 @@ class GameData(
     fun withGame(game: Game = this.game, typeChart: Map<PokemonType, Map<PokemonType, Double>> = this.typeChart): GameData = GameData(
         game, species, moves, learnsets, locations, specials, bosses, badges, fieldMoves, storyFlags, itemNames, abilityNames,
         areaNames, machines, itemLocations, starters, items, tutors, typeChart, abilityDescriptions, trainers, competitiveSets,
+        regionNames,
     )
 
     /** The same data under other [mechanics]. */

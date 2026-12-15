@@ -174,7 +174,7 @@ class FullRouteTest {
     fun `odds ignore species behind gates`() {
         val run = newRun(everything)
         val c = EncounterOptions.candidates(slot(run, "route_1"), run, data)
-        assertEquals(100, c.sumOf { it.oddsAfterDupes[EncounterMethod.LAND] ?: 0 })
+        assertEquals(100, c.sumOf { it.oddsAfterDupes[com.twentygx.tgxlocke.domain.model.EncounterTable(EncounterMethod.LAND)] ?: 0 })
     }
 
     @Test
@@ -188,7 +188,7 @@ class FullRouteTest {
         assertTrue(DupesClause.isDupe("venusaur", run, data))
         // Odds after dupes: Route 2 without Pidgey.
         val r2 = EncounterOptions.candidates(slot(run, "route_2"), run, data)
-        val live = r2.filterNot { it.isDupe }.sumOf { it.oddsAfterDupes[EncounterMethod.LAND] ?: 0 }
+        val live = r2.filterNot { it.isDupe }.sumOf { it.oddsAfterDupes[com.twentygx.tgxlocke.domain.model.EncounterTable(EncounterMethod.LAND)] ?: 0 }
         assertTrue("odds sum to $live", live in 99..101)
         // Babies share their evolved family: Pikachu claims Pichu's line.
         run = EncounterEdits.log(run, "viridian_forest", "pikachu", EncounterStatus.CAPTURED, 3).ok()
