@@ -54,6 +54,8 @@ data class Game(
     val nzsav: String? = null,
     /** The player characters a run picks from, when bosses differ by them (Brendan, May); empty otherwise. */
     val players: List<PlayerCharacter> = emptyList(),
+    /** Every known game's short name by id (the registry's), for wording that names another game. */
+    val gameNames: Map<String, String> = emptyMap(),
 ) {
     val isPreview: Boolean get() = status == GameStatus.PREVIEW
     val isHack: Boolean get() = hack != null
@@ -64,9 +66,9 @@ data class Game(
     /** `Pokémon FireRed`. */
     val fullName: String get() = "Pokémon $name"
 
-    /** The short name of [gameId]: the paired version's when it is that, else a tidied id. */
+    /** The short name of [gameId]: the registry's, the paired version's when it is that, else a tidied id. */
     fun nameOf(gameId: String): String =
-        if (gameId == counterpart?.value && counterpartName != null) counterpartName else GameData.prettify(gameId)
+        gameNames[gameId] ?: if (gameId == counterpart?.value && counterpartName != null) counterpartName else GameData.prettify(gameId)
 }
 
 /**
@@ -233,7 +235,8 @@ value class EncounterMethod(val id: String) {
 object EncounterConditions {
     private val TIME = mapOf("morning" to "Morning", "day" to "Day", "dusk" to "Dusk", "night" to "Night")
 
-    fun label(token: String): String {
+    /** [nameOf] words a game id (`dual_slot:firered`): pass [Game.nameOf]. */
+    fun label(token: String, nameOf: (String) -> String = GameData::prettify): String {
         val kind = token.substringBefore(':')
         val value = token.substringAfter(':', "")
         return when (kind) {
@@ -242,7 +245,7 @@ object EncounterConditions {
             "weather" -> GameData.prettify(value)
             "swarm" -> "Swarm"
             "radar" -> "Poké Radar"
-            "dual_slot" -> "With ${GameData.prettify(value)} inserted"
+            "dual_slot" -> "With ${nameOf(value)} inserted"
             "radio" -> "Radio: ${GameData.prettify(value)}"
             "daily" -> "Daily: ${GameData.prettify(value)}"
             else -> GameData.prettify(token.replace(':', '_'))
@@ -250,7 +253,7 @@ object EncounterConditions {
     }
 
     /** "Night", "Swarm, Day": a set of conditions in words; empty for the default table. */
-    fun label(tokens: List<String>): String = tokens.joinToString(", ") { label(it) }
+    fun label(tokens: List<String>, nameOf: (String) -> String = GameData::prettify): String = tokens.joinToString(", ") { label(it, nameOf) }
 }
 
 /**
@@ -292,7 +295,11 @@ data class EncounterTable(val method: EncounterMethod, val conditions: List<Stri
     val isDefault: Boolean get() = conditions.isEmpty()
 
     /** "Grass or cave", "Grass or cave, Night". */
-    val label: String get() = if (conditions.isEmpty()) method.label else "${method.label}, ${EncounterConditions.label(conditions)}"
+    val label: String get() = label(GameData::prettify)
+
+    /** "Grass or cave, Night"; [nameOf] words a game id in a condition: pass [Game.nameOf]. */
+    fun label(nameOf: (String) -> String): String =
+        if (conditions.isEmpty()) method.label else "${method.label}, ${EncounterConditions.label(conditions, nameOf)}"
 }
 
 /** A decomp map inside a location; only areas with wild tables are kept here. */

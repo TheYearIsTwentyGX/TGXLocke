@@ -327,7 +327,7 @@ private fun candidateDetail(cand: Candidate, state: RunState): String {
         val rate = list.sumOf { it.rate ?: 0 }
         val odds = cand.oddsAfterDupes[table]
         buildString {
-            append(table.label).append(" $rate%")
+            append(table.label(state.data.game::nameOf)).append(" $rate%")
             if (odds != null && odds != rate) append(" ($odds% now)")
             append(", ").append(levels(list.mapNotNull { it.minLevel }.minOrNull(), list.mapNotNull { it.maxLevel }.maxOrNull()))
         }

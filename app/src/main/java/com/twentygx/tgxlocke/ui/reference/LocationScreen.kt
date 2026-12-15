@@ -248,7 +248,11 @@ private fun MethodBlock(state: RunState, table: MethodTable) {
     val nav = LocalReferenceNav.current
     Panel(Modifier.padding(vertical = 4.dp)) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
-            Text(table.method.label, style = MaterialTheme.typography.titleMedium, color = if (table.locked) c.inkMuted else c.ink)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(table.method.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = if (table.locked) c.inkMuted else c.ink)
+                // Which of the method's tables this is: the time of day, a swarm, the Poké Radar.
+                table.conditionLabel(data.game::nameOf)?.let { Text(it, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge, color = c.inkMuted) }
+            }
             if (table.requires.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     table.requires.forEach { GateChip(gateText(data, it), gateState(it, table.missing)) }

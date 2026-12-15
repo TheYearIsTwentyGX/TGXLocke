@@ -32,7 +32,7 @@ data/
 
 Everything is keyed by game id. To add a game, add an entry to `GAMES` in `tools/data/build.py` (Kanto) or `tools/data/tgxdata/hoenn_build.py` (Hoenn). Gen 3 games share `shared/gen3`, and `game.json.shared_data` names the shared folder.
 
-**Sprites are content-addressed.** Each game's build renders its sprites, then `tgxdata/sprite_store.py` moves them all to `shared/gen3/sprites/<kind>/<species>-<sha8>.png`, where `sha8` is the first eight hex digits of the PNG's SHA-256, and points `species[].sprites` there. Two games share a file exactly when their sprites are identical byte for byte (all of FireRed's are LeafGreen's; Sapphire's are Ruby's; Emerald's front sprites are Ruby's for 380 of 386 species). `game.json.files.sprites` names the store relative to the game folder.
+**Sprites are content-addressed.** Each game's build renders its sprites, then `tgxdata/sprite_store.py` moves them all to `shared/gen3/sprites/<kind>/<species>-<sha8>.png`, where `sha8` is the first eight hex digits of the PNG's SHA-256, and points `species[].sprites` there. Two games share a file exactly when their sprites are identical byte for byte (all of FireRed's are LeafGreen's; Sapphire's are Ruby's; Emerald's front sprites are Ruby's for 380 of 386 species). `game.json.files.sprites` names the store relative to the game folder. A game with its own shared folder keeps its own store the same way: Platinum's 80×80 front sprites and 32×32 icons (pokeplatinum's PNGs, first frame) are in `shared/platinum/sprites/`.
 
 ## Identifiers
 
@@ -192,7 +192,7 @@ Evolution objects:
 
 - `method` is one of `level`, `item`, `trade`, `trade_item`, `friendship` or `beauty`.
 - `level` appears with `level` evolutions. `item` appears with `item` and `trade_item` evolutions.
-- `condition` (optional) is one of `day`, `night`, `atk_gt_def`, `atk_eq_def`, `atk_lt_def`, `personality_silcoon`, `personality_cascoon` or `shedinja_spare_slot_and_ball`.
+- `condition` (optional) is one of `day`, `night`, `atk_gt_def`, `atk_eq_def`, `atk_lt_def`, `personality_silcoon`, `personality_cascoon` or `shedinja_spare_slot_and_ball`. Gen 4 adds `male`, `female`, `moss_rock`, `ice_rock`, `magnetic_field`, `knows_<move id>` and `party_<species id>`. A `level` evolution with an `item` means levelling up while holding it (Gligar with a Razor Fang at night).
 - `requires_national_dex: true` means the target is past #151. FRLG cancels that evolution until the National Dex is obtained. This covers Crobat, Blissey, Steelix, Scizor, Kingdra, Porygon2, Politoed, Slowking, Bellossom and the others.
 - `possible: false` with `impossible_reason` marks evolutions FRLG cannot perform: Espeon and Umbreon (no clock) and Milotic (no Pokéblocks).
 
