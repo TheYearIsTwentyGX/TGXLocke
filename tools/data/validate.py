@@ -23,11 +23,14 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from tgxdata import hoenn_checks  # noqa: E402
 DATA = HERE.parent.parent / "data"
 CACHE = HERE / ".cache"
 
 errors = []
 notes = []
+GAME_ORDER = ["leafgreen", "firered", "ruby", "sapphire", "emerald"]
 
 
 def err(msg):
@@ -479,11 +482,15 @@ def main():
     ap.add_argument("--no-pokemondb", action="store_true")
     a = ap.parse_args()
     report = {}
-    for game in ("leafgreen", "firered"):
+    spot = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered}
+    for game in GAME_ORDER + sorted(p.name for p in (DATA / "games").iterdir() if p.name not in GAME_ORDER):
         if not (DATA / "games" / game / "game.json").exists():
             continue
         D = validate_game(game)
-        facts = spot_checks_leafgreen(D) if game == "leafgreen" else spot_checks_firered(D)
+        if game in spot:
+            facts = spot[game](D)
+        else:
+            facts = hoenn_checks.spot_checks(game, D, check, land_species, all_wild)
         report[game] = (D, facts)
         g = D["g"]
         print(f"== {game}: " + ", ".join(f"{k}={v}" for k, v in g["counts"].items()))

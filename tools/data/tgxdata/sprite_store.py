@@ -1,0 +1,49 @@
+"""Content-addressed sprite store: one copy of each distinct sprite PNG across every game.
+
+The game builds write their sprites to data/games/<id>/sprites/{front,icon}/<species>.png.
+FireRed's are LeafGreen's byte for byte, and many Hoenn ones repeat across Ruby, Sapphire
+and Emerald, so the APK would carry each one up to three times. This step moves every
+sprite to data/shared/gen3/sprites/<kind>/<species>-<sha8>.png (sha8: the first eight hex
+digits of the file's SHA-256), points each species' `sprites` paths there, and deletes the
+per-game folders. Two games share a file exactly when their PNGs are identical.
+"""
+
+import hashlib
+import json
+import shutil
+from collections import OrderedDict
+
+STORE = "shared/gen3/sprites"
+
+
+def dedupe_sprites(out, dump):
+    """Move every game's sprites under data/games into the shared store. Returns (files before, files after)."""
+    store = out / STORE
+    before, written = 0, set()
+    for game_dir in sorted(p for p in (out / "games").iterdir() if (p / "species.json").exists()):
+        species_path = game_dir / "species.json"
+        doc = json.loads(species_path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+        for s in doc["species"]:
+            for kind, rel in list(s["sprites"].items()):
+                if rel.startswith(STORE + "/"):
+                    continue
+                data = (out / rel).read_bytes()
+                before += 1
+                name = f"{s['id']}-{hashlib.sha256(data).hexdigest()[:8]}.png"
+                dest = store / kind / name
+                if dest.exists():
+                    if dest.read_bytes() != data:
+                        raise SystemExit(f"sprite store collision at {dest}")
+                else:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(data)
+                written.add(dest)
+                s["sprites"][kind] = f"{STORE}/{kind}/{name}"
+        dump(species_path, doc)
+        game_path = game_dir / "game.json"
+        game = json.loads(game_path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
+        game["files"]["sprites"] = f"../../{STORE}/"
+        dump(game_path, game)
+        if (game_dir / "sprites").exists():
+            shutil.rmtree(game_dir / "sprites")
+    return before, len(written)

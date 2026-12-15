@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the raw sources into tools/data/.cache/ (gitignored).
 
-    python3 tools/data/fetch.py              # decomp tarball and Smogon ADV sets (pinned in sources.lock.json)
+    python3 tools/data/fetch.py              # decomp tarballs and Smogon ADV sets (pinned in sources.lock.json)
     python3 tools/data/fetch.py --pokemondb  # also the pokemondb.net pages validate.py cross-checks
 
 After this, build.py and validate.py run fully offline.
@@ -32,10 +32,14 @@ def get(url):
         return r.read()
 
 
-def fetch_decomp(lock, allow_mismatch):
-    src = lock["pokefirered"]
-    tar = CACHE / "pokefirered.tar.gz"
-    dest = CACHE / "src" / f"pokefirered-{src['commit']}"
+# Decomp tarballs in sources.lock.json: FRLG, and the Hoenn games (Emerald; Ruby and Sapphire).
+DECOMPS = ["pokefirered", "pokeemerald", "pokeruby"]
+
+
+def fetch_decomp(lock, allow_mismatch, name="pokefirered"):
+    src = lock[name]
+    tar = CACHE / f"{name}.tar.gz"
+    dest = CACHE / "src" / f"{name}-{src['commit']}"
     if dest.exists():
         print(f"decomp already extracted at {dest}")
         return
@@ -96,7 +100,8 @@ def main():
     a = ap.parse_args()
     CACHE.mkdir(exist_ok=True)
     lock = json.loads((HERE / "sources.lock.json").read_text())
-    fetch_decomp(lock, a.allow_hash_mismatch)
+    for name in DECOMPS:
+        fetch_decomp(lock, a.allow_hash_mismatch, name)
     fetch_smogon(lock, a.allow_hash_mismatch)
     if a.pokemondb:
         fetch_pokemondb(a.delay)

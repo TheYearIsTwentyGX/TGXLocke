@@ -12,5 +12,17 @@
     "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen3.json",
     "sha256": "bcf65ed355f45cb45176391553da49627e3b0325b9efdd5c217851167125a0b2",
     "license": "MIT"
+  },
+  "pokeemerald": {
+    "url": "https://github.com/pret/pokeemerald",
+    "commit": "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516",
+    "tarball": "https://codeload.github.com/pret/pokeemerald/tar.gz/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516",
+    "sha256": "64ca34911b2367df78a8c4326b281413c4739d68f99327070e2d5c190dc2c190"
+  },
+  "pokeruby": {
+    "url": "https://github.com/pret/pokeruby",
+    "commit": "5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f",
+    "tarball": "https://codeload.github.com/pret/pokeruby/tar.gz/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f",
+    "sha256": "7c6bcfd159e7832831083ec00d646c85f0179ee218c3bfa1e7f6558de5cffd92"
   }
 }

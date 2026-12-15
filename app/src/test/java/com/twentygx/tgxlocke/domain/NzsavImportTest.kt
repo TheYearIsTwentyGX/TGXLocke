@@ -143,8 +143,9 @@ class NzsavImportTest {
 
     @Test
     fun `saves for other games are refused with a reason`() {
-        val e = assertThrows(RunImportException::class.java) { NzsavImport.gameOf("""{"__meta":{"game":"em"}}""") }
-        assertTrue(e.message!!.contains("FireRed and LeafGreen"))
+        val e = assertThrows(RunImportException::class.java) { NzsavImport.gameOf("""{"__meta":{"game":"c"}}""") }
+        assertTrue(e.message!!.contains("cannot import nuzlocke.app saves for this game"))
+        assertEquals(GameId("emerald"), NzsavImport.gameOf("""{"__meta":{"game":"em"}}"""))
         assertThrows(RunImportException::class.java) { NzsavImport.gameOf("not json") }
     }
 

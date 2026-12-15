@@ -46,15 +46,37 @@ class JsonGameDataRepositoryTest {
     @Test
     fun `lists the bundled games in registry order, with the paired version named`() {
         val games = gameDataRepository.games().filter { it.supported }
-        assertEquals(listOf("firered", "leafgreen"), games.map { it.id.value })
-        assertEquals("FireRed", games.first().name)
-        assertEquals(GameId("leafgreen"), games.first().counterpart)
-        assertEquals("LeafGreen", games.first().counterpartName)
-        assertEquals("FireRed", games.last().counterpartName)
+        assertEquals(listOf("ruby", "sapphire", "emerald", "firered", "leafgreen"), games.map { it.id.value })
+        val byId = games.associateBy { it.id.value }
+        assertEquals("FireRed", byId.getValue("firered").name)
+        assertEquals(GameId("leafgreen"), byId.getValue("firered").counterpart)
+        assertEquals("LeafGreen", byId.getValue("firered").counterpartName)
+        assertEquals("FireRed", byId.getValue("leafgreen").counterpartName)
+        assertEquals("Sapphire", byId.getValue("ruby").counterpartName)
+        assertEquals("Ruby", byId.getValue("sapphire").counterpartName)
+        assertNull(byId.getValue("emerald").counterpart)
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun `an unknown game is refused`(): Unit = runBlocking { gameDataRepository.load(GameId("emerald")); Unit }
+    fun `an unknown game is refused`(): Unit = runBlocking { gameDataRepository.load(GameId("crystal")); Unit }
+
+    @Test
+    fun `Ruby, Sapphire and Emerald map through the same loader, sprites included`() = runBlocking {
+        for ((id, champion) in listOf("ruby" to "steven", "sapphire" to "steven", "emerald" to "wallace")) {
+            val d = gameDataRepository.load(GameId(id))
+            assertEquals(id, 386, d.species.size)
+            assertEquals(id, listOf("treecko", "torchic", "mudkip"), d.starters)
+            assertEquals(id, 8, d.badges.size)
+            assertEquals(id, 8, d.fieldMoves.size)
+            assertEquals(id, champion, d.bosses.single { it.group == BossGroup.CHAMPION && !it.optional }.variants.single().trainerId)
+            assertTrue(id, d.specials.any { it.type == SpecialType.ROAMER })
+            d.species.forEach { s ->
+                listOf(s.frontSprite, s.iconSprite).forEach { path -> assertTrue("$id: $path is missing", File(dataDir, path!!).isFile) }
+            }
+        }
+        // FireRed's sprites are LeafGreen's: both point at the one shared file.
+        assertEquals(data.species("bulbasaur")!!.frontSprite, gameDataRepository.load(GameId("firered")).species("bulbasaur")!!.frontSprite)
+    }
 
     @Test
     fun `FireRed maps through the same loader`() = runBlocking {
