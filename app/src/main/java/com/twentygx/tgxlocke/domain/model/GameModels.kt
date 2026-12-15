@@ -11,6 +11,10 @@ import kotlinx.serialization.Serializable
 @JvmInline
 @Serializable
 value class GameId(val value: String) {
+    companion object {
+        /** For tests and fixtures only: no screen or rule names a game. */
+        val LeafGreen = GameId("leafgreen")
+    }
 }
 
 /** A design token the New run picker tints a game's card with (docs/design.md, "Palette"). */

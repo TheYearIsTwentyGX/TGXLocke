@@ -36,10 +36,12 @@ class MechanicsTest {
     }
 
     @Test
-    fun `FireRed is listed as a preview`() {
-        val fr = gameDataRepository.games().first { it.id == GameId("firered") }
-        assertEquals(GameStatus.PREVIEW, fr.status)
-        assertTrue(fr.isPreview)
+    fun `FireRed is complete, and a game with no data is coming soon`() {
+        val games = gameDataRepository.games()
+        val fr = games.first { it.id == GameId("firered") }
+        assertEquals(GameStatus.COMPLETE, fr.status)
+        assertTrue(!fr.isPreview && fr.supported)
+        assertEquals(GameStatus.COMING_SOON, games.first { it.id == GameId("red") }.status)
     }
 
     @Test

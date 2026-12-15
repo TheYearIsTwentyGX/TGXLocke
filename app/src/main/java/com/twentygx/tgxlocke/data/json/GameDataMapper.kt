@@ -25,7 +25,6 @@ import com.twentygx.tgxlocke.domain.model.FieldMove
 import com.twentygx.tgxlocke.domain.model.Game
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
-import com.twentygx.tgxlocke.domain.model.GameStatus
 import com.twentygx.tgxlocke.domain.model.GenderRule
 import com.twentygx.tgxlocke.domain.model.Item
 import com.twentygx.tgxlocke.domain.model.ItemLocation
