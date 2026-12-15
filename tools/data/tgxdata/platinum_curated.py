@@ -312,10 +312,16 @@ ITEM_GIFTS = [  # (item, map, giver): the hint reads "Received <item> from <give
     ("good_rod", "route_209", "a Fisherman"),
     ("super_rod", "fight_area", "a Fisherman"),
     ("poke_radar", "sandgem_town_pokemon_research_lab", "Professor Rowan"),
-    ("secretpotion", "route_210_south", "Cynthia"),
+    ("secretpotion", "valor_lakefront", "Cynthia"),
 ]
-ITEM_GIFT_REQUIRES = {"bicycle": [BOSS("jupiter_eterna")], "poke_radar": ["flag:national_dex"], "hm07": [B("beacon")], "hm03": [B("fen")], "hm04": [B("mine")],
+ITEM_GIFT_REQUIRES = {"bicycle": [BOSS("jupiter_eterna")], "hm02": [B("cobble")], "poke_radar": ["flag:national_dex"], "hm07": [B("beacon")], "hm03": [B("fen")], "hm04": [B("mine")],
                       "hm01": [B("forest")], "secretpotion": [B("fen")], "super_rod": ["flag:national_dex"]}
 
 # Where the timeline puts each boss when it is not right after its own location.
 BOSS_AFTER = {"mars_lake_verity": "lake_valor"}  # Lake Verity is first visited at the start
+
+# Move tutors: where each TUTOR_LOCATION_* menu opens (ShowMoveTutorMoveSelectionMenu in the map scripts).
+TUTOR_MAPS = {"TUTOR_LOCATION_ROUTE_212": "route_212_house", "TUTOR_LOCATION_SURVIVAL_AREA": "survival_area_north_house",
+              "TUTOR_LOCATION_SNOWPOINT_CITY": "snowpoint_city_east_house"}
+ULTIMATE_NOTE = "The Route 228 cabin teaches it to a fully evolved starter with maximum friendship."
+GAME_CORNER_PRIZE_MAP = "veilstone_city_prize_exchange"

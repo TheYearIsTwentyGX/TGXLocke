@@ -20,7 +20,7 @@
   {"id":"inclement_emerald_strict","name":"Inclement Emerald (Strict)","generation":3,"region":"hoenn","accent":"tide"},
   {"id":"diamond","name":"Diamond","generation":4,"region":"sinnoh","accent":"slate"},
   {"id":"pearl","name":"Pearl","generation":4,"region":"sinnoh","accent":"berry"},
-  {"id":"platinum","name":"Platinum","generation":4,"region":"sinnoh","accent":"slate"},
+  {"id":"platinum","name":"Platinum","generation":4,"region":"sinnoh","accent":"slate","nzsav":"pt"},
   {"id":"heartgold","name":"HeartGold","generation":4,"region":"johto","accent":"gold"},
   {"id":"soulsilver","name":"SoulSilver","generation":4,"region":"johto","accent":"slate"}
 ]

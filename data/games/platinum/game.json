@@ -6,7 +6,7 @@
 "name":"Pokémon Platinum",
 "generation":4,
 "region":"sinnoh",
-"status":"preview",
+"status":"complete",
 "version_group":"platinum",
 "shared_data":"shared/platinum",
 "counterpart":null,
@@ -161,7 +161,7 @@
 {"type":"location","id":"hall_of_origin","order":1090}
 ],
 "files":{"species":"species.json","learnsets":"learnsets.json","tutors":"tutors.json","locations":"locations.json","encounters":"encounters.json","special_encounters":"special_encounters.json","items":"items.json","item_locations":"item_locations.json","trainers":"trainers.json","bosses":"bosses.json","sprites":"../../shared/platinum/sprites/"},
-"counts":{"species":493,"locations":80,"encounter_tables":161,"special_encounters":38,"items":445,"item_locations":330,"trainers":515,"bosses":29,"tutors":0},
+"counts":{"species":493,"locations":80,"encounter_tables":161,"special_encounters":38,"items":445,"item_locations":1160,"trainers":515,"bosses":29,"tutors":42},
 "sources":[
 {"id":"pokeplatinum","url":"https://github.com/pret/pokeplatinum","commit":"adc2f66f0717f43f65eb0342fad329ce5760ca2d","role":"authoritative for all numeric data, scripts, sprites"},
 {"id":"smogon_sets","url":"https://github.com/pkmn/smogon","commit":"798f96f9b7ccfb4e16fb8583348a895da120359c","role":"recommended sets (data/sets/gen4.json)"},

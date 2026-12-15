@@ -159,7 +159,11 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
         }
 
         GroupHeading("Rules")
-        RulesetEditor(run.ruleset, onChange = { rs -> vm.apply { r, now -> RunEdits.setRuleset(r, rs, now) } })
+        RulesetEditor(
+            run.ruleset,
+            onChange = { rs -> vm.apply { r, now -> RunEdits.setRuleset(r, rs, now) } },
+            offerRadarAndDualSlot = s.data.game.mechanics.hasOptInConditions,
+        )
 
         if (run.hiddenLocationIds.isNotEmpty()) {
             GroupHeading("Hidden places")

@@ -1,6 +1,8 @@
 package com.twentygx.tgxlocke.domain.logic
 
+import com.twentygx.tgxlocke.domain.model.Area
 import com.twentygx.tgxlocke.domain.model.DupesMode
+import com.twentygx.tgxlocke.domain.model.EncounterConditions
 import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameData
@@ -8,6 +10,7 @@ import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.Run
 import com.twentygx.tgxlocke.domain.model.Species
+import com.twentygx.tgxlocke.domain.model.WildEncounter
 
 /**
  * Whether the player has met a gate. Tokens the player marked are met; badges are also
@@ -47,6 +50,14 @@ object Gates {
             .distinct()
             .sortedWith(compareBy({ listOf("item", "field_move", "flag").indexOf(it.kind) }, { it.token }))
     }
+}
+
+/** The wild tables a run counts: Poké Radar and dual-slot tables only when the ruleset opts in. */
+object WildTables {
+    fun counts(w: WildEncounter, ruleset: Ruleset): Boolean =
+        ruleset.radarAndDualSlot || w.conditions.none(EncounterConditions::isOptIn)
+
+    fun of(area: Area, ruleset: Ruleset): List<WildEncounter> = area.wild.filter { counts(it, ruleset) }
 }
 
 /** The dupes clause: matched by evolution family, as nuzlocke.app does. */

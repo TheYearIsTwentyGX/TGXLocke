@@ -252,6 +252,7 @@ object EncounterConditions {
             "daily" -> "Daily: ${GameData.prettify(value)}"
             // Headbutt trees: each tree is a common or a rare one for your Trainer ID.
             "tree" -> "${GameData.prettify(value)} tree"
+            "story" -> if (value == "national_dex") "National Pokédex" else "After ${GameData.prettify(value)}"
             else -> GameData.prettify(token.replace(':', '_'))
         }
     }
@@ -264,6 +265,12 @@ object EncounterConditions {
         val time = TIME.keys.indexOf(t.removePrefix("time:")).takeIf { t.startsWith("time:") && it >= 0 }
         if (time != null) "time:$time" else t
     }
+
+    /**
+     * Conditions that need extra hardware or a device run rules may leave out: the Poké Radar and
+     * a GBA cartridge in the DS (dual slot). Off unless [Ruleset.radarAndDualSlot].
+     */
+    fun isOptIn(token: String): Boolean = token == "radar" || token.startsWith("dual_slot:")
 
     /** "Night", "Swarm, Day": a set of conditions in words; empty for the default table. */
     fun label(tokens: List<String>, nameOf: (String) -> String = GameData::prettify): String = tokens.joinToString(", ") { label(it, nameOf) }

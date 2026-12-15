@@ -160,7 +160,7 @@ object RouteBuilder {
         val areas = loc.areas.filter { it.id !in run.hiddenLocationIds }
         val perArea = loc.hasSubAreas && run.subAreaMode(loc.id) == SubAreaMode.PER_AREA
         if (!perArea) {
-            val slots = planSlots(loc.id, areas.flatMap { it.wild }, specials, run.ruleset)
+            val slots = planSlots(loc.id, areas.flatMap { WildTables.of(it, run.ruleset) }, specials, run.ruleset)
             return listOfNotNull(
                 place(loc.id, run.renamedLocations[loc.id] ?: loc.name, loc, areas, slots),
             )
@@ -170,7 +170,7 @@ object RouteBuilder {
         val areaIds = areas.map { it.id }.toSet()
         return areas.mapIndexedNotNull { i, area ->
             val own = specials.filter { it.areaId == area.id || (i == 0 && it.areaId !in areaIds) }
-            val slots = planSlots(area.id, area.wild, own, run.ruleset)
+            val slots = planSlots(area.id, WildTables.of(area, run.ruleset), own, run.ruleset)
             place(area.id, run.renamedLocations[area.id] ?: area.name, loc, listOf(area), slots)
         }
     }

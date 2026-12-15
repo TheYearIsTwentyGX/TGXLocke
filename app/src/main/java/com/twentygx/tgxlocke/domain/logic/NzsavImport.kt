@@ -49,7 +49,7 @@ object NzsavImport {
     val games: Map<String, GameId> = mapOf(
         "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"),
         "fr" to GameId("firered"), "lg" to GameId("leafgreen"),
-        "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"),
+        "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
         "incem" to GameId("inclement_emerald"),
     )
 

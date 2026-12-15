@@ -84,8 +84,9 @@ object LocationReference {
     fun tables(location: Location, run: Run?, data: GameData): List<AreaTable> {
         val claimed = if (run == null || run.ruleset.dupes == DupesMode.OFF) emptySet()
         else DupesClause.claimedFamilies(run, data)
-        return location.areas.filter { it.wild.isNotEmpty() }.map { area ->
-            val methods = area.wild.groupBy { it.table }.map { (table, list) ->
+        val wildOf = { area: Area -> if (run == null) area.wild else WildTables.of(area, run.ruleset) }
+        return location.areas.filter { wildOf(it).isNotEmpty() }.map { area ->
+            val methods = wildOf(area).groupBy { it.table }.map { (table, list) ->
                 val gates = (area.requires + list.flatMap { it.requires }).distinct()
                 val missing = if (run == null) emptyList() else Gates.missing(gates, run, data)
                 // The aggregated species[] of the contract: one row per species, rates summed.
