@@ -329,8 +329,8 @@ private fun splitLine(move: Move?, physical: Boolean, mechanics: Mechanics): Str
 /** IV (or DV) presets: none, middling, perfect. */
 private fun ivChoices(m: Mechanics) = if (m.statModel.usesDvs) listOf(0, 8, 15) else listOf(0, 15, 31)
 
-/** EV (or stat exp) presets: none, some training, the cap. */
-private fun evChoices(m: Mechanics) = if (m.statModel.usesDvs) listOf(0, 25600, 65535) else listOf(0, 100, m.maxEv)
+/** EV (or stat exp) presets: none, some training, full training (252 is all that counts at Lv 100). */
+private fun evChoices(m: Mechanics) = if (m.statModel.usesDvs) listOf(0, 25600, 65535) else listOf(0, 100, 252)
 
 @Composable
 private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, move: Move?, mechanics: Mechanics) {
