@@ -83,6 +83,7 @@ def validate_game(game, resolver=None):
     placements = f("item_locations", "item_locations", [])
     trainers = {t["id"]: t for t in f("trainers", "trainers")}
     bosses = f("bosses", "bosses")
+    boss_ids = {b["id"] for b in bosses}
     tutors = f("tutors", "tutors", [])
     loc_ids = {l["id"] for l in locs}
     area_ids = {a["id"] for l in locs for a in l["areas"]}
@@ -95,7 +96,8 @@ def validate_game(game, resolver=None):
         for t in tokens:
             kind, _, val = t.partition(":")
             ok = (kind == "badge" and val in badges) or (kind == "item" and val in items) or \
-                 (kind == "field_move" and val in field_moves) or (kind == "flag" and val in flags)
+                 (kind == "field_move" and val in field_moves) or (kind == "flag" and val in flags) or \
+                 (kind == "boss" and val in boss_ids)
             check(ok, f"{ctx}: bad requirement token {t!r}")
 
     def sp(x, ctx):

@@ -648,6 +648,7 @@ class GameData(
     fun requirementLabel(req: Requirement): String = when (req.kind) {
         "item" -> itemName(req.value)
         "badge" -> badgeName(req.value)
+        "boss" -> bosses.firstOrNull { it.id == req.value }?.let { "Beat ${it.name}" } ?: prettify(req.value)
         "field_move" -> fieldMoves.firstOrNull { it.id == req.value }?.name ?: prettify(req.value)
         "flag" -> storyFlags.firstOrNull { it.id == req.value }?.name ?: prettify(req.value)
         else -> prettify(req.token)

@@ -23,6 +23,7 @@ object Gates {
         if (data.storyFlags.any { "flag:${it.id}" in run.obtained && req.token in it.implies }) return true
         return when (req.kind) {
             "badge" -> data.badges.firstOrNull { it.id == req.value }?.bossId?.let { it in run.victories } == true
+            "boss" -> req.value in run.victories
             "field_move" -> data.fieldMoves.firstOrNull { it.id == req.value }?.requires
                 ?.let { it.isNotEmpty() && it.all { r -> satisfied(r, run, data, depth + 1) } } == true
             else -> false
@@ -42,7 +43,7 @@ object Gates {
         // The National Dex gates evolutions too, so it is offered whenever the game has the flag.
         val nationalDex = Requirement(Evolutions.NATIONAL_DEX).takeIf { r -> data.storyFlags.any { "flag:${it.id}" == r.token } }
         return (used + listOfNotNull(nationalDex))
-            .filter { it.kind != "badge" && data.storyFlags.none { f -> f.unobtainable && it.token == "flag:${f.id}" } }
+            .filter { it.kind != "badge" && it.kind != "boss" && data.storyFlags.none { f -> f.unobtainable && it.token == "flag:${f.id}" } }
             .distinct()
             .sortedWith(compareBy({ listOf("item", "field_move", "flag").indexOf(it.kind) }, { it.token }))
     }

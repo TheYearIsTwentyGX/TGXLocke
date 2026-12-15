@@ -40,6 +40,7 @@ class StoryTiming private constructor(private val data: GameData) {
 
     fun position(req: Requirement): Int? = when (req.kind) {
         "badge" -> data.badges.firstOrNull { it.id == req.value }?.bossId?.let(data::boss)?.order
+        "boss" -> data.boss(req.value)?.order
         "item" -> itemPosition(req.value)
         "field_move" -> data.fieldMoves.firstOrNull { it.id == req.value }?.requires
             ?.map { position(it) ?: return null }?.maxOrNull()
