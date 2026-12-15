@@ -611,6 +611,7 @@ class HoennGameBuild:
         game = OrderedDict(**header(g, "game"))
         game.update(
             id=g, name=self.title, generation=3, region="hoenn", status=self.status, shared_data="shared/gen3", counterpart=COUNTERPART[g],
+            evil_team={"ruby": "Team Magma", "sapphire": "Team Aqua", "emerald": "Teams Magma and Aqua"}[g],
             starters=list(C.STARTERS),
             badges=[{"id": b, "num": i + 1, "name": b.capitalize() + " Badge", "leader": leaders[i],
                      "boss": next(x["id"] for x in self.bosses if x.get("badge") == b)} for i, b in enumerate(C.BADGES)],

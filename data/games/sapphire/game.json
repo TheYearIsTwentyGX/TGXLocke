@@ -9,6 +9,7 @@
 "status":"complete",
 "shared_data":"shared/gen3",
 "counterpart":"ruby",
+"evil_team":"Team Aqua",
 "starters":["treecko","torchic","mudkip"],
 "badges":[
 {"id":"stone","num":1,"name":"Stone Badge","leader":"roxanne","boss":"roxanne"},

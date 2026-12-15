@@ -76,6 +76,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `status` | string | `complete` or `preview`. The app offers only `complete` games; a `preview` game is built but not yet verified. All five Gen 3 games here are `complete` |
 | `shared_data` | string | folder under `data/` with the shared files (`shared/gen3`) |
 | `counterpart` | string or null | the paired version's game id; `null` for Emerald, which has no pair |
+| `evil_team` | string? | the villain team's name for `evil_team` boss labels; omitted means Team Rocket. Ruby: `Team Magma`, Sapphire: `Team Aqua`, Emerald: `Teams Magma and Aqua` |
 | `starters` | string[] | species ids the player can pick |
 | `badges[]` | object | `{id, num 1-8, name, leader, boss}`; `boss` is a `bosses.json` id |
 | `field_moves{}` | map | `id → {requires[], badge, hm}` |
