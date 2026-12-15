@@ -1,0 +1,12 @@
+{
+ "schema_version": 2,
+ "kind": "patch",
+ "target": "abilities",
+ "upsert": {
+  "pixilate": {
+   "num": 182,
+   "name": "Pixilate",
+   "description": "Normal-type moves become Fairy-type."
+  }
+ }
+}

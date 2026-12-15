@@ -1,0 +1,62 @@
+{
+ "schema_version": 2,
+ "kind": "patch",
+ "target": "encounters",
+ "upsert": {
+  "route1": {
+   "methods": [
+    {
+     "method": "land",
+     "requires": [],
+     "species": [
+      {
+       "species": "tinymon",
+       "rate": 60,
+       "min_level": 3,
+       "max_level": 5
+      },
+      {
+       "species": "pidgey",
+       "rate": 40,
+       "min_level": 2,
+       "max_level": 4
+      }
+     ]
+    },
+    {
+     "method": "land",
+     "requires": [],
+     "conditions": [
+      "time:night"
+     ],
+     "species": [
+      {
+       "species": "rattata",
+       "rate": 70,
+       "min_level": 3,
+       "max_level": 4
+      },
+      {
+       "species": "tinymon",
+       "rate": 30,
+       "min_level": 3,
+       "max_level": 5
+      }
+     ]
+    },
+    {
+     "method": "headbutt",
+     "requires": [],
+     "species": [
+      {
+       "species": "spearow",
+       "rate": 100,
+       "min_level": 4,
+       "max_level": 6
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

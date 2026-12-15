@@ -1,0 +1,10 @@
+{
+ "schema_version": 2,
+ "kind": "patch",
+ "target": "bosses",
+ "upsert": {
+  "brock": {
+   "enforced_level_cap": 13
+  }
+ }
+}

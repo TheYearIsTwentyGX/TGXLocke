@@ -1,0 +1,54 @@
+{
+ "schema_version": 2,
+ "kind": "patch",
+ "target": "moves",
+ "upsert": {
+  "bite": {
+   "category": "physical"
+  },
+  "fire_punch": {
+   "category": "physical"
+  },
+  "ice_punch": {
+   "category": "physical"
+  },
+  "thunder_punch": {
+   "category": "physical"
+  },
+  "shadow_ball": {
+   "category": "special"
+  },
+  "play_rough": {
+   "num": 583,
+   "name": "Play Rough",
+   "type": "fairy",
+   "category": "physical",
+   "power": 90,
+   "accuracy": 90,
+   "pp": 10,
+   "priority": 0,
+   "target": "selected",
+   "effect": "attack_down_hit",
+   "effect_chance": 10,
+   "flags": [
+    "makes_contact"
+   ],
+   "description": "The user plays rough with the foe. It may lower the foe's Attack."
+  },
+  "moonblast": {
+   "num": 585,
+   "name": "Moonblast",
+   "type": "fairy",
+   "category": "special",
+   "power": 95,
+   "accuracy": 100,
+   "pp": 15,
+   "priority": 0,
+   "target": "selected",
+   "effect": "special_attack_down_hit",
+   "effect_chance": 30,
+   "flags": [],
+   "description": "The user attacks with the power of the moon. It may lower the foe's Sp. Atk."
+  }
+ }
+}
