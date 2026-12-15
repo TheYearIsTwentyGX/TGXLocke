@@ -19,6 +19,7 @@ import com.twentygx.tgxlocke.domain.logic.WhereToFind
 import com.twentygx.tgxlocke.domain.model.BossGroup
 import com.twentygx.tgxlocke.domain.model.CategorySplit
 import com.twentygx.tgxlocke.domain.model.DamageFormula
+import com.twentygx.tgxlocke.domain.model.EncounterConditions
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.EncounterTable
@@ -171,6 +172,9 @@ class Gen2GameTest {
         val hoothoot = WhereToFind.of(gold, "hoothoot").wild.filter { it.locationId == "route_29" }
         assertEquals(listOf("Grass or cave, Night"), hoothoot.map { it.label })
         assertTrue(WhereToFind.of(gold, "heracross").wild.any { it.label == "Headbutt, Rare tree" })
+        // The picker orders a method's tables the way the day runs, the default table first.
+        val order = listOf(listOf("time:night"), listOf("time:day"), emptyList(), listOf("time:morning")).sortedBy(EncounterConditions::sortKey)
+        assertEquals(listOf(emptyList(), listOf("time:morning"), listOf("time:day"), listOf("time:night")), order)
     }
 
     @Test
