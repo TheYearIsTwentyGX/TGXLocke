@@ -69,6 +69,7 @@ object LocationReference {
         special.uncatchable -> SpecialTreatment.UNCATCHABLE
         special.type == SpecialType.ROAMER -> SpecialTreatment.ROAMER
         special.type == SpecialType.STARTER -> SpecialTreatment.STARTER
+        special.type == SpecialType.BUG_CONTEST -> SpecialTreatment.OWN_SLOT
         special.type == SpecialType.TRADE -> if (ruleset.tradesCount) SpecialTreatment.OWN_SLOT else SpecialTreatment.NOT_COUNTED
         special.type.isGiftLike && ruleset.giftsSeparate -> SpecialTreatment.OWN_SLOT
         special.type == SpecialType.STATIC && ruleset.staticsSeparate -> SpecialTreatment.OWN_SLOT

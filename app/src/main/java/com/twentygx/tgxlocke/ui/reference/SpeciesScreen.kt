@@ -401,7 +401,7 @@ private fun WhereBlock(state: RunState, species: Species, availability: com.twen
                 Column(Modifier.weight(1f).alpha(if (missing.isNotEmpty()) 0.6f else 1f)) {
                     Text(spot.locationName + (spot.areaName?.let { ", $it" } ?: ""), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "${spot.method.label}, " + if (spot.minLevel == spot.maxLevel) "Lv ${spot.minLevel}" else "Lv ${spot.minLevel}–${spot.maxLevel}",
+                        "${spot.label}, " + if (spot.minLevel == spot.maxLevel) "Lv ${spot.minLevel}" else "Lv ${spot.minLevel}–${spot.maxLevel}",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.inkMuted,
                     )

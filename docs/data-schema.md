@@ -286,8 +286,9 @@ The record carries either `species` or `species_options[]`. Each `type` adds som
 | `egg` | | Togepi egg (Water Labyrinth); hatches at Lv5 |
 | `static` | `legendary?`, `uncatchable?`, `event_only?` | Snorlax ×2, Electrode ×2 (Power Plant), Zapdos, Articuno, Moltres, Mewtwo, Hypno (Berry Forest), Marowak ghost (`uncatchable`), and the event-only Deoxys, Lugia and Ho-Oh |
 | `roamer` | `location: null`, `roam_locations[]`, `roam_areas[]`, `condition: {player_starter}` | One per starter: Bulbasaur → Entei, Charmander → Suicune, Squirtle → Raikou. Lv50, released by `flag:sevii_quest_complete`. |
-| `trade` | `requested_species`, `nickname`, `ot_name`, `ot_id`, `held_item`, `ivs{hp,atk,def,spe,spa,spd}`, `ability`, `nature` | Version-specific in-game trades |
+| `trade` | `requested_species`, `nickname`, `ot_name`, `ot_id`, `held_item`, `ivs{hp,atk,def,spe,spa,spd}`, `ability`, `nature`; in Gen 2 `dvs{atk,def,spe,spc,hp}` and `gender` instead of `ivs`, `ability` and `nature` | Version-specific in-game trades |
 | `game_corner` | `cost: {coins}` | Celadon prize Pokémon, with version-specific species, levels and prices. Requires `item:coin_case`. |
+| `bug_contest` | `species_options`, `pool[]` (`{species, rate, min_level, max_level}`) | Gen 2's Bug-Catching Contest (National Park). `pool` is the contest's own wild table; its rates sum to 100. The app always gives it its own slot, apart from National Park's wild one. |
 
 `choice_group` links mutually exclusive options: only one per group can be obtained. The app should treat each record as its own potential encounter slot and apply the user's "gifts/statics are separate encounters" setting per `type`.
 
@@ -375,6 +376,19 @@ The Hoenn games follow the same contract. `tools/data/tgxdata/hoenn.py` reads th
 - **Deoxys** has Normal Forme stats in Ruby/Sapphire and Speed Forme stats in Emerald.
 - **Sprites** come from each decomp's own graphics: pokeruby's for Ruby and Sapphire, pokeemerald's still front pics for Emerald.
 
+## Gold, Silver and Crystal
+
+The Gen 2 games are built from **pret/pokegold** (Gold and Silver, one decomp with `_GOLD`/`_SILVER` build blocks) and **pret/pokecrystal**. `tools/data/tgxdata/gen2.py` reads the asm, `gen2_curated.py` holds the hand-written facts (location order, story gates, gifts, statics, the boss list), `gen2_build.py` writes the files and `gen2_checks.py` holds the spot checks. They write `schema_version` 2 and share `shared/gen2` (17 types with Dark and Steel, the Gen 2 chart, moves, the TM/HM list and Smogon's GSC sets). Species and move ids are the same snake_case ids as Gen 3.
+
+- **Version branches.** Build-time blocks are resolved per game. pokegold also branches at run time with `checkver` (`iftrue .Silver…`); the reader keeps only the current game's side, so each game gets its own Lugia/Ho-Oh levels and Game Corner prizes.
+- **Encounters.** Grass and cave tables carry `conditions: ["time:morning"]`, `["time:day"]` and `["time:night"]` (one table without conditions when all three agree). Surfing, the three rods (fishing only where the map has water tiles; rod tables that differ by time get `time:` conditions too), Headbutt (one common table and one `["tree:rare"]` table per area, aggregated from the tree groups), Rock Smash, and the swarms (`["swarm"]`: Dunsparce, Yanma and Qwilfish in all three; Remoraid, Snubbull and Marill in Gold and Silver only) are all tables. `requires` gates them (`item:tm02` for Headbutt, `item:tm08` for Rock Smash, `field_move:surf`, the rods).
+- **Specials.** The starter; gifts (the Togepi egg, Kenya the Spearow, Eevee, Shuckle, Tyrogue, and in Crystal Dratini and the Odd Egg); statics (Sudowoodo, the Red Gyarados, Lapras, Snorlax, the Rocket HQ traps and Electrodes, Lugia, Ho-Oh, and in Crystal Suicune and the `event_only` Celebi); the roamers (Raikou, Entei, and Suicune in Gold and Silver); in-game trades; Game Corner prizes (Goldenrod and Celadon); and the Bug-Catching Contest.
+- **Bosses.** Gyms 1–8 and the Kanto gyms (`k1`–`k8`), the rival six times (`r1`–`r6`, keyed by the player's starter), the Rocket executives (Rocket HQ and the Radio Tower), the Elite Four, Lance, Red, and Eusine in Crystal (optional). Trainer Pokémon have `dvs{atk,def,spe,spc}` from their class, `iv` as their average, and `gender` from the Attack DV.
+- **Gates.** Badges, the HMs (Whirlpool and Waterfall included), the SquirtBottle (Sudowoodo), the Pass, the S.S. Ticket, the Silver and Rainbow Wings, the Card Key and Basement Key, `flag:champion` (the Kanto post-game) and `flag:expn_card`.
+- **Tutors.** Crystal's Goldenrod tutor (Flamethrower, Thunderbolt and Ice Beam) has `cost: {coins: 4000}`.
+- **Players.** Crystal's `game.json.players` lists Chris and Kris, for display; Gold and Silver have none.
+- **Sprites** are each decomp's front pics (pokegold's per-version fronts where they differ), in `shared/gen2/sprites`.
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.
@@ -388,6 +402,10 @@ Every change is additive; nothing a v1 file says changes meaning.
 - `special_encounters.json`: an unknown `type` is treated like `static`.
 - Trainer Pokémon `ability` and `nature` may be null, where a generator cannot derive them.
 - Patch files (`"kind": "patch"`) for ROM hacks: `docs/multi-gen.md`.
+- `special_encounters.json`: the `bug_contest` type and its `pool[]`; Gen 2 trades carry `dvs{}` and `gender`.
+- `trainers.json`: Gen 2 party members carry `dvs{atk,def,spe,spc}`.
+- `encounters.json`: the `tree:<kind>` condition (Headbutt trees).
+- `tutors.json`: `cost` may be `{coins}`.
 
 ## Provenance
 
@@ -430,6 +448,8 @@ Some values are **derived** by the build:
 
 **Smogon ADV sets** (`shared/gen3/sets.json`) come from the **pkmn/smogon** repository (MIT), file `data/sets/gen3.json`, pinned to a commit and sha256 in `sources.lock.json` under `smogon_sets`. This is the file `data.pkmn.cc/sets/gen3.json` serves. `fetch.py` caches it; `build.py` (`tgxdata/smogon.py`) maps Smogon's names onto our ids by normalised name, with two Gen 3 spellings aliased (Feint Attack → `faint_attack`, High Jump Kick → `hi_jump_kick`), and fails on any name it can't map. Sets are competitive (level 100, full EVs), so they are a signal for natures and movesets, not in-game advice.
 
+**Smogon GSC sets** (`shared/gen2/sets.json`) come from the same repository, file `data/sets/gen2.json`, pinned under `smogon_sets_gen2`. The 1v1 sets are left out.
+
 **Validation** comes from `tools/data/validate.py`. It checks every game's referential integrity, runs spot checks of well-known facts per game (`tgxdata/hoenn_checks.py` for Ruby, Sapphire and Emerald), and cross-checks the learnsets of 50 species (24 picked for FRLG, 26 for Hoenn, including tutor-heavy ones) against **pokemondb.net** pages, each game against its own tab, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
 
 **Sprites** are Nintendo/Game Freak artwork from the decomp's graphics, bundled for this personal, non-commercial app. Do not redistribute them commercially.
@@ -444,6 +464,11 @@ Some values are **derived** by the build:
   - Pickup is not listed for Hoenn (FRLG's `pickup` placements stay FRLG-only).
   - Shoal Cave's tide swaps two rooms' layout, not their wild tables, so the encounters apply at either tide; the tide schedule is an area note. The decomp's high-tide maps are listed as areas without wild Pokémon.
   - The nuzlocke.app importer accepts Ruby, Sapphire and Emerald saves, but its place-name mapping was written against FRLG and is untested on Hoenn saves; anything it can't map lands in the import report.
+- **Gen 2 gaps:**
+  - Gates are per location: Route 44 and 45 wait on the Glacier Badge as a stand-in for clearing the Rocket HQ, and the Kanto routes all wait on the Champion flag.
+  - Phone-call rematches, the weekday siblings, the Lucky Number and Buena's Password prizes are not modelled. The Union Cave Lapras is a plain static.
+  - Headbutt trees are aggregated per area: which trees are rare depends on the Trainer ID, so the two tables are offered side by side.
+  - Trainer genders and default moves are computed from the decomp's rules and have not been checked against an emulator.
 - **Not included:**
   - VS Seeker rematch teams
   - Trainer Tower

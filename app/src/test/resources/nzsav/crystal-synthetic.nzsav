@@ -1,0 +1,15 @@
+{"__meta":{"name":"Johto test","attempts":"1","game":"crys","id":"00000000-0000-4000-8000-000000000002","settings":"01110100NaN","created":"1796769299761","updated":"1796850460736"},
+"Starter":{"pokemon":"cyndaquil","status":1,"location":"Starter"},
+"Route 29":{"id":2,"pokemon":"hoothoot","status":1,"location":"Route 29"},
+"Route 30":{"id":4,"pokemon":"caterpie","status":5,"location":"Route 30"},
+"Sprout Tower":{"id":8,"pokemon":"gastly","status":1,"location":"Sprout Tower"},
+"Union Cave":{"id":12,"pokemon":"onix","status":1,"location":"Union Cave"},
+"National Park":{"id":20,"pokemon":"scyther","status":1,"location":"National Park"},
+"__team":["Starter","Route 29","Sprout Tower","National Park"],
+"__teams":[
+{"id":"r1","name":"Silver","group":"rival","team":[{"sprite":"cyndaquil","id":"Starter"}]},
+{"id":"1","name":"Falkner","group":"gym-leader","team":[{"sprite":"cyndaquil","id":"Starter"}]},
+{"id":"2","name":"Bugsy","group":"gym-leader","team":[{"sprite":"quilava","id":"Starter"}]},
+{"id":"3","name":"Whitney","group":"gym-leader","team":[{"sprite":"quilava","id":"Starter"}]},
+{"id":"petrel1","name":"Petrel","group":"rocket","team":[{"sprite":"quilava","id":"Starter"}]}
+]}

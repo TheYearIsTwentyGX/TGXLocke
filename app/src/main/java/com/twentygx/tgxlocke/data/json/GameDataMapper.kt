@@ -40,6 +40,7 @@ import com.twentygx.tgxlocke.domain.model.PokemonType
 import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.SetRole
 import com.twentygx.tgxlocke.domain.model.SpecialEncounter
+import com.twentygx.tgxlocke.domain.model.SpecialPoolEntry
 import com.twentygx.tgxlocke.domain.model.SpecialType
 import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.domain.model.StoryFlag
@@ -279,6 +280,7 @@ internal object GameDataMapper {
         requestedSpecies = s.requestedSpecies,
         uncatchable = s.uncatchable,
         eventOnly = s.eventOnly,
+        pool = s.pool.map { SpecialPoolEntry(it.species, it.rate, it.minLevel, it.maxLevel) },
     )
 
     private fun boss(b: BossDto, trainers: Map<String, TrainerDto>) = Boss(
