@@ -13,15 +13,6 @@ import kotlinx.serialization.Serializable
 value class GameId(val value: String) {
 }
 
-/** How far a game's data goes: `complete` is playable; `preview` is built but unverified; `coming_soon` has no data yet. */
-enum class GameStatus {
-    COMPLETE, PREVIEW, COMING_SOON;
-
-    companion object {
-        fun fromId(id: String?): GameStatus = entries.firstOrNull { it.name.equals(id, ignoreCase = true) } ?: COMPLETE
-    }
-}
-
 /** A design token the New run picker tints a game's card with (docs/design.md, "Palette"). */
 enum class GameAccent {
     LEAF, TIDE, OCHRE, BERRY, GOLD, SLATE;
@@ -32,8 +23,9 @@ enum class GameAccent {
 }
 
 /**
- * A game the app knows: from `game.json` when it has data, from `data/registry.json` when it
- * does not (then [status] is [GameStatus.COMING_SOON]). [GameData.game] is the same type.
+ * One game the app knows: an entry of the registry, [com.twentygx.tgxlocke.domain.repo.GameDataRepository.games].
+ * Mainline games and ROM hacks alike; a hack carries [hack] (its base game). A game with no data
+ * yet comes from `data/registry.json` and is [GameStatus.COMING_SOON]. [GameData.game] is the same type.
  */
 data class Game(
     val id: GameId,
@@ -42,6 +34,13 @@ data class Game(
     val region: String,
     val generation: Int,
     val status: GameStatus = GameStatus.COMPLETE,
+    /** PokeAPI-style version group id (`firered_leafgreen`, `platinum`); see [VersionGroups]. */
+    val versionGroup: String? = VersionGroups.forGame(id.value)?.id,
+    val mechanics: Mechanics = VersionGroups.mechanicsFor(versionGroup, generation),
+    /** Set for ROM hacks: the base game and provenance. */
+    val hack: HackInfo? = null,
+    /** The villain team's name for labels: "Team Rocket", "Team Galactic". */
+    val evilTeam: String = "Team Rocket",
     /** The paired version (`leafgreen` for FireRed), and its short name, for "Only in Pokémon …" notes. */
     val counterpart: GameId? = null,
     val counterpartName: String? = null,
@@ -50,6 +49,9 @@ data class Game(
     /** The game's key in a nuzlocke.app save (`fr`), from the registry. */
     val nzsav: String? = null,
 ) {
+    val isPreview: Boolean get() = status == GameStatus.PREVIEW
+    val isHack: Boolean get() = hack != null
+
     /** A run can be started in it. */
     val supported: Boolean get() = status == GameStatus.COMPLETE
 

@@ -2,7 +2,6 @@ package com.twentygx.tgxlocke.data.json
 
 import com.twentygx.tgxlocke.domain.model.Game
 import com.twentygx.tgxlocke.domain.model.GameAccent
-import com.twentygx.tgxlocke.domain.model.GameStatus
 import com.twentygx.tgxlocke.domain.model.GameCatalog
 import com.twentygx.tgxlocke.domain.model.RegistryGame
 import com.twentygx.tgxlocke.domain.model.GameData
@@ -45,9 +44,8 @@ class JsonGameDataRepository(
     /** Bundled games, read from each `games/<id>/game.json` (small) once. */
     private val bundled: List<Game> by lazy {
         source.list("games").mapNotNull { id ->
-            runCatching { decode<GameFileDto>("games/$id/game.json") }.getOrNull()?.let {
-                Game(GameId(it.id), shortName(it.name), it.region, it.generation, GameStatus.fromId(it.status), it.counterpart?.let(::GameId))
-            }
+            runCatching { decode<GameFileDto>("games/$id/game.json") }.getOrNull()
+                ?.let { runCatching { GameDataMapper.game(it) }.getOrNull() }
         }
     }
 

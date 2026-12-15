@@ -1,6 +1,16 @@
 package com.twentygx.tgxlocke.data.json
 
 import com.twentygx.tgxlocke.domain.model.Area
+import com.twentygx.tgxlocke.domain.model.Breeding
+import com.twentygx.tgxlocke.domain.model.CategorySplit
+import com.twentygx.tgxlocke.domain.model.DamageFormula
+import com.twentygx.tgxlocke.domain.model.GameStatus
+import com.twentygx.tgxlocke.domain.model.HackInfo
+import com.twentygx.tgxlocke.domain.model.Mechanics
+import com.twentygx.tgxlocke.domain.model.Stat
+import com.twentygx.tgxlocke.domain.model.StatModel
+import com.twentygx.tgxlocke.domain.model.TypeChartEra
+import com.twentygx.tgxlocke.domain.model.VersionGroups
 import com.twentygx.tgxlocke.domain.model.Badge
 import com.twentygx.tgxlocke.domain.model.BaseStats
 import com.twentygx.tgxlocke.domain.model.Boss
@@ -78,10 +88,7 @@ internal object GameDataMapper {
         val trainers = f.trainers.trainers.associateBy { it.id }
 
         return GameData(
-            game = Game(
-                GameId(g.id), shortName(g.name), g.region, g.generation, GameStatus.fromId(g.status),
-                g.counterpart?.let(::GameId), g.counterpart?.let { names[it] ?: GameData.prettify(it) },
-            ),
+            game = game(g).copy(counterpartName = g.counterpart?.let { names[it] ?: GameData.prettify(it) }),
             species = f.species.species.map(::species),
             moves = moves,
             learnsets = f.learnsets.learnsets.mapValues { (_, l) -> learnset(l, machines) },
@@ -103,6 +110,47 @@ internal object GameDataMapper {
             abilityDescriptions = f.abilities.abilities.mapNotNull { a -> a.description?.let { a.id to it } }.toMap(),
             trainers = f.trainers.trainers.mapNotNull(::trainerInfo),
             competitiveSets = f.sets.species.mapValues { (id, sets) -> sets.map { competitiveSet(it, id) } },
+        )
+    }
+
+    /** The registry entry for a `game.json`: status, version group and resolved mechanics. */
+    fun game(g: GameFileDto): Game {
+        val versionGroup = g.versionGroup ?: VersionGroups.forGame(g.id)?.id
+            ?: g.hack?.base?.let { VersionGroups.forGame(it)?.id }
+        val defaults = VersionGroups.mechanicsFor(versionGroup, g.generation)
+        return Game(
+            id = GameId(g.id),
+            name = shortName(g.name),
+            region = g.region,
+            generation = g.generation,
+            status = enumOf<GameStatus>(g.status, "game ${g.id}"),
+            versionGroup = versionGroup,
+            mechanics = g.mechanics?.let { mechanics(defaults, it, g.id) } ?: defaults,
+            hack = g.hack?.let { HackInfo(GameId(it.base), it.version, it.url, it.credits) },
+            evilTeam = g.evilTeam ?: "Team Rocket",
+            counterpart = g.counterpart?.let(::GameId),
+        )
+    }
+
+    /** Applies a `mechanics` block over [base]: each field present replaces the default. */
+    fun mechanics(base: Mechanics, m: MechanicsDto, where: String): Mechanics {
+        val at = "mechanics of $where"
+        return base.copy(
+            statModel = m.statModel?.let { enumOf<StatModel>(it, at) } ?: base.statModel,
+            abilities = m.abilities ?: base.abilities,
+            natures = m.natures ?: base.natures,
+            genders = m.genders ?: base.genders,
+            heldItems = m.heldItems ?: base.heldItems,
+            categorySplit = m.categorySplit?.let { enumOf<CategorySplit>(it, at) } ?: base.categorySplit,
+            typeChart = m.typeChart?.let { enumOf<TypeChartEra>(it, at) } ?: base.typeChart,
+            damageFormula = m.damageFormula?.let { enumOf<DamageFormula>(it, at) } ?: base.damageFormula,
+            critMultiplier = m.critMultiplier ?: base.critMultiplier,
+            maxEv = m.maxEv ?: base.maxEv,
+            badgeBoosts = m.badgeBoosts?.mapKeys { (stat, _) -> Stat.fromId(stat) ?: throw GameDataException("Unknown stat $stat in $at") }
+                ?: base.badgeBoosts,
+            encounterConditions = m.encounterConditions?.toSet() ?: base.encounterConditions,
+            smogonGen = m.smogonGen ?: base.smogonGen,
+            breeding = m.breeding?.let { Breeding(it.location, it.label, it.requires.map(::Requirement)) } ?: base.breeding,
         )
     }
 
