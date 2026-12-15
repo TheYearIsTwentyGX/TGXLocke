@@ -1,6 +1,6 @@
 # TGXLocke
 
-A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. LeafGreen, FireRed, Ruby, Sapphire, Emerald, Gold, Silver and Crystal are complete. Platinum is a preview (`docs/multi-gen.md`): bundled only with `-Ptgx.games=…,platinum`. Everything game-specific is keyed by game id, so other games slot in without changing the run model.
+A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. LeafGreen, FireRed, Ruby, Sapphire, Emerald, Gold, Silver and Crystal are complete. So are two Emerald ROM hacks, Emerald Imperium and Inclement Emerald, each with a difficulty variant (overlays on Emerald, built from the hacks' source by `tools/data/tgxdata/hack_build.py`). Platinum is a preview (`docs/multi-gen.md`): bundled only with `-Ptgx.games=…,platinum`. Everything game-specific is keyed by game id, so other games slot in without changing the run model.
 
 ## Build
 
@@ -27,7 +27,7 @@ Everything lives in the `:app` module, `com.twentygx.tgxlocke`:
 - `data/json`: the JSON-backed `GameDataRepository`. `JsonGameDataRepository` decodes the bundled `data/` files (DTOs in `Dtos.kt`), and `GameDataMapper` maps them onto the domain models. The Gradle task `bundleGameData` copies `data/games/<id>` and `data/shared` into generated assets, so `data/` stays the only checked-in copy. It bundles every game under `data/games/` whose `game.json` says `complete` (the Gen 3 and Gen 2 games) plus `data/registry.json`; pass `-Ptgx.games=…` to choose. Sprites live once per generation in `data/shared/gen<N>/sprites/` (content-addressed, see `docs/data-schema.md`), so `shared/**` carries every game's sprites.
 - Tests load the real JSON from the repo's `data/` folder. The fixture is `data` in `app/src/test/.../domain/Fixtures.kt`. There is no fake slice.
 - `domain/model/GameCatalog.kt`: the one game list. `GameDataRepository.games()` joins the hand-maintained `data/registry.json` with each bundled `game.json`; a `Game` has a `status` (`COMPLETE`, `PREVIEW`, `COMING_SOON`), an accent token and its nuzlocke.app key. The New run picker (`ui/runs/GamePicker.kt`) groups it by generation. Never name a game in code or UI strings: use `data.game.name` or `Game.nameOf`.
-- `data/json/OverlayResolver.kt`: ROM hacks are a base game plus patch files (`hack.base`, `patches`); the resolver merges them before decoding, and `tools/data/tgxdata/overlay.py` mirrors it for `validate.py`. Test fixture: `app/src/test/resources/fixtures/games/tiny_hack` (`HackFixtures.kt`).
+- `data/json/OverlayResolver.kt`: ROM hacks are a base game plus patch files (`hack.base`, `patches`); the resolver merges them before decoding, and `tools/data/tgxdata/overlay.py` mirrors it for `validate.py`. Test fixture: `app/src/test/resources/fixtures/games/tiny_hack` (`HackFixtures.kt`). The real hacks are tested in `EmeraldHacksTest`.
 - `data/store`: the DataStore-backed `RunRepository`. See `docs/architecture.md`.
 - `di/AppContainer.kt`: manual DI. Swap the game data source here.
 - `ui/`: Compose screens by feature (`route`, `party`, `bosses`, `reference`, `runs`, `settings`, `sheets`), plus `components` and `theme`. `reference` holds the Dex tab, Pokémon and place screens.

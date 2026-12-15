@@ -50,6 +50,7 @@ object NzsavImport {
         "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"),
         "fr" to GameId("firered"), "lg" to GameId("leafgreen"),
         "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"),
+        "incem" to GameId("inclement_emerald"),
     )
 
     /** True when [text] looks like a nuzlocke.app save rather than a TGXLocke export. */
@@ -234,12 +235,16 @@ object NzsavImport {
 
     /**
      * nuzlocke.app's boss ids. A boss whose data names its id ([com.twentygx.tgxlocke.domain.model.Boss.nzsav],
-     * the Hoenn games) matches that. Otherwise the FRLG rule: gyms by badge number, rivals
+     * the Hoenn games) matches that; a rival id split by player character (`r1b` Brendan, `r1m`
+     * May, in a ROM hack's list) matches the one boss `r1`, whose variants differ by player. Otherwise the FRLG rule: gyms by badge number, rivals
      * `r1`–`r7` in story order, Team Rocket `g1`/`g2`, the Elite Four `e1`–`e4` and the Champion `c`.
      */
     internal fun bossId(saveId: String, data: GameData): String? {
         data.bosses.firstOrNull { it.nzsav == saveId }?.let { return it.id }
-        if (data.bosses.any { it.nzsav != null }) return null
+        if (data.bosses.any { it.nzsav != null }) {
+            val byPlayer = Regex("(r\\d+)[bm]").matchEntire(saveId) ?: return null
+            return data.bosses.firstOrNull { it.nzsav == byPlayer.groupValues[1] }?.id
+        }
         saveId.toIntOrNull()?.let { n -> return data.badges.firstOrNull { it.num == n }?.bossId }
         val story = data.bosses.filter { !it.rematch && !it.postgame }
         fun nth(group: BossGroup, n: Int?) =

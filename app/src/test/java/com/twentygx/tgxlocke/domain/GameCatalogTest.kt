@@ -7,6 +7,7 @@ import com.twentygx.tgxlocke.domain.model.GameAccent
 import com.twentygx.tgxlocke.domain.model.GameCatalog
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.GameStatus
+import com.twentygx.tgxlocke.domain.model.HackInfo
 import com.twentygx.tgxlocke.domain.model.RegistryGame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -81,9 +82,28 @@ class GameCatalogTest {
         catalog.filter { it.id.value !in withData }.forEach { assertEquals(it.id.value, GameStatus.COMING_SOON, it.status) }
         // Every bundled game is in the catalog; the picker groups put the supported generations first, oldest first.
         assertTrue(withData.all { it in byId })
-        assertEquals(listOf(2, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
-        // Every generation in the picker has at least one game and a title.
-        assertTrue(GameCatalog.groups(catalog).all { it.games.isNotEmpty() && it.title.startsWith("Generation ") })
+        assertEquals(listOf(2, 3, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
+        // Every group in the picker has at least one game and a title; the hacks have one group, after the playable generations.
+        val groups = GameCatalog.groups(catalog)
+        assertTrue(groups.all { it.games.isNotEmpty() && (it.title.startsWith("Generation ") || it.hacks) })
+        val hacks = groups.single { it.hacks }
+        assertEquals("ROM hacks", hacks.title)
+        assertEquals(setOf("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict"), hacks.games.map { it.id.value }.toSet())
+        assertTrue(hacks.games.all { it.supported && it.hackOfName == byId.getValue("emerald").name })
+        assertEquals("incem", byId.getValue("inclement_emerald").nzsav)
+        assertTrue(groups.indexOf(hacks) > groups.indexOfLast { !it.hacks && it.hasSupported })
+    }
+
+    @Test
+    fun `ROM hacks get their own group, named after the original game under any variant`() {
+        val emerald = game("emerald", 3)
+        val hack = game("hack", 3).copy(hack = HackInfo(GameId("emerald")))
+        val hard = game("hack_hard", 3).copy(hack = HackInfo(GameId("hack")))
+        val catalog = GameCatalog.build(listOf(reg("emerald", 3), reg("red", 1)), listOf(emerald, hack, hard))
+        val groups = GameCatalog.groups(catalog)
+        assertEquals(listOf("Generation III", "ROM hacks", "Generation I"), groups.map { it.title })
+        assertEquals(listOf("Emerald", "Emerald"), groups[1].games.map { it.hackOfName })
+        assertEquals(null, catalog.first { it.id.value == "emerald" }.hackOfName)
     }
 
     @Test
@@ -93,6 +113,7 @@ class GameCatalogTest {
             mapOf(
                 "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen,
                 "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"),
+                "incem" to GameId("inclement_emerald"),
             ),
             keys,
         )

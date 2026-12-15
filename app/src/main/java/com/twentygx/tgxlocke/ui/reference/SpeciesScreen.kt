@@ -168,7 +168,7 @@ fun SpeciesContent(
                             val isNext = next != null && m.level == next.level && m.moveId == next.moveId
                             MoveRow(
                                 m.moveId, data,
-                                lead = m.level.toString(),
+                                lead = m.label,
                                 leadStrong = isNext,
                                 dimmed = known,
                                 note = if (isNext) "Next move" else null,
@@ -308,7 +308,7 @@ private fun BestNaturesBlock(data: GameData, species: Species) {
                     }
                 }
             }
-            notes.distinct().forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkMuted) }
+            (notes.distinct() + listOfNotNull(NatureGrades.noSetsNote(data))).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkMuted) }
         }
     }
 }
