@@ -83,6 +83,7 @@ def validate_game(game, resolver=None):
     placements = f("item_locations", "item_locations", [])
     trainers = {t["id"]: t for t in f("trainers", "trainers")}
     bosses = f("bosses", "bosses")
+    boss_ids = {b["id"] for b in bosses}
     tutors = f("tutors", "tutors", [])
     loc_ids = {l["id"] for l in locs}
     area_ids = {a["id"] for l in locs for a in l["areas"]}
@@ -95,7 +96,8 @@ def validate_game(game, resolver=None):
         for t in tokens:
             kind, _, val = t.partition(":")
             ok = (kind == "badge" and val in badges) or (kind == "item" and val in items) or \
-                 (kind == "field_move" and val in field_moves) or (kind == "flag" and val in flags)
+                 (kind == "field_move" and val in field_moves) or (kind == "flag" and val in flags) or \
+                 (kind == "boss" and val in boss_ids)
             check(ok, f"{ctx}: bad requirement token {t!r}")
 
     def sp(x, ctx):
@@ -279,7 +281,7 @@ def validate_game(game, resolver=None):
         err(f"{shared}/sets.json missing")
 
     return dict(g=g, species=species, learn=learn, enc=enc, special=special, placements=placements,
-                trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs, items=items,
+                trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs, items=items, machines=machines,
                 sets=(sets_doc or {}).get("species", {}),
                 hack=[i for i, _ in r.layers[:-1]] if r.is_hack else None)
 
@@ -460,7 +462,8 @@ def norm(slug):
 
 
 POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen", "ruby": "Ruby/Sapphire",
-                 "sapphire": "Ruby/Sapphire", "emerald": "Emerald", "gold": "Gold/Silver", "silver": "Gold/Silver", "crystal": "Crystal"}
+                 "sapphire": "Ruby/Sapphire", "emerald": "Emerald", "gold": "Gold/Silver", "silver": "Gold/Silver", "crystal": "Crystal",
+                 "platinum": "Platinum"}
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):

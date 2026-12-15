@@ -35,6 +35,11 @@ POKEMONDB_SAMPLE_GEN2 = ["chikorita", "cyndaquil", "totodile", "sentret", "hooth
                          "dunsparce", "gligar", "snubbull", "qwilfish", "heracross", "sneasel", "teddiursa", "larvitar",
                          "pikachu", "gengar", "dratini", "eevee", "lugia", "ho-oh"]
 
+# Species whose Platinum learnsets validate.py compares with pokemondb.net's /moves/4 pages (Platinum tab).
+POKEMONDB_SAMPLE_GEN4 = ["turtwig", "chimchar", "piplup", "starly", "bidoof", "kricketot", "shinx", "budew", "cranidos", "shieldon",
+                         "combee", "pachirisu", "buizel", "cherubi", "drifloon", "buneary", "glameow", "stunky", "bronzor", "gible",
+                         "riolu", "hippopotas", "skorupi", "croagunk", "snover", "eevee", "gastly", "geodude", "magikarp", "togepi"]
+
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -96,7 +101,7 @@ def fetch_smogon(lock, allow_mismatch, key="smogon_sets"):
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2]:
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4]:
         f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue

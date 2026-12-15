@@ -45,6 +45,7 @@ import com.twentygx.tgxlocke.ui.calc.DamageCalcPanel
 import com.twentygx.tgxlocke.ui.components.PillSegments
 import com.twentygx.tgxlocke.ui.party.PokemonContent
 import com.twentygx.tgxlocke.ui.sheets.EncounterSheet
+import com.twentygx.tgxlocke.ui.settings.RulesetEditor
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.TgxLockeTheme
 import org.junit.Assume.assumeTrue
@@ -60,7 +61,7 @@ import java.io.File
  * The screens under other generations' rules (docs/multi-gen.md). `gen2-*` renders LeafGreen's data
  * under Crystal's mechanics: no natures or abilities, DVs and stat exp. `hack-*` renders the synthetic
  * ROM hack (fixtures/games/tiny_hack): Fairy in the chart and the per-move split. `platinum-*` renders
- * the Platinum preview (data/games/platinum): time-of-day tables, Barry by starter, Gen 4 evolutions.
+ * Platinum (data/games/platinum): time-of-day tables, honey trees, the radar and dual-slot toggle, Barry by starter, Gen 4 evolutions.
  * `emerald-imperium-*` renders a real ROM hack (data/games/emerald_imperium). Skipped unless
  * Gradle runs with -Pscreenshots.
  */
@@ -139,6 +140,10 @@ class MultiGenScreenshotTest {
     private fun ptRoute(dark: Boolean) = pt("route", dark) { RouteTab(it, vm, PaddingValues(), actions) }
     private fun ptBosses(dark: Boolean) = pt("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
     private fun ptLocation(dark: Boolean) = pt("location-route-201", dark) { LocationContent(it, "route_201", {}, noop) }
+    private fun ptMarsh(dark: Boolean) = pt("location-honey-trees", dark) { LocationContent(it, "floaroma_meadow", {}, noop) }
+    private fun ptRuleset(dark: Boolean) = pt("ruleset", dark) {
+        RulesetEditor(it.run.ruleset.copy(radarAndDualSlot = true), {}, offerRadarAndDualSlot = it.data.game.mechanics.hasOptInConditions)
+    }
     private fun ptEevee(dark: Boolean) = pt("species-eevee", dark) { SpeciesContent(it, "eevee", null, {}, noop) }
 
     /** A fresh Emerald Imperium run, Turtwig chosen: the hack's own Luxray (Electric/Dark), graded without Smogon. */
@@ -156,6 +161,10 @@ class MultiGenScreenshotTest {
     @Test fun platinumBossesDark() = ptBosses(true)
     @Test fun platinumLocationLight() = ptLocation(false)
     @Test fun platinumLocationDark() = ptLocation(true)
+    @Test fun platinumMarshLight() = ptMarsh(false)
+    @Test fun platinumMarshDark() = ptMarsh(true)
+    @Test fun platinumRulesetLight() = ptRuleset(false)
+    @Test fun platinumRulesetDark() = ptRuleset(true)
     @Test fun platinumEeveeLight() = ptEevee(false)
     @Test fun platinumEeveeDark() = ptEevee(true)
     @Test fun imperiumLuxrayLight() = imperiumLuxray(false)

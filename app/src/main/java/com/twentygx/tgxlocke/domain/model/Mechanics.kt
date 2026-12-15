@@ -34,6 +34,9 @@ data class Mechanics(
     /** Where breeding (and so egg moves) first becomes possible; null when the game has no breeding. */
     val breeding: Breeding? = null,
 ) {
+    /** The game has Poké Radar or dual-slot tables, which a ruleset may opt into ([Ruleset.radarAndDualSlot]). */
+    val hasOptInConditions: Boolean get() = "radar" in encounterConditions || "dual_slot" in encounterConditions
+
     /** Physical or special, as this game decides it: by the move's type up to Gen 3, per move from Gen 4. */
     fun categoryOf(move: Move): MoveCategory = when {
         move.category == MoveCategory.STATUS -> MoveCategory.STATUS

@@ -25,7 +25,7 @@ import com.twentygx.tgxlocke.ui.theme.LockeShapes
  * toggle relabels the ruleset (it stays "Nuzlocke" only while it matches Nuzlocke).
  */
 @Composable
-fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier) {
+fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier, offerRadarAndDualSlot: Boolean = false) {
     fun edit(t: Ruleset.() -> Ruleset) = onChange(ruleset.edit(t))
     Column(modifier) {
         ChoiceRow(
@@ -48,6 +48,12 @@ fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modif
         ToggleRow("Static encounters are separate", ruleset.staticsSeparate, { edit { copy(staticsSeparate = it) } }, detail = "Snorlax, the legendary birds and similar.")
         ToggleRow("In-game trades count", ruleset.tradesCount, { edit { copy(tradesCount = it) } }, detail = "On: each trade gets its own slot.")
         ToggleRow("One encounter per fishing rod", ruleset.fishingPerRod, { edit { copy(fishingPerRod = it) } })
+        if (offerRadarAndDualSlot) {
+            ToggleRow(
+                "Poké Radar and dual-slot encounters", ruleset.radarAndDualSlot, { edit { copy(radarAndDualSlot = it) } },
+                detail = "On: species from the Poké Radar and from a Game Boy Advance game in the DS count as a place's encounter.",
+            )
+        }
         ChoiceRow(
             "Floors and areas", SubAreaMode.entries, ruleset.subAreas, { it.label }, { edit { copy(subAreas = it) } },
             detail = "Mt. Moon floors, Safari Zone areas and the like. Override per place in Run settings.",

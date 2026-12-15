@@ -1,6 +1,8 @@
 package com.twentygx.tgxlocke.domain.logic
 
+import com.twentygx.tgxlocke.domain.model.Area
 import com.twentygx.tgxlocke.domain.model.DupesMode
+import com.twentygx.tgxlocke.domain.model.EncounterConditions
 import com.twentygx.tgxlocke.domain.model.EncounterTable
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameData
@@ -8,6 +10,7 @@ import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.Run
 import com.twentygx.tgxlocke.domain.model.Species
+import com.twentygx.tgxlocke.domain.model.WildEncounter
 
 /**
  * Whether the player has met a gate. Tokens the player marked are met; badges are also
@@ -23,6 +26,7 @@ object Gates {
         if (data.storyFlags.any { "flag:${it.id}" in run.obtained && req.token in it.implies }) return true
         return when (req.kind) {
             "badge" -> data.badges.firstOrNull { it.id == req.value }?.bossId?.let { it in run.victories } == true
+            "boss" -> req.value in run.victories
             "field_move" -> data.fieldMoves.firstOrNull { it.id == req.value }?.requires
                 ?.let { it.isNotEmpty() && it.all { r -> satisfied(r, run, data, depth + 1) } } == true
             else -> false
@@ -42,10 +46,18 @@ object Gates {
         // The National Dex gates evolutions too, so it is offered whenever the game has the flag.
         val nationalDex = Requirement(Evolutions.NATIONAL_DEX).takeIf { r -> data.storyFlags.any { "flag:${it.id}" == r.token } }
         return (used + listOfNotNull(nationalDex))
-            .filter { it.kind != "badge" && data.storyFlags.none { f -> f.unobtainable && it.token == "flag:${f.id}" } }
+            .filter { it.kind != "badge" && it.kind != "boss" && data.storyFlags.none { f -> f.unobtainable && it.token == "flag:${f.id}" } }
             .distinct()
             .sortedWith(compareBy({ listOf("item", "field_move", "flag").indexOf(it.kind) }, { it.token }))
     }
+}
+
+/** The wild tables a run counts: Poké Radar and dual-slot tables only when the ruleset opts in. */
+object WildTables {
+    fun counts(w: WildEncounter, ruleset: Ruleset): Boolean =
+        ruleset.radarAndDualSlot || w.conditions.none(EncounterConditions::isOptIn)
+
+    fun of(area: Area, ruleset: Ruleset): List<WildEncounter> = area.wild.filter { counts(it, ruleset) }
 }
 
 /** The dupes clause: matched by evolution family, as nuzlocke.app does. */

@@ -12,7 +12,7 @@ Kanto builds write theirs:
   human context; the map scripts for the HM gifts and field-move badges (``src/field_move_tasks.c``).
 """
 
-REGION_NAMES = {"sinnoh": "Sinnoh", "battle_zone": "Battle Zone"}
+REGION_NAMES = {"sinnoh": "Sinnoh", "battle_zone": "Battle Zone", "event": "Event"}
 
 PLAYERS = [{"id": "lucas", "name": "Lucas", "gender": "male"}, {"id": "dawn", "name": "Dawn", "gender": "female"}]
 STARTERS = ["turtwig", "chimchar", "piplup"]
@@ -36,6 +36,8 @@ STORY_FLAGS = [
      "description": "Professor Oak upgrades the Pokédex after the Hall of Fame once all 210 Sinnoh Pokédex species are seen. "
                     "It turns on swarms, the dual-slot tables (a Gen 3 cartridge in the DS) and the Battle Zone ferry.",
      "implies": ["flag:champion"]},
+    {"id": "event", "name": "Event item", "unobtainable": True,
+     "description": "A Mystery Gift key item (Member Card, Oak's Letter, Azure Flute) that normal play cannot obtain."},
 ]
 
 # Encounter methods and what each needs everywhere (rods are key items; surf is the field move).
@@ -45,7 +47,13 @@ METHOD_REQUIRES = {
     "old_rod": ["item:old_rod"],
     "good_rod": ["item:good_rod"],
     "super_rod": ["item:super_rod"],
+    "honey_tree": [],
 }
+
+# Honey trees: per-slot rates within a group (GetTreeEncounterSlot, src/overlay005/honey_tree.c).
+HONEY_SLOT_RATES = [40, 20, 20, 10, 5, 5]
+GREAT_MARSH_MAPS = [f"great_marsh_{i}" for i in range(1, 7)]
+FEEBAS_MAP = "mt_coronet_b1f"  # MapHeader_HasFeebasTiles, src/map_header.c
 
 # The base table is morning; day and night replace land slots 2 and 3 (src/wild_encounters.c).
 TIME_SLOTS = (2, 3)
@@ -59,6 +67,13 @@ DUAL_SLOT_GAMES = ("ruby", "sapphire", "emerald", "firered", "leafgreen")
 # (default: the first group's name). A boss's "gym" names the map it is fought on.
 B = lambda n: f"badge:{n}"  # noqa: E731
 FM = lambda n: f"field_move:{n}"  # noqa: E731
+BOSS = lambda n: f"boss:{n}"  # noqa: E731  beaten that boss: Team Galactic's story events
+
+# Galactic gates, from the map scripts: the Route 205 grunts leave once Mars is beaten at Valley
+# Windworks (valley_windworks_building: SetFlag FLAG_HIDE_ROUTE_205_SOUTH_GRUNTS); Cycling Road
+# (Route 206) needs the Bicycle, which the Cycle Shop gives after Jupiter leaves the Eterna building;
+# Spear Pillar opens after Galactic HQ, the Distortion World after Spear Pillar.
+WINDWORKS = BOSS("mars_valley_windworks")
 
 LOCATIONS = [
     ("twinleaf_town", ["TwinleafTown"], "sinnoh", [], "town", {}),
@@ -77,14 +92,14 @@ LOCATIONS = [
     ("floaroma_town", ["FloaromaTown", "FlowerShop"], "sinnoh", [B("coal")], "town", {}),
     ("floaroma_meadow", ["FloaromaMeadow"], "sinnoh", [B("coal")], "route", {}),
     ("valley_windworks", ["ValleyWindworks"], "sinnoh", [B("coal")], "building", {}),
-    ("route_205", ["Route205"], "sinnoh", [B("coal")], "route", {}),
-    ("eterna_forest", ["EternaForest"], "sinnoh", [B("coal")], "forest", {}),
-    ("eterna_city", ["EternaCity", "TeamGalacticEternaBuilding", "CycleShop"], "sinnoh", [B("coal")], "city", {}),
+    ("route_205", ["Route205"], "sinnoh", [B("coal")], "route", {"area_requires": {"route_205_north": [WINDWORKS]}}),
+    ("eterna_forest", ["EternaForest"], "sinnoh", [B("coal"), WINDWORKS], "forest", {}),
+    ("eterna_city", ["EternaCity", "TeamGalacticEternaBuilding", "CycleShop"], "sinnoh", [B("coal"), WINDWORKS], "city", {}),
     ("old_chateau", ["OldChateau"], "sinnoh", [B("forest"), FM("cut")], "building", {}),
-    ("route_211", ["Route211"], "sinnoh", [B("coal")], "route", {"area_requires": {"route_211_east": [FM("strength")]}}),
-    ("route_206", ["Route206"], "sinnoh", [B("forest")], "route", {}),
-    ("wayward_cave", ["WaywardCave"], "sinnoh", [B("forest")], "cave", {}),
-    ("route_207", ["Route207"], "sinnoh", [B("forest")], "route", {}),
+    ("route_211", ["Route211"], "sinnoh", [B("coal"), WINDWORKS], "route", {"area_requires": {"route_211_east": [FM("strength")]}}),
+    ("route_206", ["Route206"], "sinnoh", [B("forest"), "item:bicycle"], "route", {}),
+    ("wayward_cave", ["WaywardCave"], "sinnoh", [B("forest"), "item:bicycle"], "cave", {}),
+    ("route_207", ["Route207"], "sinnoh", [B("forest"), "item:bicycle"], "route", {}),
     ("mt_coronet", ["MtCoronet"], "sinnoh", [B("forest")], "cave",
      {"area_requires": {"mt_coronet_b1f": [FM("surf")], "mt_coronet_1f_north_room_1": [FM("strength")],
                         "mt_coronet_1f_north_room_2": [FM("strength")], "mt_coronet_outside_north": [FM("strength")],
@@ -122,8 +137,8 @@ LOCATIONS = [
     ("snowpoint_city", ["SnowpointCity"], "sinnoh", [B("mine")], "city", {}),
     ("lake_acuity", ["LakeAcuity", "AcuityCavern"], "sinnoh", [B("icicle")], "route", {}),
     ("galactic_hq", ["GalacticHQ"], "sinnoh", [B("icicle")], "building", {}),
-    ("spear_pillar", ["SpearPillar"], "sinnoh", [B("icicle"), FM("strength")], "building", {}),
-    ("distortion_world", ["DistortionWorld"], "sinnoh", [B("icicle")], "event", {}),
+    ("spear_pillar", ["SpearPillar"], "sinnoh", [B("icicle"), FM("strength"), BOSS("cyrus_galactic_hq")], "building", {}),
+    ("distortion_world", ["DistortionWorld"], "sinnoh", [B("icicle"), BOSS("jupiter_spear_pillar")], "event", {}),
     ("route_222", ["Route222"], "sinnoh", [B("icicle")], "route", {}),
     ("sunyshore_city", ["SunyshoreCity", "SunyshoreMarket", "VistaLighthouse"], "sinnoh", [B("icicle")], "city", {}),
     ("route_223", ["Route223"], "sinnoh", [B("beacon"), FM("surf"), FM("waterfall")], "sea", {}),
@@ -136,7 +151,7 @@ LOCATIONS = [
     # After the Hall of Fame.
     ("sendoff_spring", ["SpringPath", "SendoffSpring", "TurnbackCave"], "sinnoh", ["flag:champion", FM("rock_climb")], "cave",
      {"postgame": True, "name": "Sendoff Spring"}),
-    ("snowpoint_temple", ["SnowpointTemple"], "sinnoh", ["flag:champion"], "cave", {"postgame": True}),
+    ("snowpoint_temple", ["SnowpointTemple"], "sinnoh", ["flag:national_dex"], "cave", {"postgame": True}),
     ("route_224", ["Route224"], "sinnoh", ["flag:champion", FM("surf")], "route", {"postgame": True}),
     ("fight_area", ["FightArea", "BattleFrontier", "BattleTower", "BattleFactory", "BattleHall", "BattleCastle", "BattleArcade"],
      "battle_zone", ["flag:national_dex"], "city", {"postgame": True}),
@@ -151,10 +166,14 @@ LOCATIONS = [
     ("survival_area", ["SurvivalArea", "Battleground"], "battle_zone", ["flag:national_dex"], "town", {"postgame": True}),
     ("fullmoon_island", ["FullmoonIsland"], "sinnoh", ["flag:champion"], "event", {"postgame": True}),
     ("iron_ruins", ["IronRuins", "IcebergRuins", "RockPeakRuins"], "sinnoh", ["flag:national_dex"], "event", {"postgame": True}),
+    # Mystery Gift islands: the Member Card, Oak's Letter and Azure Flute were event-only.
+    ("newmoon_island", ["NewmoonIsland"], "event", ["flag:event"], "event", {"postgame": True}),
+    ("flower_paradise", ["FlowerParadise"], "event", ["flag:event"], "event", {"postgame": True}),
+    ("hall_of_origin", ["HallOfOrigin"], "event", ["flag:event"], "event", {"postgame": True}),
 ]
 
 # locationName groups no run visits as a place: link rooms, unused maps, event islands.
-EXCLUDED_GROUPS = {"MysteryZone", "BattlePark", "HallOfOrigin", "NewmoonIsland", "FlowerParadise", "ForeignBuilding",
+EXCLUDED_GROUPS = {"MysteryZone", "BattlePark", "ForeignBuilding",
                    "PalPark", "RotomsRoom"}
 
 # Bosses in story order: (id, name, kind, location, trainer or [(starter, trainer)], extra).
@@ -225,9 +244,9 @@ STATICS = [
     {"id": "static_rotom", "name": "Rotom", "map": "old_chateau_back_middle_west_room", "species": "rotom",
      "requires": ["flag:national_dex"], "notes": "The TV in the Old Chateau, at night, after the National Pokédex."},
     {"id": "static_azelf", "name": "Azelf", "map": "valor_cavern", "species": "azelf", "legendary": True,
-     "notes": "Valor Cavern at Lake Valor, after the Distortion World."},
+     "requires": [BOSS("cyrus_distortion_world")], "notes": "Valor Cavern at Lake Valor, after the Distortion World."},
     {"id": "static_uxie", "name": "Uxie", "map": "acuity_cavern", "species": "uxie", "legendary": True,
-     "notes": "Acuity Cavern at Lake Acuity, after the Distortion World."},
+     "requires": [BOSS("cyrus_distortion_world")], "notes": "Acuity Cavern at Lake Acuity, after the Distortion World."},
     {"id": "static_giratina_turnback", "name": "Giratina (Turnback Cave)", "map": "turnback_cave_giratina_room", "species": "giratina",
      "legendary": True, "notes": "Only if Giratina fainted or fled in the Distortion World: it returns here after the Hall of Fame."},
     {"id": "static_regigigas", "name": "Regigigas", "map": "snowpoint_temple_b5f", "species": "regigigas", "legendary": True,
@@ -240,6 +259,41 @@ STATICS = [
      "notes": "Rock Peak Ruins on Route 228, opened by Regigigas in the party."},
     {"id": "static_giratina", "name": "Giratina (Origin Forme)", "map": "distortion_world_giratina_room", "species": "giratina",
      "legendary": True, "notes": "The Distortion World before Cyrus; if it faints, it returns after the Hall of Fame at Turnback Cave."},
+    {"id": "static_darkrai", "name": "Darkrai", "map": "newmoon_island_forest", "species": "darkrai", "legendary": True, "event_only": True,
+     "notes": "Newmoon Island, reached with the Member Card from a Mystery Gift event."},
+    {"id": "static_shaymin", "name": "Shaymin", "map": "flower_paradise", "species": "shaymin", "legendary": True, "event_only": True,
+     "notes": "Flower Paradise, opened by Oak's Letter from a Mystery Gift event."},
+    {"id": "static_arceus", "name": "Arceus", "map": "hall_of_origin", "species": "arceus", "legendary": True, "event_only": True,
+     "notes": "The Hall of Origin, reached with the Azure Flute from an event."},
+]
+
+# Roamers (src/roaming_pokemon.c RoamingPokemon_ActivateSlot gives species and level; the routes are
+# its RI_* map table). Darkrai's slot is a Diamond and Pearl leftover that Platinum never activates.
+ROAMERS = [
+    {"id": "roamer_mesprit", "name": "Roaming Mesprit", "slot": "ROAMING_SLOT_MESPRIT", "requires": [BOSS("cyrus_distortion_world")],
+     "notes": "Starts roaming after the Distortion World, once you meet it at Lake Verity's Verity Cavern."},
+    {"id": "roamer_cresselia", "name": "Roaming Cresselia", "slot": "ROAMING_SLOT_CRESSELIA", "requires": ["flag:champion"],
+     "notes": "Flees Fullmoon Island after you find it there (post-game, Canalave's sailor) and roams Sinnoh."},
+    {"id": "roamer_articuno", "name": "Roaming Articuno", "slot": "ROAMING_SLOT_ARTICUNO", "requires": ["flag:national_dex"],
+     "notes": "Professor Oak in Eterna City releases the Kanto birds after the National Pokédex."},
+    {"id": "roamer_zapdos", "name": "Roaming Zapdos", "slot": "ROAMING_SLOT_ZAPDOS", "requires": ["flag:national_dex"],
+     "notes": "Professor Oak in Eterna City releases the Kanto birds after the National Pokédex."},
+    {"id": "roamer_moltres", "name": "Roaming Moltres", "slot": "ROAMING_SLOT_MOLTRES", "requires": ["flag:national_dex"],
+     "notes": "Professor Oak in Eterna City releases the Kanto birds after the National Pokédex."},
+]
+
+# Fossils, revived in Oreburgh's Mining Museum at Lv20 (mining_museum: GivePokemon ..., 20) once the
+# Explorer Kit opens the Underground. src/underground/mining.c sMiningTreasures: before the National
+# Pokédex only the Skull (odd trainer ID) or Armor (even) Fossil turns up; after it, the Kanto and
+# Hoenn fossils too.
+FOSSILS = [  # (item, species, needs the National Pokédex, note)
+    ("skull_fossil", "cranidos", False, "Only with an odd trainer ID (the Armor Fossil with an even one)."),
+    ("armor_fossil", "shieldon", False, "Only with an even trainer ID (the Skull Fossil with an odd one)."),
+    ("old_amber", "aerodactyl", True, ""),
+    ("helix_fossil", "omanyte", True, ""),
+    ("dome_fossil", "kabuto", True, ""),
+    ("root_fossil", "lileep", True, ""),
+    ("claw_fossil", "anorith", True, ""),
 ]
 
 # Key items that open encounter methods or places (items.json `unlocks`).
@@ -258,10 +312,16 @@ ITEM_GIFTS = [  # (item, map, giver): the hint reads "Received <item> from <give
     ("good_rod", "route_209", "a Fisherman"),
     ("super_rod", "fight_area", "a Fisherman"),
     ("poke_radar", "sandgem_town_pokemon_research_lab", "Professor Rowan"),
-    ("secretpotion", "route_210_south", "Cynthia"),
+    ("secretpotion", "valor_lakefront", "Cynthia"),
 ]
-ITEM_GIFT_REQUIRES = {"poke_radar": ["flag:national_dex"], "hm07": [B("beacon")], "hm03": [B("fen")], "hm04": [B("mine")],
+ITEM_GIFT_REQUIRES = {"bicycle": [BOSS("jupiter_eterna")], "hm02": [B("cobble")], "poke_radar": ["flag:national_dex"], "hm07": [B("beacon")], "hm03": [B("fen")], "hm04": [B("mine")],
                       "hm01": [B("forest")], "secretpotion": [B("fen")], "super_rod": ["flag:national_dex"]}
 
 # Where the timeline puts each boss when it is not right after its own location.
 BOSS_AFTER = {"mars_lake_verity": "lake_valor"}  # Lake Verity is first visited at the start
+
+# Move tutors: where each TUTOR_LOCATION_* menu opens (ShowMoveTutorMoveSelectionMenu in the map scripts).
+TUTOR_MAPS = {"TUTOR_LOCATION_ROUTE_212": "route_212_house", "TUTOR_LOCATION_SURVIVAL_AREA": "survival_area_north_house",
+              "TUTOR_LOCATION_SNOWPOINT_CITY": "snowpoint_city_east_house"}
+ULTIMATE_NOTE = "The Route 228 cabin teaches it to a fully evolved starter with maximum friendship."
+GAME_CORNER_PRIZE_MAP = "veilstone_city_prize_exchange"

@@ -117,7 +117,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                 Text(if (showRules) "Hide the rules" else "Adjust the rules", color = c.leaf)
             }
             AnimatedVisibility(showRules) {
-                RulesetEditor(ruleset, onChange = { ruleset = it })
+                RulesetEditor(ruleset, onChange = { ruleset = it }, offerRadarAndDualSlot = data?.game?.mechanics?.hasOptInConditions == true)
             }
         }
         Button(

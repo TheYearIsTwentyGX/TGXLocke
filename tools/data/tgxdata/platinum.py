@@ -23,6 +23,18 @@ TEXT_BANKS = ("location_names", "ability_names", "ability_descriptions", "nature
               "item_names", "move_names", "species_name")
 
 
+# Single files the Platinum build reads (tables in C headers and sources, generated lists).
+EXTRA = {
+    "generated/trainers.txt", "generated/trainer_classes.txt", "include/data/trainer_class_genders.h",
+    "res/text/trainer_class_names.json", "res/pokemon/move_tutors.json",
+    "include/data/mart_items.h", "include/data/field/hidden_items.h", "include/constants/honey_tree.h",
+    "src/overlay005/honey_tree.c", "src/overlay006/feebas_fishing.c", "src/overlay006/great_marsh_daily_encounters.c",
+    "src/overlay006/trophy_garden_daily_encounters.c", "src/overlay006/swarm.c", "src/roaming_pokemon.c",
+    "src/scrcmd_game_corner_prize.c", "src/scrcmd_fossil.c", "src/overlay005/scrcmd_move_tutor.c", "src/trainer_data.c",
+    "generated/roaming_slots.txt", "src/underground/mining.c", "src/map_header.c", "src/overlay006/dual_slot_encounters.c", "include/constants/npc_trades.h", "src/overlay006/npc_trade.c", "src/scrcmd_shop.c",
+}
+
+
 def repo(offline=False, verbose=False):
     pin = json.loads(LOCK.read_text())["pokeplatinum"]
     return PinnedRepo("pret/pokeplatinum", pin["commit"], offline=offline, verbose=verbose)
@@ -37,13 +49,15 @@ def needed(paths):
             out.append(p)
         elif p.startswith("res/moves/") and len(parts) == 4 and parts[3] == "data.json":
             out.append(p)
-        elif p.startswith("res/field/maps/") and len(parts) == 5 and parts[4] in ("header.json", "encounters.json", "scripts.s"):
+        elif p.startswith("res/field/maps/") and len(parts) == 5 and parts[4] in ("header.json", "encounters.json", "scripts.s", "events.json"):
             out.append(p)
         elif p.startswith("res/items/data/") and p.endswith(".json"):
             out.append(p)
-        elif p.startswith("res/trainers/data/") and parts[-1].startswith(BOSS_TRAINER_PREFIXES):
+        elif p.startswith("res/trainers/data/"):
             out.append(p)
         elif p.startswith("res/text/") and parts[-1][:-5] in TEXT_BANKS:
+            out.append(p)
+        elif p.startswith(("res/npc_trades/", "res/field/maps/encounters_")) or p in EXTRA:
             out.append(p)
         elif p in ("src/field_move_tasks.c", "generated/species.txt", "generated/tutor_locations.txt",
                    "res/field/scripts/visible_items.s", "res/field/scripts/hidden_items.s"):
@@ -52,7 +66,7 @@ def needed(paths):
 
 
 def fetch(verbose=True):
-    """Caches every file a build needs (about 3,700 small files; resumable)."""
+    """Caches every file a build needs (about 5,500 small files; resumable)."""
     r = repo(verbose=verbose)
     paths = needed(r.tree())
     n = r.get_many(paths)

@@ -54,6 +54,8 @@ data class Ruleset(
     val staticsSeparate: Boolean = false,
     val tradesCount: Boolean = false,
     val fishingPerRod: Boolean = false,
+    /** Count Poké Radar and dual-slot (GBA cartridge) tables as encounters. Off: those tables are left out. */
+    val radarAndDualSlot: Boolean = false,
     val subAreas: SubAreaMode = SubAreaMode.ONE_ENCOUNTER,
     val encounterSuggestions: Boolean = true,
     val nicknameClause: Boolean = true,

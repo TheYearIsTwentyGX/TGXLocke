@@ -18,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from tgxdata import gen4_trainers as G4  # noqa: E402
 from tgxdata import platinum_curated as C  # noqa: E402
 from tgxdata.platinum import Source  # noqa: E402
 from tgxdata.remote import PinnedRepo  # noqa: E402
@@ -91,6 +92,17 @@ def text(s):
     if isinstance(s, list):
         s = "".join(s)
     return re.sub(r"\s+", " ", (s or "").replace("\\n", " ")).strip()
+
+
+def apportion(weights, total):
+    """Whole-number shares of ``total`` in proportion to ``weights`` (largest remainder; ties keep order)."""
+    s = sum(weights.values())
+    exact = OrderedDict((k, w * total / s) for k, w in sorted(weights.items(), key=lambda kv: -kv[1]))
+    out = OrderedDict((k, int(v)) for k, v in exact.items())
+    left = total - sum(out.values())
+    for k in sorted(exact, key=lambda k: -(exact[k] - int(exact[k])))[:left]:
+        out[k] += 1
+    return out
 
 
 class Build:
@@ -380,6 +392,78 @@ class Build:
                 methods.append(self.method(key, [], list(C.METHOD_REQUIRES[key]), rate, slots))
             out.append(OrderedDict(area=m, location=self.map_to_loc[m], variant="default", requires=[], methods=methods))
         self.encounters = out
+        self.special_tables()
+
+    def special_tables(self):
+        """Honey trees, the Great Marsh and Trophy Garden daily Pokémon, and the Mt. Coronet Feebas tiles."""
+        out = self.encounters
+        by_area = {e["area"]: e for e in out if e["variant"] == "default"}
+
+        def record(m):
+            if m not in by_area:
+                rec = OrderedDict(area=m, location=self.map_to_loc[m], variant="default", requires=[], methods=[])
+                out.append(rec)
+                by_area[m] = rec
+                loc = self.loc_by_id[self.map_to_loc[m]]
+                next(a for a in loc["areas"] if a["id"] == m)["has_wild_encounters"] = True
+                loc["encounter_areas"] = [a["id"] for a in loc["areas"] if a["has_wild_encounters"]]
+            return by_area[m]
+
+        # Honey trees (src/overlay005/honey_tree.c): one table per tree kind, aggregated over the
+        # encounter groups and slots, given that something appears (the "nothing" roll is dropped).
+        src = self.s.r.read_text("src/overlay005/honey_tree.c")
+        body = re.search(r"sHoneyTreeMapHeaderIDs\[NUM_HONEY_TREES\] = \{(.*?)\};", src, re.S).group(1)
+        tree_maps = [h.lower() for h in re.findall(r"MAP_HEADER_(\w+)", body)]
+        groups = self.s.json("res/field/maps/encounters_honey_tree.json")
+        tables = {(): {"common": 70, "uncommon": 20}, ("munchlax_tree",): {"common": 20, "uncommon": 70, "rare": 1}}
+        honey = {}
+        for cond, weights in tables.items():
+            share = defaultdict(float)
+            for g, w in weights.items():
+                for i, sp in enumerate(groups[g]):
+                    share[self.species_id(sp)] += w * C.HONEY_SLOT_RATES[i]
+            honey[cond] = apportion(share, 100)
+        for m in tree_maps:
+            if m not in self.map_to_loc:
+                raise SystemExit(f"honey tree on unplaced map {m}")
+            for cond, rates in honey.items():
+                slots = [OrderedDict(slot=i, species=sp, min_level=5, max_level=15, rate=r) for i, (sp, r) in enumerate(rates.items())]
+                record(m)["methods"].append(self.method("honey_tree", list(cond), self.requires_for(m, C.METHOD_REQUIRES["honey_tree"]),
+                                                        None, slots))
+        self.honey_tree_maps = tree_maps
+
+        # Daily Pokémon: slots 6 and 7 (10% of the grass) become one species a day, drawn from a pool
+        # (src/overlay006/great_marsh_daily_encounters.c, trophy_garden_daily_encounters.c). Each pool
+        # is its own table: the chance a given species is the day's one.
+        marsh = self.s.json("res/field/maps/encounters_great_marsh_lookout.json")
+        trophy = self.s.json("res/field/maps/trophy_garden/encounters.json")["daily_encounters"]
+        pools = [(m, ["daily:great_marsh"], [], marsh["before_national_dex"]) for m in C.GREAT_MARSH_MAPS]
+        pools += [(m, ["daily:great_marsh", "story:national_dex"], ["flag:national_dex"], marsh["after_national_dex"]) for m in C.GREAT_MARSH_MAPS]
+        pools += [("trophy_garden", ["daily:trophy_garden"], ["flag:national_dex"], trophy)]
+        for m, cond, need, pool in pools:
+            e = self.wild[m]
+            lv = [r["level"] for r in e["land_encounters"][6:8]]
+            share = defaultdict(float)
+            for sp in pool:
+                share[self.species_id(sp)] += 1
+            rates = apportion(share, 100)
+            slots = [OrderedDict(slot=i, species=sp, min_level=min(lv), max_level=max(lv), rate=r) for i, (sp, r) in enumerate(rates.items())]
+            record(m)["methods"].append(self.method("land", cond, self.requires_for(m, list(C.METHOD_REQUIRES["land"]) + need),
+                                                    e["land_rate"], slots))
+
+        # Feebas (src/overlay006/feebas_fishing.c): four water tiles of Mt. Coronet B1F, fixed per save.
+        m = C.FEEBAS_MAP
+        methods = []
+        for rod in ("old_rod", "good_rod", "super_rod"):
+            slots = [OrderedDict(slot=0, species="feebas", min_level=10, max_level=20, rate=100)]
+            methods.append(self.method(rod, [], self.requires_for(m, C.METHOD_REQUIRES[rod]), None, slots))
+        out.append(OrderedDict(area=m, location=self.map_to_loc[m], variant="feebas_tiles", requires=[],
+                               special_tiles={"species": "feebas", "tiles": 4, "chance_percent": 50},
+                               notes="4 random water tiles of Mt. Coronet B1F (fixed per save) are Feebas tiles. Fishing on one with any "
+                                     "rod gives Feebas, Lv10-20, half the time; otherwise the default table applies "
+                                     "(PlayerAvatar_IsFacingFeebasTile, src/overlay006/feebas_fishing.c).",
+                               methods=methods))
+        out.sort(key=lambda e: (self.loc_order[e["location"]], e["area"], e["variant"] != "default"))
 
     def land_tables(self, e):
         base = [(r["species"], r["level"]) for r in e["land_encounters"]]
@@ -428,7 +512,7 @@ class Build:
         return rec
 
     # -- special encounters -----------------------------------------------------
-    SCRIPT_MON = re.compile(r"^\s*(GivePokemon|GiveEgg|StartLegendaryBattle|StartWildBattle|StartGiratinaOriginBattle)\s+(SPECIES_\w+)(?:,\s*(\d+))?", re.M)
+    SCRIPT_MON = re.compile(r"^\s*(GivePokemon|GiveEgg|StartLegendaryBattle|StartWildBattle|StartGiratinaOriginBattle|StartFatefulEncounter)\s+(SPECIES_\w+)(?:,\s*(\d+))?", re.M)
 
     def script_events(self):
         ev = []
@@ -461,7 +545,7 @@ class Build:
                 continue
             rec = OrderedDict(id=cur["id"], type=cur.get("type", "static"), name=cur["name"], location=self.map_to_loc[ev["map"]],
                               area=ev["map"], species=ev["species"], level=ev["level"] or cur.get("level"))
-            for k in ("legendary",):
+            for k in ("legendary", "event_only"):
                 if cur.get(k):
                     rec[k] = True
             rec["requires"] = self.requires_for(ev["map"], cur.get("requires", []))
@@ -470,11 +554,69 @@ class Build:
             out.append(rec)
         if uncurated:
             raise SystemExit("uncurated gifts or statics: " + "; ".join(uncurated))
+        out += self.roamers() + self.trades() + self.fossils()
         missing = {c["id"] for c in C.GIFTS + C.STATICS} - {r["id"] for r in out}
         if missing:
             raise SystemExit(f"curated specials not found in the scripts: {sorted(missing)}")
-        out.sort(key=lambda r: self.loc_order[r["location"]])
+        out.sort(key=lambda r: self.loc_order[r["location"] or r["roam_locations"][0]])
         self.special = out
+
+    def roamers(self):
+        src = self.s.r.read_text("src/roaming_pokemon.c")
+        areas = [m.lower() for m in re.findall(r"\[RI_\w+\] = MAP_HEADER_(\w+),", src)]
+        for m in areas:
+            if m not in self.map_to_loc:
+                raise SystemExit(f"roamer route {m} is not placed")
+        locs = list(OrderedDict.fromkeys(self.map_to_loc[m] for m in areas))
+        out = []
+        for r in C.ROAMERS:
+            hit = re.search(rf"case {r['slot']}:\s*species = (SPECIES_\w+);\s*level = (\d+);", src)
+            if not hit:
+                raise SystemExit(f"roamer {r['slot']} not in roaming_pokemon.c")
+            out.append(OrderedDict(id=r["id"], type="roamer", name=r["name"], location=None, roam_locations=locs, roam_areas=areas,
+                                   species=self.species_id(hit.group(1)), level=int(hit.group(2)), requires=list(r["requires"]),
+                                   legendary=True, notes=r["notes"],
+                                   source={"decomp": f"src/roaming_pokemon.c RoamingPokemon_ActivateSlot ({r['slot']})"}))
+        return out
+
+    def trades(self):
+        out = []
+        natures = [n["id"] for n in self.natures]
+        for m in self.map_to_loc:
+            sc = f"res/field/maps/{m}/scripts.s"
+            if sc not in self.s.r_paths:
+                continue
+            for const in sorted(set(re.findall(r"\bNPC_TRADE_(\w+)", self.s.r.read_text(sc)))):
+                t = self.s.json(f"res/npc_trades/{const.lower()}.json")
+                sid = self.species_id(t["species"])
+                sp, pid = self.species_by_id[sid], t["personality"]
+                out.append(OrderedDict(
+                    id=f"trade_{sid}", type="trade", name=f"Trade: {t['name']} ({sp['name']})", location=self.map_to_loc[m], area=m,
+                    species=sid, level=None, requested_species=self.species_id(t["requestedSpecies"]), nickname=t["name"],
+                    ot_name=t["otName"], ot_id=t["otID"], held_item=self.item(t.get("heldItem")),
+                    ivs={"hp": t["hpIV"], "atk": t["atkIV"], "def": t["defIV"], "spe": t["speedIV"], "spa": t["spAtkIV"], "spd": t["spDefIV"]},
+                    ability=G4.ability(pid, sp["abilities"]), nature=G4.nature(pid, natures), gender=G4.gender(pid, sp["gender_ratio_byte"]),
+                    requires=self.requires_for(m),
+                    notes=f"{t['otName']} trades {t['name']} for your {self.species_by_id[self.species_id(t['requestedSpecies'])]['name']}; "
+                          f"it arrives at your Pokémon's level (NPCTrade_CreateMon, src/overlay006/npc_trade.c).",
+                    source={"decomp": f"res/npc_trades/{const.lower()}.json"}))
+        if len(out) != 4:
+            raise SystemExit(f"expected Platinum's 4 in-game trades, found {len(out)}")
+        return out
+
+    def fossils(self):
+        out = []
+        for item, sid, natdex, note in C.FOSSILS:
+            if item not in self.item_by_norm.values():
+                raise SystemExit(f"unknown fossil {item}")
+            name = self.items_raw[item]["name"]
+            need = ["item:explorer_kit"] + (["flag:national_dex"] if natdex else [])
+            out.append(OrderedDict(id=f"fossil_{item}", type="fossil", name=f"{self.species_by_id[sid]['name']} ({name})", location="oreburgh_city",
+                                   area="mining_museum", species=sid, level=20, obtained_at="underground",
+                                   requires=self.requires_for("mining_museum", need),
+                                   notes=f"Dug up in the Underground and revived at the Oreburgh Mining Museum at Lv20. {note}".strip(),
+                                   source={"decomp": "src/underground/mining.c sMiningTreasures; res/field/maps/mining_museum/scripts.s"}))
+        return out
 
     # -- items ----------------------------------------------------------------
     def build_items(self):
@@ -494,12 +636,18 @@ class Build:
         ids = {i["id"] for i in catalog}
         by_camel = {norm(m): m for m in self.map_to_loc}
         placements = []
+        self.label_map = {}  # script label -> the map whose events.json places that object
+        for m in self.map_to_loc:
+            ev = f"res/field/maps/{m}/events.json"
+            if ev in self.s.r_paths:
+                for o in self.s.json(ev).get("object_events", []):
+                    if o.get("script"):
+                        self.label_map.setdefault(o["script"], m)
         vis = self.s.r.read_text("res/field/scripts/visible_items.s")
         for label, body in re.findall(r"^(VisibleItems_\w+):\n((?:[ \t]+.*\n)+)", vis, re.M):
             m_item = re.search(r"SetVar VAR_0x8008, (ITEM_\w+)", body)
             m_qty = re.search(r"SetVar VAR_0x8009, (\d+)", body)
-            camel = label.split("_")[1]
-            m = by_camel.get(norm(camel))
+            m = self.label_map.get(label) or by_camel.get(norm(label.split("_")[1]))
             if not m_item or not m:
                 continue
             iid = self.item(m_item.group(1))
@@ -507,18 +655,147 @@ class Build:
                                           location=self.map_to_loc[m], area=m, requires=self.requires_for(m),
                                           source={"decomp": f"res/field/scripts/visible_items.s {label}"}))
         names = {i["id"]: i["name"] for i in catalog}
-        for iid, m, giver in C.ITEM_GIFTS:
-            if m not in self.map_to_loc:
-                raise SystemExit(f"item gift {iid}: unknown map {m}")
-            placements.append(OrderedDict(item=iid, quantity=1, method="gift", location=self.map_to_loc[m], area=m,
-                                          requires=self.requires_for(m, C.ITEM_GIFT_REQUIRES.get(iid, [])),
-                                          hint=f"Received {names[iid]} from {giver}",
-                                          source={"curated": "tools/data/tgxdata/platinum_curated.py ITEM_GIFTS"}))
+        placements += self.hidden_items() + self.gift_items(names) + self.marts() + self.prizes()
         for p in placements:
             if p["item"] not in ids:
                 raise SystemExit(f"placement of unknown item {p['item']}")
         placements.sort(key=lambda r: (self.loc_order[r["location"]], r["area"], r["method"], r["item"]))
         self.placements = placements
+
+    def hidden_items(self):
+        """bg_events with a hidden_item flag (events.json); the flag names the item in gHiddenItems."""
+        table = {}
+        for item, qty, flag in re.findall(r"HIDDEN_ITEM_ENTRY\((ITEM_\w+),\s*(\d+),\s*\d+,\s*(FLAG_\w+)\)",
+                                          self.s.r.read_text("include/data/field/hidden_items.h")):
+            table[flag] = (self.item(item), int(qty))
+        out = []
+        for m in self.map_to_loc:
+            ev = f"res/field/maps/{m}/events.json"
+            if ev not in self.s.r_paths:
+                continue
+            for bg in self.s.json(ev).get("bg_events", []):
+                flag = bg.get("hidden_item")
+                if not flag:
+                    continue
+                if flag not in table:
+                    self.warnings.append(f"hidden item {flag} on {m} not in hidden_items.h")
+                    continue
+                item, qty = table[flag]
+                out.append(OrderedDict(item=item, quantity=qty, method="hidden", location=self.map_to_loc[m], area=m,
+                                       requires=self.requires_for(m), coords=[bg["x"], bg["z"]], source={"decomp": flag}))
+        return out
+
+    @staticmethod
+    def script_gifts(body):
+        """(ITEM_X, count) a map script gives: SetVar VAR_0x8004 names the item (often in an earlier label than the
+        CommonScript_AddItemQuantity call, with the count in VAR_0x8005 just before it), or AddItem ITEM_X, n."""
+        if "AddItem" not in body:
+            return []
+        out = []
+        for hit in re.finditer(r"^\s*SetVar VAR_0x8004, (ITEM_\w+)$", body, re.M):
+            qty = re.search(r"^\s*SetVar VAR_0x8005, (\d+)$", body[hit.end():hit.end() + 2500], re.M)
+            out.append((hit.group(1), int(qty.group(1)) if qty else 1))
+        out += [(i, int(n)) for i, n in re.findall(r"^\s*AddItem (ITEM_\w+), (\d+),", body, re.M)]
+        return out
+
+    def gift_items(self, names):
+        """NPC gifts: the scripts load the item and count into VAR_0x8004/5 before CommonScript_AddItemQuantity.
+        A gift in a boss's room is from that boss; ITEM_GIFTS words the other key givers."""
+        boss_at = {b["area"]: b for b in self.bosses}
+        curated = {(iid, self.map_to_loc.get(m, m)): giver for iid, m, giver in C.ITEM_GIFTS}
+        out, seen = [], set()
+        for m in sorted(self.map_to_loc, key=lambda m: (self.loc_order[self.map_to_loc[m]], m)):
+            sc = f"res/field/maps/{m}/scripts.s"
+            if sc not in self.s.r_paths:
+                continue
+            for const, qty in self.script_gifts(self.s.r.read_text(sc)):
+                iid = self.item(const)
+                loc = self.map_to_loc[m]
+                if (iid, m) in seen:
+                    continue
+                seen.add((iid, m))
+                need = list(C.ITEM_GIFT_REQUIRES.get(iid, []))
+                boss = boss_at.get(m)
+                giver = curated.get((iid, loc)) or (boss["name"] if boss and iid.startswith("tm") else None)
+                if boss and boss.get("badge") and iid.startswith("tm"):
+                    need.append(f"badge:{boss['badge']}")
+                rec = OrderedDict(item=iid, quantity=int(qty), method="gift", location=loc, area=m, requires=self.requires_for(m, need))
+                if giver:
+                    rec["hint"] = f"Received {names[iid]} from {giver}"
+                rec["source"] = {"decomp": f"res/field/maps/{m}/scripts.s (SetVar VAR_0x8004, {const})"}
+                out.append(rec)
+        found = {(r["item"], r["location"]) for r in out}
+        for iid, m, giver in C.ITEM_GIFTS:
+            if (iid, self.map_to_loc[m]) not in found:
+                raise SystemExit(f"curated item gift {iid} at {m} is not in the scripts")
+        return out
+
+    def marts(self):
+        """Poké Marts (src/scrcmd_shop.c, include/data/mart_items.h): the common stock grows with the badge count;
+        specialty and Veilstone Department Store stocks are fixed lists."""
+        h = self.s.r.read_text("include/data/mart_items.h")
+        arrays = {name: re.findall(r"\bITEM_\w+", body) for name, body in re.findall(r"const u16 (\w+)\[\] = \{(.*?)\};", h, re.S)}
+        special = dict(re.findall(r"\[(MART_SPECIALTIES_ID_\w+)\] = (\w+)", h))
+        common = [(self.item(i), int(n, 16)) for i, n in re.findall(r"\{ (ITEM_\w+), (0x[0-9a-fA-F]+) \}", h)]
+        # requiredBadges level -> fewest badges that reach it (ScrCmd_PokeMartCommon)
+        min_badges = {1: 0, 2: 1, 3: 3, 4: 5, 5: 7, 6: 8}
+        prices = {i["id"]: i["price"] for i in self.items}
+        out = []
+        for m in self.map_to_loc:
+            sc = f"res/field/maps/{m}/scripts.s"
+            if sc not in self.s.r_paths:
+                continue
+            body = self.s.r.read_text(sc)
+            stock = []
+            if "PokeMartCommon" in body:
+                for iid, level in common:
+                    n = min_badges[level]
+                    stock.append((iid, [f"badge:{C.BADGES[n - 1]}"] if n else [], "PokeMartCommonItems"))
+            for sid in re.findall(r"PokeMartSpecialties\w* (MART_SPECIALTIES_ID_\w+)", body):
+                for c in arrays[special[sid]]:
+                    stock.append((self.item(c), [], special[sid]))
+            for iid, need, src in stock:
+                out.append(OrderedDict(item=iid, quantity=None, method="mart", location=self.map_to_loc[m], area=m, price=prices[iid],
+                                       requires=self.requires_for(m, need), source={"decomp": f"include/data/mart_items.h {src}"}))
+        return out
+
+    def prizes(self):
+        src = self.s.r.read_text("src/scrcmd_game_corner_prize.c")
+        m = C.GAME_CORNER_PRIZE_MAP
+        return [OrderedDict(item=self.item(i), quantity=1, method="game_corner", location=self.map_to_loc[m], area=m, coins=int(c),
+                            requires=self.requires_for(m, ["item:coin_case"]),
+                            source={"decomp": "src/scrcmd_game_corner_prize.c sGameCornerPrizeData"})
+                for i, c in re.findall(r"\{ (ITEM_\w+), (\d+) \}", src)]
+
+    def build_tutors(self):
+        """Shard tutors (res/pokemon/move_tutors.json, paid in shards per src/overlay005/scrcmd_move_tutor.c),
+        plus Grandma Wilma's Draco Meteor and the Route 228 starter moves."""
+        out = []
+        for t in self.s.json("res/pokemon/move_tutors.json"):
+            m = C.TUTOR_MAPS[t["location"]]
+            cost = OrderedDict((f"{c}_shard", t[f"{c}Cost"]) for c in ("red", "blue", "yellow", "green") if t[f"{c}Cost"])
+            words = ", ".join(f"{n} {self.items_raw[k]['name']}{'s' if n > 1 else ''}" for k, n in cost.items())
+            out.append(OrderedDict(move=self.move(t["move"]), one_time=False, location=self.map_to_loc[m], area=m, requires=self.requires_for(m),
+                                   cost=cost, notes=f"Move tutor; costs {words} each time.",
+                                   source={"decomp": f"res/pokemon/move_tutors.json ({t['location']})"}))
+        finals = lambda ids: [x for x in ids if x in self.species_by_id]  # noqa: E731
+        dragons = [x["id"] for x in self.species if "dragon" in x["types"]]
+        for move, m, species, note in (
+                ("draco_meteor", "route_210_grandma_wilma_house", dragons, "Grandma Wilma teaches it to a Dragon-type with maximum friendship."),
+                ("blast_burn", "route_228_north_house", finals(["charizard", "typhlosion", "blaziken", "infernape"]), C.ULTIMATE_NOTE),
+                ("hydro_cannon", "route_228_north_house", finals(["blastoise", "feraligatr", "swampert", "empoleon"]), C.ULTIMATE_NOTE),
+                ("frenzy_plant", "route_228_north_house", finals(["venusaur", "meganium", "sceptile", "torterra"]), C.ULTIMATE_NOTE)):
+            if move.upper() not in self.s.r.read_text(f"res/field/maps/{m}/scripts.s"):
+                raise SystemExit(f"{move} tutor not in {m}")
+            out.append(OrderedDict(move=move, one_time=False, location=self.map_to_loc[m], area=m, requires=self.requires_for(m),
+                                   species=species, notes=note, source={"decomp": f"res/field/maps/{m}/scripts.s"}))
+        out.sort(key=lambda t: (self.loc_order[t["location"]], t["move"]))
+        self.tutors = out
+        for t in out:  # the species-limited tutors, as FRLG's Cape Brink moves are listed
+            for sid in t.get("species", []):
+                ls = self.learnsets[sid].setdefault("special_tutor", [])
+                if t["move"] not in ls:
+                    ls.append(t["move"])
 
     # -- trainers and bosses ----------------------------------------------------
     def default_moves(self, sid, level):
@@ -530,8 +807,27 @@ class Build:
             out.append(mv)
         return out[-4:]
 
+    def load_trainer_tables(self):
+        """Trainer and class numbers (the PID seed uses both) and each class's gender and name."""
+        r = self.s.r
+
+        def lines(path):
+            out = [l.strip() for l in r.read_text(path).splitlines()]
+            while out and not out[-1]:
+                out.pop()
+            return out
+
+        self.trainer_num = {c: i for i, c in enumerate(lines("generated/trainers.txt"))}
+        self.class_num = {c: i for i, c in enumerate(lines("generated/trainer_classes.txt"))}
+        genders = dict(re.findall(r"\[(TRAINER_CLASS_\w+)\]\s*=\s*(GENDER_\w+)", r.read_text("include/data/trainer_class_genders.h")))
+        missing = set(self.class_num) - set(genders) - {"TRAINER_CLASS_MAX"}
+        if missing:
+            raise SystemExit(f"trainer classes without a gender: {sorted(missing)}")
+        self.class_gender = {c: "female" if g == "GENDER_FEMALE" else "male" for c, g in genders.items()}
+        self.class_names = [n.replace("₧₦", "Pokémon") for n in self.s.text("trainer_class_names").values()]
+
     def build_bosses(self):
-        trainers, bosses = OrderedDict(), []
+        self.trainers_by_id, bosses = OrderedDict(), []
         for bid, name, kind, loc, tr, extra in C.BOSSES:
             specs = tr if isinstance(tr, list) else [(None, tr)]
             if loc not in self.loc_by_id:
@@ -539,8 +835,8 @@ class Build:
             area = extra.get("gym") if extra.get("gym") in self.map_to_loc else self.loc_by_id[loc]["areas"][0]["id"]
             variants = []
             for starter, tid in specs:
-                t = trainers.get(tid) or self.trainer(tid, loc, area)
-                trainers[tid] = t
+                t = self.trainers_by_id.get(tid) or self.trainer(tid, loc, area, boss=True)
+                self.trainers_by_id[tid] = t
                 variants.append(OrderedDict(player_starter=starter, trainer=tid, max_level=t["max_level"], party_size=len(t["party"])))
             rec = OrderedDict(id=bid, name=name, kind=kind, location=loc, area=area)
             if "badge" in extra:
@@ -548,28 +844,71 @@ class Build:
             rec["level_cap"] = max(v["max_level"] for v in variants)
             rec["variants"] = variants
             bosses.append(rec)
-        self.trainers = list(trainers.values())
         self.bosses = bosses
 
-    def trainer(self, tid, loc, area):
+    TRAINER_BATTLE = re.compile(r"^\s*Start(?:Trainer|Tag|First)Battle\b(.*)$", re.M)
+
+    def build_trainers(self):
+        """Every trainer a run can fight: each map's trainer objects (events.json) and the trainers its
+        script starts a battle with. Bosses keep their curated place; rematches (Vs. Seeker tables)
+        and the Battle Zone facilities are not placed on a map and are left out."""
+        placed = OrderedDict()
+        for m in sorted(self.map_to_loc, key=lambda m: (self.loc_order[self.map_to_loc[m]], m)):
+            consts = []
+            ev = f"res/field/maps/{m}/events.json"
+            if ev in self.s.r_paths:
+                consts += [o["trainer"]["id"] for o in self.s.json(ev).get("object_events", []) if o.get("trainer")]
+            sc = f"res/field/maps/{m}/scripts.s"
+            if sc in self.s.r_paths:
+                body = self.s.r.read_text(sc)
+                for args in self.TRAINER_BATTLE.findall(body):
+                    consts += re.findall(r"\bTRAINER_\w+", args)
+                for var in re.findall(r"^\s*StartTrainerBattle (VAR_\w+)", body, re.M):  # SetVar VAR_0x8007, TRAINER_X first
+                    consts += re.findall(rf"^\s*SetVar {var}, (TRAINER_\w+)", body, re.M)
+            for c in consts:
+                if c in ("TRAINER_NONE",) or c not in self.trainer_num:
+                    continue
+                placed.setdefault(const_id(c, "TRAINER_"), m)
+        boss_ids = set(self.trainers_by_id)
+        for tid, m in placed.items():
+            if tid in boss_ids or f"res/trainers/data/{tid}.json" not in self.s.r_paths:
+                continue
+            self.trainers_by_id[tid] = self.trainer(tid, self.map_to_loc[m], m, boss=False)
+        order = {tid: i for i, tid in enumerate(placed)}
+        self.trainers = sorted(self.trainers_by_id.values(), key=lambda t: (self.loc_order[t["location"]], order.get(t["id"], 1 << 30), t["id"]))
+        self.n_trainers_placed = len(placed)
+
+    def trainer(self, tid, loc, area, boss):
         p = f"res/trainers/data/{tid}.json"
         if p not in self.s.r_paths:
             raise SystemExit(f"no trainer file {p}")
         t = self.s.json(p)
+        const = "TRAINER_" + tid.upper()
+        if const not in self.trainer_num:
+            raise SystemExit(f"{tid}: not in generated/trainers.txt")
+        cls_const = t["class"]
+        num, cls = self.trainer_num[const], self.class_num[cls_const]
         party = []
         for mon in t["party"]:
             sid = self.species_id(mon["species"])
+            sp = self.species_by_id[sid]
             custom = bool(mon.get("moves"))
             moves = [self.move(m) for m in mon["moves"] if m != "MOVE_NONE"] if custom else self.default_moves(sid, mon["level"])
-            rec = OrderedDict(species=sid, level=mon["level"], moves=moves, moves_custom=custom,
-                              iv=mon.get("iv_scale", 0) * 31 // 255, ability=None, gender=None, nature=None)
+            iv_scale = mon.get("iv_scale", 0)
+            pid = G4.personality(num, cls, self.class_gender[cls_const], iv_scale, mon["level"], self.dex[sid])
+            rec = OrderedDict(species=sid, level=mon["level"], moves=moves, moves_custom=custom, iv=G4.ivs(iv_scale),
+                              ability=G4.ability(pid, sp["abilities"]), gender=G4.gender(pid, sp["gender_ratio_byte"]),
+                              nature=G4.nature(pid, [n["id"] for n in self.natures]))
+            if mon.get("form"):
+                rec["form"] = mon["form"]
             if self.item(mon.get("item")):
                 rec["held_item"] = self.item(mon["item"])
             party.append(rec)
-        cls = const_id(t["class"], "TRAINER_CLASS_")
-        return OrderedDict(id=tid, name=t["name"], class_id=cls, class_name=words(re.sub(r"_(roark|gardenia|fantina|maylene|wake|byron|candice|volkner|"
-                                                                                       r"cynthia|aaron|bertha|flint|lucian|mars|jupiter|saturn)$", "", cls)),
-                           location=loc, area=area, double_battle=t.get("double_battle", False), is_boss=True,
+        rec = OrderedDict(id=tid, name=t["name"])
+        if cls_const == "TRAINER_CLASS_RIVAL":  # the decomp's placeholder; the game shows Barry
+            rec.update(name="Barry", rom_name=t["name"])
+        return OrderedDict(**rec, class_id=const_id(cls_const, "TRAINER_CLASS_"), class_name=self.class_names[cls],
+                           location=loc, area=area, double_battle=t.get("double_battle", False), is_boss=boss,
                            items=[self.item(i) for i in t.get("items", []) if i != "ITEM_NONE"],
                            max_level=max(m["level"] for m in party), party=party)
 
@@ -599,7 +938,7 @@ class Build:
         for e in self.encounters:
             for m in e["methods"]:
                 got |= {s["species"] for s in m["slots"]}
-        got |= {r["species"] for r in self.special if "species" in r}
+        got |= {r["species"] for r in self.special if "species" in r and not r.get("event_only")}
         fams = {self.species_by_id[x]["family"] for x in got}
         store = self.shared / "sprites"
         for x in self.species:
@@ -665,7 +1004,7 @@ class Build:
         o = self.out
         dump(o / "species.json", OrderedDict(**header("species"), species=self.species))
         dump(o / "learnsets.json", OrderedDict(**header("learnsets"), learnsets=self.learnsets))
-        dump(o / "tutors.json", OrderedDict(**header("tutors"), tutors=[]))
+        dump(o / "tutors.json", OrderedDict(**header("tutors"), tutors=self.tutors))
         regions = [r for r in C.REGION_NAMES if any(l["region"] == r for l in self.locations)]
         dump(o / "locations.json", OrderedDict(**header("locations"), regions=[{"id": r, "name": C.REGION_NAMES[r]} for r in regions],
                                                locations=self.locations))
@@ -682,7 +1021,7 @@ class Build:
         src = self.lock["pokeplatinum"]
         game = OrderedDict(**header("game"))
         game.update(
-            id=GAME, name="Pokémon Platinum", generation=4, region="sinnoh", status="preview", version_group="platinum",
+            id=GAME, name="Pokémon Platinum", generation=4, region="sinnoh", status="complete", version_group="platinum",
             shared_data=SHARED, counterpart=None, evil_team="Team Galactic", starters=list(C.STARTERS), players=C.PLAYERS,
             badges=[{"id": b, "num": i + 1, "name": b.capitalize() + " Badge", "leader": C.BADGE_LEADERS[i],
                      "boss": next(x["id"] for x in self.bosses if x.get("badge") == b)} for i, b in enumerate(C.BADGES)],
@@ -695,7 +1034,7 @@ class Build:
                    "sprites": f"../../{SHARED}/sprites/"},
             counts={"species": len(self.species), "locations": len(self.locations), "encounter_tables": len(self.encounters),
                     "special_encounters": len(self.special), "items": len(self.items), "item_locations": len(self.placements),
-                    "trainers": len(self.trainers), "bosses": len(self.bosses), "tutors": 0},
+                    "trainers": len(self.trainers), "bosses": len(self.bosses), "tutors": len(self.tutors)},
             sources=[
                 {"id": "pokeplatinum", "url": src["url"], "commit": src["commit"], "role": "authoritative for all numeric data, scripts, sprites"},
                 {"id": "smogon_sets", "url": self.lock["smogon_sets"]["url"], "commit": self.lock["smogon_sets"]["commit"],
@@ -722,9 +1061,12 @@ def main():
     b.build_locations()
     b.build_encounters()
     b.build_special()
-    b.build_items()
+    b.load_trainer_tables()
     b.build_bosses()
+    b.build_items()
+    b.build_trainers()
     b.build_timeline()
+    b.build_tutors()
     b.finish_species()
     b.build_sets()
     b.write()

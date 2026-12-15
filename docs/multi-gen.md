@@ -121,7 +121,7 @@ A table without conditions is the default. The route's picker offers the union o
 5. **Ship it as `preview`** until it has been checked in play, then set it to `complete`. A preview game is bundled only with `-Ptgx.games=…`. `GameStatus` keeps preview games out of New run.
 6. **Write a test on the real data:** route building, lockout, one damage case, and the level caps.
 
-## Platinum, the first non-Gen 3 game (preview)
+## Platinum, the first Gen 4 game
 
 Platinum proves the model end to end. `data/games/platinum` and `data/shared/platinum` come from pret/pokeplatinum, which keeps its data as JSON: species, moves (with the Gen 4 per-move `class`), maps, encounters, trainers and text. Every file is read raw at the commit pinned in `sources.lock.json`.
 
@@ -135,15 +135,22 @@ python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/plati
 - **Places:** pokeplatinum's `locationName` groups become places. Small named buildings fold into their town, and every group is either placed or listed as excluded in `tgxdata/platinum_curated.py`, so the build fails on a new one.
 - **Gifts and statics:** read from each map's `scripts.s` (`GivePokemon`, `GiveEgg`, `StartLegendaryBattle`…) and matched against the curated list; the build fails on one it doesn't know.
 - **Bosses:** the 8 leaders, Barry (keyed by the player's starter: pokeplatinum names `rival_route_201_chimchar` for the Chimchar player), the Galactic commanders and Cyrus, the Elite Four and Cynthia. `players` lists Lucas and Dawn; no boss differs by player.
-- **Checks:** `tgxdata/platinum_checks.py` (validate.py) and `PlatinumTest` (route, lockout, time-of-day odds, the Gen 4 split, caps, natures, Gen 4 evolution wording).
+- **Gates:** each place needs what the story needs to reach it: badges, HMs (Rock Smash, Cut, Defog, Strength, Surf, Rock Climb, Waterfall), the Bicycle, the Galactic events and the National Pokédex for the post-game (Stark Mountain, the Resort Area, the Fight and Survival Areas, Routes 224–230). A Galactic event is a `boss:<id>` gate, met by beating that boss: Spear Pillar needs Cyrus at the Galactic HQ, for example.
+- **Trainers:** every trainer the scripts start a battle with (`events.json` trainers, `StartTrainerBattle`, `StartTagBattle`), placed at their map. Nature, ability and gender come from the Gen 4 trainer personality, ported in `tgxdata/gen4_trainers.py` from `TrainerData_BuildParty` (`src/trainer_data.c`): a seed of IV scale, level, species and trainer id, one LCRNG step per trainer class id, and 120 or 136 by the class's gender. `tools/data/tests/test_gen4_trainers.py` pins Roark's team (lax, bold, jolly).
+- **Special tables:** honey trees (one table for the 21 trees, and a `munchlax_tree` table, from `src/honey_tree.c`'s group and slot rates), the Great Marsh daily pools before and after the National Pokédex (`daily:great_marsh`), the Trophy Garden's daily Pokémon (`daily:trophy_garden`), and Mt. Coronet's Feebas tiles (`special_tiles` on B1F).
+- **Opt-in conditions:** the Poké Radar and dual-slot tables stay in the data, but count only when the run turns on the ruleset toggle "Poké Radar and dual-slot encounters" (`Ruleset.radarAndDualSlot`, default off). `EncounterConditions.isOptIn` names them; `WildTables.of` filters them out for routes, odds and the place screen. The toggle shows only for games whose mechanics have such conditions.
+- **Specials:** roamers (Mesprit, Cresselia, and the Kanto birds after the National Pokédex), the four in-game trades, gifts (starter, Togepi egg, Eevee, Porygon, Riolu egg, fossils), statics (Giratina, Dialga and Palkia, Uxie and Azelf, Spiritomb, the Friday Drifloon, Rotom, Heatran, Regigigas and the Regis). Darkrai, Shaymin and Arceus are statics marked `event_only`, kept out of the route.
+- **Items:** item balls, hidden items (`gHiddenItems` against each map's hidden-item flags), scripted gifts (TMs from leaders carry their badge), marts by badge count and each mart's specialties (the Veilstone Dept. Store), and the Game Corner prizes.
+- **Tutors:** the shard tutors on Route 212, in Snowpoint City and in the Survival Area, with their shard costs, plus the ultimate moves and Draco Meteor (`special_tutor` in the learnsets).
+- **Import:** nuzlocke.app's key for Platinum is `pt`.
+- **Checks:** `tgxdata/platinum_checks.py` (31 spot checks in validate.py), the pokemondb Platinum learnset cross-check, and `PlatinumTest` (route, lockout, time-of-day odds, the Gen 4 split, caps, natures, gates, honey and daily tables, the toggle, specials, items, tutors).
 
-### Gaps (why it is a preview)
+### Known gaps
 
-- Gates are coarse: a place needs the badge or HM the story needs to reach it first. A few areas add their own (Mt. Coronet's upper floors, Victory Road's side rooms).
-- Not modelled yet: honey trees, the Great Marsh and Trophy Garden daily Pokémon, Feebas tiles on Mt. Coronet, roamers (Mesprit, Cresselia), in-game trades, the Underground, hidden items and marts.
-- Only boss trainers are in `trainers.json`. Their nature, ability and gender are null: the Gen 4 trainer personality algorithm isn't ported. IVs come from pokeplatinum's `iv_scale` (scaled to 0–31).
-- `tutors.json` is empty: tutor moves are in each learnset, but the tutors' places and shard costs aren't.
-- There is no `nzsav` key for Platinum's bosses yet, so a nuzlocke.app save can't be imported into it.
+- TM08, TM61 and TM73 have no placement: they are sold for Battle Points, and the Battle Frontier's exchange stock isn't read.
+- Route 222 is gated on the Icicle Badge; the game's own blocker may come earlier.
+- The daily pools are spread evenly over the day's two slots, so their rates are rounded whole numbers.
+- The Underground isn't modelled.
 
 ## ROM hacks: the overlay
 

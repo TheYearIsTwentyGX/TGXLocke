@@ -64,6 +64,7 @@ Wherever something can be gated, a `requires` array lists tokens that must **all
 | `item:<item id>` | Has that item, usually a key item or HM: `item:old_rod`, `item:silph_scope`, `item:poke_flute`, `item:coin_case`, `item:tea`. |
 | `field_move:<id>` | Can use the HM move in the field. `game.json.field_moves[id].requires` expands it to `item:hmNN` + `badge:x`, which the build reads from the decomp's `FIELD_MOVE_*` → badge mapping (FRLG) or `FIELD_MOVE_BADGE` in `hoenn_curated.py` (Hoenn). Ids: `flash`, `cut`, `fly`, `strength`, `surf`, `rock_smash`, `waterfall`, and in Hoenn `dive` (HM08, Mind Badge). |
 | `flag:<id>` | A story flag from `game.json.story_flags`. FRLG: `champion`, `national_dex`, `sevii_1_3`, `sevii_4_7`, `sevii_quest_complete`, `tanoby_key_solved`, `event`. Hoenn: `champion`, `regis_unlocked`, `mirage_island`, `event`, and in Emerald also `national_dex` and `hoenn_dex_complete`. Each flag has an `implies` list. `event` has `"unobtainable": true`: it means a Mystery Gift or event ticket that normal play cannot obtain. |
+| `boss:<id>` | v2. Has beaten that boss (an id in `bosses.json`): a story event with a battle that no badge marks. Platinum gates on Team Galactic's events this way, such as `boss:mars_valley_windworks` for the Route 205 bridge. |
 
 New token kinds or flag ids may be added later. An app that meets an unknown token should treat it as unsatisfied.
 
@@ -206,7 +207,7 @@ Evolution objects:
 | `machines` | `["tm06", …, "hm01"]` TM/HM item ids this species can use. Resolve the move through `machines.json`. |
 | `tutor` | FRLG one-time tutor moves this species can learn (`tutors.json` has the locations) |
 | `egg` | egg moves. For evolved species these are the line's base-stage egg moves, and `egg_moves_from` names that stage. |
-| `special_tutor` | optional: Cape Brink ultimate moves (`frenzy_plant`, `blast_burn`, `hydro_cannon`) |
+| `special_tutor` | optional: Cape Brink ultimate moves (`frenzy_plant`, `blast_burn`, `hydro_cannon`); in Platinum also Grandma Wilma's `draco_meteor` and the Route 228 ultimate moves |
 
 ## tutors.json
 
