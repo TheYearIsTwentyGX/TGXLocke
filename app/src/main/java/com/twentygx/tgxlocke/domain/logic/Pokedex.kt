@@ -134,7 +134,10 @@ object EvolutionText {
     /** "Level 16", "Moon Stone", "Friendship, during the day", "Level 20 when Attack is higher than Defense". */
     fun method(evo: Evolution, data: GameData): String {
         val base = when (evo.method) {
-            EvolutionMethod.LEVEL -> evo.level?.let { "Level $it" } ?: "Level up"
+            EvolutionMethod.LEVEL -> when {
+                evo.item != null -> "Level up holding ${data.itemName(evo.item)}"
+                else -> evo.level?.let { "Level $it" } ?: "Level up"
+            }
             EvolutionMethod.ITEM -> evo.item?.let(data::itemName) ?: "Evolution item"
             EvolutionMethod.TRADE -> "Trade"
             EvolutionMethod.TRADE_ITEM -> "Trade holding ${evo.item?.let(data::itemName) ?: "an item"}"
@@ -151,7 +154,17 @@ object EvolutionText {
             "personality_silcoon" -> "Silcoon's personality"
             "personality_cascoon" -> "Cascoon's personality"
             "shedinja_spare_slot_and_ball" -> "with a spare party slot and a Poké Ball"
-            else -> GameData.prettify(evo.condition)
+            "male" -> "(male)"
+            "female" -> "(female)"
+            "moss_rock" -> "near the Moss Rock"
+            "ice_rock" -> "near the Ice Rock"
+            "magnetic_field" -> "in a magnetic field"
+            else -> when {
+                evo.condition.startsWith("knows_") -> "knowing ${evo.condition.removePrefix("knows_").let { data.move(it)?.name ?: GameData.prettify(it) }}"
+                evo.condition.startsWith("party_") ->
+                    "with ${data.species(evo.condition.removePrefix("party_"))?.name ?: GameData.prettify(evo.condition.removePrefix("party_"))} in the party"
+                else -> GameData.prettify(evo.condition)
+            }
         }
         return if (cond == null) base else "$base $cond"
     }

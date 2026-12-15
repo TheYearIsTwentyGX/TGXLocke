@@ -47,7 +47,7 @@ data class MethodTable(
     val table: EncounterTable get() = EncounterTable(method, conditions)
 
     /** The conditions in words ("Night", "Swarm"), or null for the default table. */
-    val conditionLabel: String? get() = conditions.takeIf { it.isNotEmpty() }?.let(EncounterConditions::label)
+    fun conditionLabel(nameOf: (String) -> String): String? = conditions.takeIf { it.isNotEmpty() }?.let { EncounterConditions.label(it, nameOf) }
 }
 
 data class AreaTable(val area: Area, val methods: List<MethodTable>)
@@ -106,7 +106,7 @@ object LocationReference {
                     )
                 }.sortedByDescending { it.rate }
                 MethodTable(table.method, gates, missing, rows, table.conditions)
-            }.sortedWith(compareBy({ it.method.sortOrder }, { it.conditions.size }, { it.conditions.joinToString() }))
+            }.sortedBy { it.method.sortOrder } // stable: a method's tables keep the data's order (morning, day, night, swarm…)
             AreaTable(area, methods)
         }
     }

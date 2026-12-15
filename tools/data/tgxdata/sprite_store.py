@@ -21,6 +21,8 @@ def dedupe_sprites(out, dump):
     store = out / STORE
     before, written = 0, set()
     for game_dir in sorted(p for p in (out / "games").iterdir() if (p / "species.json").exists()):
+        if json.loads((game_dir / "game.json").read_text(encoding="utf-8")).get("shared_data") != "shared/gen3":
+            continue  # a game with its own store, written by its own builder (build_platinum.py)
         species_path = game_dir / "species.json"
         doc = json.loads(species_path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
         for s in doc["species"]:

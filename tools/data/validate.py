@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
-from tgxdata import hoenn_checks  # noqa: E402
+from tgxdata import hoenn_checks, platinum_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
 
@@ -414,7 +414,8 @@ def _hoenn(game):
 
 
 SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered,
-               **{g: _hoenn(g) for g in ("ruby", "sapphire", "emerald")}}
+               **{g: _hoenn(g) for g in ("ruby", "sapphire", "emerald")},
+               "platinum": lambda D: platinum_checks.spot_checks(D, check)}
 
 
 def validate_registry():

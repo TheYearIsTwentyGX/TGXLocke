@@ -730,10 +730,11 @@ class GameBuild:
 
 def main():
     root, lock = decomp_root()
-    if (OUT / "games").exists():
-        shutil.rmtree(OUT / "games")
-    if (OUT / "shared").exists():
-        shutil.rmtree(OUT / "shared")
+    # Only this script's games and shared/gen3: other builders (build_platinum.py) own their folders.
+    from tgxdata.hoenn_build import GAMES as HOENN_GAMES
+    for d in [OUT / "games" / g for g in (*GAMES, *HOENN_GAMES)] + [OUT / "shared" / "gen3"]:
+        if d.exists():
+            shutil.rmtree(d)
     p_lg = PokemonData(Decomp(root, "LEAFGREEN"))
     p_fr = PokemonData(Decomp(root, "FIRERED"))
     assert p_lg.moves() == p_fr.moves() and p_lg.machines() == p_fr.machines(), "shared gen3 data differs between versions"

@@ -30,5 +30,11 @@
     "commit": "b8b5ba7f990ced20bdffdb902685a9ea69df1931",
     "license": "BSD-3-Clause",
     "note": "Static mirror of the PokeAPI REST API; files are read raw at this commit, rate-limited and cached by tgxdata/remote.py."
+  },
+  "pokeplatinum": {
+    "url": "https://github.com/pret/pokeplatinum",
+    "commit": "adc2f66f0717f43f65eb0342fad329ce5760ca2d",
+    "license": "none stated (decompilation; data used for this personal, non-commercial app)",
+    "note": "Platinum game data as JSON (species, moves, maps, encounters, trainers, text). Files are read raw at this commit, rate-limited and cached by tgxdata/remote.py; tgxdata/platinum.py lists them."
   }
 }

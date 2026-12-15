@@ -152,7 +152,7 @@ object Evolutions {
     }
 
     fun describe(evo: Evolution, data: GameData): String = when (evo.method) {
-        EvolutionMethod.LEVEL -> evo.level?.let { "Level $it" } ?: "Level up"
+        EvolutionMethod.LEVEL -> evo.item?.let { "Level up holding ${data.itemName(it)}" } ?: evo.level?.let { "Level $it" } ?: "Level up"
         EvolutionMethod.ITEM -> evo.item?.let(data::itemName) ?: "Item"
         EvolutionMethod.TRADE -> "Trade"
         EvolutionMethod.TRADE_ITEM -> "Trade holding ${evo.item?.let(data::itemName) ?: "an item"}"

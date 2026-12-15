@@ -88,7 +88,7 @@ internal object GameDataMapper {
         val trainers = f.trainers.trainers.associateBy { it.id }
 
         return GameData(
-            game = game(g).copy(counterpartName = g.counterpart?.let { names[it] ?: GameData.prettify(it) }),
+            game = game(g).copy(counterpartName = g.counterpart?.let { names[it] ?: GameData.prettify(it) }, gameNames = names),
             species = f.species.species.map(::species),
             moves = moves,
             learnsets = f.learnsets.learnsets.mapValues { (_, l) -> learnset(l, machines) },

@@ -121,6 +121,30 @@ A table without conditions is the default. The route's picker offers the union o
 5. **Ship it as `preview`** until it has been checked in play, then set it to `complete`. A preview game is bundled only with `-Ptgx.games=…`. `GameStatus` keeps preview games out of New run.
 6. **Write a test on the real data:** route building, lockout, one damage case, and the level caps.
 
+## Platinum, the first non-Gen 3 game (preview)
+
+Platinum proves the model end to end. `data/games/platinum` and `data/shared/platinum` come from pret/pokeplatinum, which keeps its data as JSON: species, moves (with the Gen 4 per-move `class`), maps, encounters, trainers and text. Every file is read raw at the commit pinned in `sources.lock.json`.
+
+```sh
+python3 -I tools/data/tgxdata/platinum.py   # once: caches about 4,100 files (resumable, rate-limited)
+python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/platinum and data/shared/platinum
+```
+
+- **Mechanics:** the `platinum` version group gives Gen 4: the per-move split, the Gen 4 damage formula, no badge boosts, natures, abilities and genders, and Smogon DPP sets (pkmn/smogon `gen4.json`). The type chart is the Gen 2–5 chart from `tgxdata/typechart.py`.
+- **Wild tables:** pokeplatinum's `land_encounters` is the morning table. Day and night swap land slots 2 and 3, a swarm swaps 0 and 1, the Poké Radar 4, 5, 10 and 11, and a Gen 3 cartridge in the DS swaps 8 and 9 (`src/wild_encounters.c`). The builder writes each as a full table with its conditions (`time:morning`, `swarm`, `radar`, `dual_slot:firered`), and only where it differs from the morning table. Swarms and the dual slots need `flag:national_dex`; the radar needs `item:poke_radar`.
+- **Places:** pokeplatinum's `locationName` groups become places. Small named buildings fold into their town, and every group is either placed or listed as excluded in `tgxdata/platinum_curated.py`, so the build fails on a new one.
+- **Gifts and statics:** read from each map's `scripts.s` (`GivePokemon`, `GiveEgg`, `StartLegendaryBattle`…) and matched against the curated list; the build fails on one it doesn't know.
+- **Bosses:** the 8 leaders, Barry (keyed by the player's starter: pokeplatinum names `rival_route_201_chimchar` for the Chimchar player), the Galactic commanders and Cyrus, the Elite Four and Cynthia. `players` lists Lucas and Dawn; no boss differs by player.
+- **Checks:** `tgxdata/platinum_checks.py` (validate.py) and `PlatinumTest` (route, lockout, time-of-day odds, the Gen 4 split, caps, natures, Gen 4 evolution wording).
+
+### Gaps (why it is a preview)
+
+- Gates are coarse: a place needs the badge or HM the story needs to reach it first. A few areas add their own (Mt. Coronet's upper floors, Victory Road's side rooms).
+- Not modelled yet: honey trees, the Great Marsh and Trophy Garden daily Pokémon, Feebas tiles on Mt. Coronet, roamers (Mesprit, Cresselia), in-game trades, the Underground, hidden items and marts.
+- Only boss trainers are in `trainers.json`. Their nature, ability and gender are null: the Gen 4 trainer personality algorithm isn't ported. IVs come from pokeplatinum's `iv_scale` (scaled to 0–31).
+- `tutors.json` is empty: tutor moves are in each learnset, but the tutors' places and shard costs aren't.
+- There is no `nzsav` key for Platinum's bosses yet, so a nuzlocke.app save can't be imported into it.
+
 ## ROM hacks: the overlay
 
 A hack is a folder under `data/games/<id>/` whose `game.json` names a base:

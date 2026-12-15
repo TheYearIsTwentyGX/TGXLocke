@@ -1,6 +1,6 @@
 # TGXLocke
 
-A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. LeafGreen, FireRed, Ruby, Sapphire and Emerald are complete. Everything game-specific is keyed by game id, so other games slot in without changing the run model.
+A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. LeafGreen, FireRed, Ruby, Sapphire and Emerald are complete. Platinum is a preview (`docs/multi-gen.md`): bundled only with `-Ptgx.games=…,platinum`. Everything game-specific is keyed by game id, so other games slot in without changing the run model.
 
 ## Build
 
