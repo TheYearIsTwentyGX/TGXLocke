@@ -305,12 +305,12 @@ class EvolutionAndContextTest {
         val raichu = data.species("pikachu")!!.evolutions.single()
         assertEquals("Thunderstone", com.twentygx.tgxlocke.domain.logic.EvolutionText.method(raichu, data))
         val crobat = data.species("golbat")!!.evolutions.single()
-        assertEquals("Needs the National Pokédex", com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(crobat, false))
-        assertNull(com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(crobat, true))
-        assertNull(com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(ivy, false))
+        assertEquals("Needs the National Pokédex", com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(crobat, false, data.game))
+        assertNull(com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(crobat, true, data.game))
+        assertNull(com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(ivy, false, data.game))
         val umbreon = com.twentygx.tgxlocke.domain.model.Evolution("umbreon", com.twentygx.tgxlocke.domain.model.EvolutionMethod.FRIENDSHIP, condition = "night", possible = false)
         assertEquals("High friendship at night", com.twentygx.tgxlocke.domain.logic.EvolutionText.method(umbreon, data))
-        assertEquals("Not possible in FireRed or LeafGreen", com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(umbreon, true))
+        assertEquals("Not possible in LeafGreen", com.twentygx.tgxlocke.domain.logic.EvolutionText.blocker(umbreon, true, data.game))
     }
 
     @Test fun howToGetNamesTheFirstPlaceOrTheEarlierStage() {

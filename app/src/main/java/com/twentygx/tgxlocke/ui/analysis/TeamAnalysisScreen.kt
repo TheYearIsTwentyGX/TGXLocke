@@ -94,7 +94,8 @@ fun TeamAnalysisContent(s: RunState, includeBox: Boolean, onBack: () -> Unit, sc
                 GroupHeading("Hits super-effectively")
                 Coverage(report)
                 Text(
-                    "Gen 3 type chart, with Levitate, Flash Fire, Water Absorb, Volt Absorb and Thick Fat counted. " +
+                    "${s.data.game.mechanics.typeChart.label} type chart" +
+                        (if (s.data.game.mechanics.abilities) ", with Levitate, Flash Fire, Water Absorb, Volt Absorb and Thick Fat counted. " else ". ") +
                         "Coverage comes from the damaging moves you logged; a Pokémon with none counts its own types.",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkMuted,

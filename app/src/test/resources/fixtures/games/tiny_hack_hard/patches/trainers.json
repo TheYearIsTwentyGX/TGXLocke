@@ -1,0 +1,36 @@
+{
+ "schema_version": 2,
+ "kind": "patch",
+ "target": "trainers",
+ "upsert": {
+  "leader_brock": {
+   "max_level": 20,
+   "party": [
+    {
+     "species": "geodude",
+     "level": 18,
+     "moves": [
+      "tackle",
+      "rock_tomb"
+     ],
+     "iv": 31,
+     "ability": "rock_head",
+     "gender": "male",
+     "nature": "jolly"
+    },
+    {
+     "species": "clefairy",
+     "level": 20,
+     "moves": [
+      "play_rough",
+      "moonblast"
+     ],
+     "iv": 31,
+     "ability": "cute_charm",
+     "gender": "female",
+     "nature": "modest"
+    }
+   ]
+  }
+ }
+}

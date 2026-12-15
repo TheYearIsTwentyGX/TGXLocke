@@ -24,5 +24,11 @@
     "commit": "5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f",
     "tarball": "https://codeload.github.com/pret/pokeruby/tar.gz/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f",
     "sha256": "7c6bcfd159e7832831083ec00d646c85f0179ee218c3bfa1e7f6558de5cffd92"
+  },
+  "pokeapi": {
+    "url": "https://github.com/PokeAPI/api-data",
+    "commit": "b8b5ba7f990ced20bdffdb902685a9ea69df1931",
+    "license": "BSD-3-Clause",
+    "note": "Static mirror of the PokeAPI REST API; files are read raw at this commit, rate-limited and cached by tgxdata/remote.py."
   }
 }

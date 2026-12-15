@@ -41,10 +41,12 @@ class JsonGameDataRepository(
         }
     }
 
-    /** Bundled games, read from each `games/<id>/game.json` (small) once. */
+    private val overlay = OverlayResolver(source, json)
+
+    /** Bundled games, read from each `games/<id>/game.json` (small) once; hacks resolved through their base. */
     private val bundled: List<Game> by lazy {
         source.list("games").mapNotNull { id ->
-            runCatching { decode<GameFileDto>("games/$id/game.json") }.getOrNull()
+            runCatching { json.decodeFromJsonElement(serializer<GameFileDto>(), overlay.resolve(id).gameJson) }.getOrNull()
                 ?.let { runCatching { GameDataMapper.game(it) }.getOrNull() }
         }
     }
@@ -61,31 +63,43 @@ class JsonGameDataRepository(
     }
 
     private suspend fun parse(id: GameId): GameData = coroutineScope {
-        val dir = "games/${id.value}"
-        val game = try {
-            decode<GameFileDto>("$dir/game.json")
+        val resolved = try {
+            overlay.resolve(id.value)
         } catch (e: FileNotFoundException) {
             throw IllegalArgumentException("No data for game ${id.value}", e)
         }
-        val shared = game.sharedData
-        fun file(key: String) = "$dir/${game.files[key] ?: "$key.json"}"
-        fun <T> load(path: String, strategy: DeserializationStrategy<T>): Deferred<T> = async { decode(path, strategy) }
+        val game = json.decodeFromJsonElement(serializer<GameFileDto>(), resolved.gameJson)
 
-        val types = load("$shared/types.json", serializer<TypesFileDto>())
-        val moves = load("$shared/moves.json", serializer<MovesFileDto>())
-        val machines = load("$shared/machines.json", serializer<MachinesFileDto>())
-        val abilities = load("$shared/abilities.json", serializer<AbilitiesFileDto>())
-        val species = load(file("species"), serializer<SpeciesFileDto>())
-        val learnsets = load(file("learnsets"), serializer<LearnsetsFileDto>())
-        val tutors = load(file("tutors"), serializer<TutorsFileDto>())
-        val locations = load(file("locations"), serializer<LocationsFileDto>())
-        val encounters = load(file("encounters"), serializer<EncountersFileDto>())
-        val specials = load(file("special_encounters"), serializer<SpecialsFileDto>())
-        val items = load(file("items"), serializer<ItemsFileDto>())
-        val itemLocations = load(file("item_locations"), serializer<ItemLocationsFileDto>())
-        val trainers = load(file("trainers"), serializer<TrainersFileDto>())
-        val bosses = load(file("bosses"), serializer<BossesFileDto>())
-        val sets = load("$shared/sets.json", serializer<SetsFileDto>())
+        /**
+         * One logical file. A mainline game streams it straight from disk; a hack reads it
+         * through [OverlayResolver] with its patches applied. [default] stands in for an
+         * optional file the game does not have (abilities before Gen 3).
+         */
+        fun <T> load(logical: String, strategy: DeserializationStrategy<T>, default: (() -> T)? = null): Deferred<T> = async {
+            try {
+                if (!resolved.isHack) decode(overlay.basePath(resolved, logical), strategy)
+                else overlay.file(resolved, logical)?.let { json.decodeFromJsonElement(strategy, it) }
+                    ?: throw FileNotFoundException(overlay.basePath(resolved, logical))
+            } catch (e: FileNotFoundException) {
+                default?.invoke() ?: throw e
+            }
+        }
+
+        val types = load("types", serializer<TypesFileDto>())
+        val moves = load("moves", serializer<MovesFileDto>())
+        val machines = load("machines", serializer<MachinesFileDto>()) { MachinesFileDto(emptyList()) }
+        val abilities = load("abilities", serializer<AbilitiesFileDto>()) { AbilitiesFileDto(emptyList()) }
+        val species = load("species", serializer<SpeciesFileDto>())
+        val learnsets = load("learnsets", serializer<LearnsetsFileDto>())
+        val tutors = load("tutors", serializer<TutorsFileDto>()) { TutorsFileDto(emptyList()) }
+        val locations = load("locations", serializer<LocationsFileDto>())
+        val encounters = load("encounters", serializer<EncountersFileDto>())
+        val specials = load("special_encounters", serializer<SpecialsFileDto>())
+        val items = load("items", serializer<ItemsFileDto>()) { ItemsFileDto(emptyList()) }
+        val itemLocations = load("item_locations", serializer<ItemLocationsFileDto>()) { ItemLocationsFileDto(emptyList()) }
+        val trainers = load("trainers", serializer<TrainersFileDto>())
+        val bosses = load("bosses", serializer<BossesFileDto>())
+        val sets = load("sets", serializer<SetsFileDto>()) { SetsFileDto() }
 
         GameDataMapper.map(
             GameFiles(

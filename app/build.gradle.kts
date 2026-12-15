@@ -67,6 +67,7 @@ android {
  * contract's paths: `games/<id>/…` and the `shared/<gen>/…` folders those games name.
  * data/ stays the only checked-in copy. Bundled games: `-Ptgx.games=leafgreen,firered`;
  * by default every game under data/games whose game.json says `"status":"complete"`.
+ * A ROM hack brings its base games (`hack.base`, followed to the root).
  * `registry.json` (every game the app knows, for the New run picker) goes along.
  */
 abstract class BundleGameData : DefaultTask() {
@@ -86,8 +87,16 @@ abstract class BundleGameData : DefaultTask() {
     @TaskAction
     fun bundle() {
         val root = dataDir.get().asFile
-        val ids = games.get()
-        ids.forEach { require(root.resolve("games/$it/game.json").isFile) { "No generated data for game '$it' under $root/games" } }
+        // A ROM hack (docs/multi-gen.md) is patches over its base game: bundle the whole base chain.
+        val ids = LinkedHashSet<String>()
+        fun add(id: String, from: String?) {
+            val file = root.resolve("games/$id/game.json")
+            require(file.isFile) { "No generated data for game '$id' under $root/games" + (from?.let { " (the base of $it)" } ?: "") }
+            if (!ids.add(id)) return
+            val hack = (groovy.json.JsonSlurper().parse(file) as Map<*, *>)["hack"] as Map<*, *>?
+            (hack?.get("base") as String?)?.let { add(it, id) }
+        }
+        games.get().forEach { add(it, null) }
         fs.sync {
             from(root) {
                 ids.forEach { include("games/$it/**") }

@@ -5,6 +5,7 @@ import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.BossPokemon
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Move
+import com.twentygx.tgxlocke.domain.model.Mechanics
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.Natures
 import com.twentygx.tgxlocke.domain.model.Run
@@ -73,29 +74,32 @@ object BossPrepLogic {
     fun badgesOf(run: Run, data: GameData): Set<String> =
         data.badges.filter { it.bossId in run.victories }.map { it.id }.toSet()
 
-    fun bossCombatant(mon: BossPokemon, species: Species): Combatant = Combatant(
+    fun bossCombatant(mon: BossPokemon, species: Species, mechanics: Mechanics = DamageCalc.DEFAULT_MECHANICS): Combatant = Combatant(
         species = species,
         level = mon.level,
-        spread = Spread(iv = (mon.iv ?: Spread.Neutral.iv).coerceIn(0, 31), ev = 0),
-        nature = Natures.byName(mon.nature),
-        ability = mon.ability,
+        spread = Spread(iv = (mon.iv ?: Spread.neutral(mechanics).iv).coerceIn(0, mechanics.maxIv), ev = 0),
+        nature = Natures.byName(mon.nature).takeIf { mechanics.natures },
+        ability = mon.ability.takeIf { mechanics.abilities },
         playerSide = false,
+        mechanics = mechanics,
     )
 
-    fun memberCombatant(member: Member, fallbackLevel: Int): Combatant = Combatant(
+    fun memberCombatant(member: Member, fallbackLevel: Int, mechanics: Mechanics = DamageCalc.DEFAULT_MECHANICS): Combatant = Combatant(
         species = member.species,
         level = member.level ?: fallbackLevel,
-        spread = Spread.Neutral,
-        nature = Natures.byName(member.nature),
-        ability = member.ability,
+        spread = Spread.neutral(mechanics),
+        nature = Natures.byName(member.nature).takeIf { mechanics.natures },
+        ability = member.ability.takeIf { mechanics.abilities },
         playerSide = true,
+        mechanics = mechanics,
     )
 
-    fun bossSpeed(mon: BossPokemon, species: Species): Int? = bossCombatant(mon, species).stat(Stat.SPE)
+    fun bossSpeed(mon: BossPokemon, species: Species, mechanics: Mechanics = DamageCalc.DEFAULT_MECHANICS): Int? =
+        bossCombatant(mon, species, mechanics).stat(Stat.SPE)
 
-    /** Speed from base stats and level, with 15 IVs, no EVs and the Pokémon's nature; the Thunder Badge counts. */
-    fun memberSpeed(member: Member, fallbackLevel: Int, badges: Set<String>): SpeedEstimate? {
-        val value = memberCombatant(member, fallbackLevel).stat(Stat.SPE, badges) ?: return null
+    /** Speed from base stats and level, with neutral IVs, no EVs and the Pokémon's nature; a speed badge counts. */
+    fun memberSpeed(member: Member, fallbackLevel: Int, badges: Set<String>, mechanics: Mechanics = DamageCalc.DEFAULT_MECHANICS): SpeedEstimate? {
+        val value = memberCombatant(member, fallbackLevel, mechanics).stat(Stat.SPE, badges) ?: return null
         return SpeedEstimate(value, assumedLevel = member.level == null)
     }
 
@@ -114,11 +118,11 @@ object BossPrepLogic {
         val species = data.species(mon.speciesId)
         val moves = mon.moveIds.mapNotNull(data::move)
         val damaging = moves.filter { it.category != MoveCategory.STATUS && (it.power ?: 0) > 0 }
-        val speed = species?.let { bossSpeed(mon, it) }
+        val speed = species?.let { bossSpeed(mon, it, data.game.mechanics) }
         val matchups = members.map { m ->
             val offense = species?.let { Matchups.bestOffense(data, m, it.types) } ?: 1.0
             val worst = damaging.maxOfOrNull { Matchups.incoming(data, it.type, m) }
-            val mine = memberSpeed(m, mon.level, badges)
+            val mine = memberSpeed(m, mon.level, badges, data.game.mechanics)
             Matchup(m, offense, worst, mine, if (mine != null && speed != null) mine.value > speed else null)
         }.sortedWith(compareByDescending<Matchup> { it.score }.thenByDescending { it.offense })
         val threats = damaging.mapNotNull { move ->

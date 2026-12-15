@@ -48,6 +48,8 @@ import com.twentygx.tgxlocke.domain.logic.Spread
 import com.twentygx.tgxlocke.domain.logic.TeamAnalysis
 import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.BossPokemon
+import com.twentygx.tgxlocke.domain.model.CategorySplit
+import com.twentygx.tgxlocke.domain.model.Mechanics
 import com.twentygx.tgxlocke.domain.model.Move
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.Natures
@@ -77,12 +79,13 @@ private fun fighters(s: RunState, boss: Boss?): List<Fighter> {
     return mine + theirs
 }
 
-private fun Fighter.combatant(fallbackLevel: Int): Combatant =
-    if (member != null) BossPrepLogic.memberCombatant(member, fallbackLevel) else BossPrepLogic.bossCombatant(boss!!, species)
+private fun Fighter.combatant(fallbackLevel: Int, mechanics: Mechanics): Combatant =
+    if (member != null) BossPrepLogic.memberCombatant(member, fallbackLevel, mechanics) else BossPrepLogic.bossCombatant(boss!!, species, mechanics)
 
 /**
- * Gen 3 damage calculator over your Pokémon and a boss's. It estimates: IVs and EVs are inputs,
- * not read from the game, and items, weather, screens and stat stages are not modelled.
+ * Damage calculator over your Pokémon and a boss's, under the game's own rules ([Mechanics]:
+ * formula, split, abilities and natures). It estimates: IVs and EVs (DVs and stat exp before
+ * Gen 3) are inputs, not read from the game, and items, weather, screens and stat stages are not modelled.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,15 +134,16 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
             }
 
             // Both sides' inputs are remembered per Pokémon chosen, so switching resets them to that Pokémon's own.
-            val attackerSide = sideState(attacker, fallback)
-            val defenderSide = sideState(defender, fallback)
+            val mechanics = state.data.game.mechanics
+            val attackerSide = sideState(attacker, fallback, mechanics)
+            val defenderSide = sideState(defender, fallback, mechanics)
 
             val move = moveId?.let(state.data::move)
             val outcome = move?.let {
                 DamageCalc.calculate(
                     DamageInput(
-                        attacker = attackerSide.combatant(attacker),
-                        defender = defenderSide.combatant(defender),
+                        attacker = attackerSide.combatant(attacker, mechanics),
+                        defender = defenderSide.combatant(defender, mechanics),
                         move = it,
                         badges = BossPrepLogic.badgesOf(state.run, state.data),
                         critical = crit,
@@ -149,7 +153,7 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
                     state.data,
                 )
             }
-            Result(outcome, move)
+            Result(outcome, move, mechanics)
 
             Picker("Attacker", all, attackerKey) { attackerKey = it.key; moveId = null }
             val moves = attacker.moves.filter { it.category != MoveCategory.STATUS && (it.power ?: 0) > 0 }
@@ -166,10 +170,10 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            SideInputs(attackerSide, attacker, "Attacker's", offense = true, move = move)
+            SideInputs(attackerSide, attacker, "Attacker's", offense = true, move = move, mechanics = mechanics)
 
             Picker("Defender", all, defenderKey) { defenderKey = it.key }
-            SideInputs(defenderSide, defender, "Defender's", offense = false, move = move)
+            SideInputs(defenderSide, defender, "Defender's", offense = false, move = move, mechanics = mechanics)
 
             Text("Conditions", style = MaterialTheme.typography.titleMedium, color = c.leaf)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,7 +181,7 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
                 FilterPill("Attacker burned", burned, onClick = { burned = !burned })
             }
             Text(
-                "An estimate: IVs and EVs are what you set above, your badge boosts are applied, and items, weather, screens and stat changes are not.",
+                "An estimate: ${mechanics.ivLabel} and ${mechanics.evLabel} are what you set above, your badge boosts are applied, and items, weather, screens and stat changes are not.",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.inkMuted,
                 modifier = Modifier.padding(bottom = 24.dp),
@@ -194,24 +198,24 @@ private class Side(level: String, nature: String?, iv: Int, ev: Int) {
     var ev by mutableStateOf(ev)
     var power by mutableStateOf("")
 
-    fun combatant(f: Fighter): Combatant {
-        val base = f.combatant(level.toIntOrNull() ?: 1)
+    fun combatant(f: Fighter, mechanics: Mechanics): Combatant {
+        val base = f.combatant(level.toIntOrNull() ?: 1, mechanics)
         return base.copy(
             level = (level.toIntOrNull() ?: base.level).coerceIn(1, 100),
             spread = Spread(iv, ev),
-            nature = Natures.byName(nature),
+            nature = Natures.byName(nature).takeIf { mechanics.natures },
         )
     }
 }
 
 @Composable
-private fun sideState(f: Fighter, fallback: Int): Side = remember(f.key) {
-    val base = f.combatant(fallback)
+private fun sideState(f: Fighter, fallback: Int, mechanics: Mechanics): Side = remember(f.key) {
+    val base = f.combatant(fallback, mechanics)
     Side(base.level.toString(), base.nature?.name, base.spread.iv, base.spread.ev)
 }
 
 @Composable
-private fun Result(outcome: DamageOutcome?, move: Move?) {
+private fun Result(outcome: DamageOutcome?, move: Move?, mechanics: Mechanics) {
     val c = Locke.colors
     Column(
         Modifier.fillMaxWidth().clip(LockeShapes.slot).background(c.surfaceRaised).padding(16.dp),
@@ -250,7 +254,8 @@ private fun Result(outcome: DamageOutcome?, move: Move?) {
                 }
                 Text(facts.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
                 Text(
-                    "Attack ${outcome.attackStat} against ${outcome.defenseStat} ${if (outcome.physical) Stat.DEF.label else Stat.SPD.label}. ${move?.name.orEmpty()} is ${move?.type?.label.orEmpty()}, so it is ${if (outcome.physical) "physical" else "special"} in Gen 3.",
+                    "Attack ${outcome.attackStat} against ${outcome.defenseStat} ${if (outcome.physical) Stat.DEF.label else Stat.SPD.label}. " +
+                        splitLine(move, outcome.physical, mechanics),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkMuted,
                 )
@@ -311,11 +316,24 @@ private fun MovePicker(moves: List<Move>, selected: String?, search: String, sta
     }
 }
 
-private val IvChoices = listOf(0, 15, 31)
-private val EvChoices = listOf(0, 100, 252)
+/** Why the move hit the side it did: by its type up to Gen 3, its own category from Gen 4. */
+private fun splitLine(move: Move?, physical: Boolean, mechanics: Mechanics): String {
+    val side = if (physical) "physical" else "special"
+    val name = move?.name.orEmpty()
+    return when (mechanics.categorySplit) {
+        CategorySplit.BY_TYPE -> "$name is ${move?.type?.label.orEmpty()}, so it is $side in Gen ${mechanics.generation}."
+        CategorySplit.PER_MOVE -> "$name is a $side move."
+    }
+}
+
+/** IV (or DV) presets: none, middling, perfect. */
+private fun ivChoices(m: Mechanics) = if (m.statModel.usesDvs) listOf(0, 8, 15) else listOf(0, 15, 31)
+
+/** EV (or stat exp) presets: none, some training, full training (252 is all that counts at Lv 100). */
+private fun evChoices(m: Mechanics) = if (m.statModel.usesDvs) listOf(0, 25600, 65535) else listOf(0, 100, 252)
 
 @Composable
-private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, move: Move?) {
+private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, move: Move?, mechanics: Mechanics) {
     val c = Locke.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -328,18 +346,18 @@ private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, 
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.width(96.dp),
             )
-            NatureButton(side, Modifier.weight(1f))
+            if (mechanics.natures) NatureButton(side, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { f.species.types.forEach { TypeChip(it) } }
         val statName = when {
             move == null -> "stat"
-            offense -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) Stat.ATK.short else Stat.SPA.short
-            else -> if (com.twentygx.tgxlocke.domain.logic.Gen3.isPhysical(move.type)) Stat.DEF.short else Stat.SPD.short
+            offense -> if (mechanics.isPhysical(move)) Stat.ATK.short else Stat.SPA.short
+            else -> if (mechanics.isPhysical(move)) Stat.DEF.short else Stat.SPD.short
         }
-        Text("$owner IVs", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
-        PillSegments(IvChoices, side.iv, { "$it" }, { side.iv = it }, Modifier.fillMaxWidth())
-        Text("$owner $statName EVs" + if (!offense) " and HP" else "", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
-        PillSegments(EvChoices, side.ev, { "$it" }, { side.ev = it }, Modifier.fillMaxWidth())
+        Text("$owner ${mechanics.ivLabel}", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
+        PillSegments(ivChoices(mechanics), side.iv, { "$it" }, { side.iv = it }, Modifier.fillMaxWidth())
+        Text("$owner $statName ${mechanics.evLabel}" + if (!offense) " and HP" else "", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
+        PillSegments(evChoices(mechanics), side.ev, { "$it" }, { side.ev = it }, Modifier.fillMaxWidth())
     }
 }
 

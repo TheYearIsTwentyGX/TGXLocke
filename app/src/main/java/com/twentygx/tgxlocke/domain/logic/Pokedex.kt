@@ -3,6 +3,7 @@ package com.twentygx.tgxlocke.domain.logic
 import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.Evolution
 import com.twentygx.tgxlocke.domain.model.EvolutionMethod
+import com.twentygx.tgxlocke.domain.model.Game
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.model.PokemonType
@@ -128,7 +129,7 @@ object Learnsets {
     fun tutorFor(data: GameData, moveId: String): Tutor? = data.tutors.firstOrNull { it.moveId == moveId }
 }
 
-/** Evolution methods in words, with Gen 3 conditions and the FRLG gates. */
+/** Evolution methods in words, with the contract's conditions and the game's gates. */
 object EvolutionText {
     /** "Level 16", "Moon Stone", "Friendship, during the day", "Level 20 when Attack is higher than Defense". */
     fun method(evo: Evolution, data: GameData): String {
@@ -156,8 +157,8 @@ object EvolutionText {
     }
 
     /** Why the evolution cannot be done, or null when it can. */
-    fun blocker(evo: Evolution, hasNationalDex: Boolean?): String? = when {
-        !evo.possible -> "Not possible in FireRed or LeafGreen"
+    fun blocker(evo: Evolution, hasNationalDex: Boolean?, game: Game): String? = when {
+        !evo.possible -> "Not possible in ${game.name}"
         evo.requiresNationalDex && hasNationalDex != true -> "Needs the National Pokédex"
         else -> null
     }

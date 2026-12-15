@@ -129,7 +129,7 @@ private fun PokedexPane(state: RunState, padding: PaddingValues) {
         ) {
             FilterPill("In ${data.game.name}", availableOnly, onClick = { availableOnly = !availableOnly })
             FilterPill("Any type", type == null, onClick = { type = null })
-            PokemonType.entries.forEach { t -> FilterPill(t.label, type == t, onClick = { type = if (type == t) null else t }) }
+            data.types.forEach { t -> FilterPill(t.label, type == t, onClick = { type = if (type == t) null else t }) }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp)) {
             if (results.isEmpty()) {

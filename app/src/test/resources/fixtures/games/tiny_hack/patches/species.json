@@ -1,0 +1,64 @@
+{
+ "schema_version": 2,
+ "kind": "patch",
+ "target": "species",
+ "upsert": {
+  "clefairy": {
+   "types": [
+    "fairy"
+   ]
+  },
+  "clefable": {
+   "types": [
+    "fairy"
+   ]
+  },
+  "bulbasaur": {
+   "base_stats": {
+    "spa": 80
+   }
+  },
+  "tinymon": {
+   "dex": 387,
+   "name": "Tinymon",
+   "types": [
+    "fairy",
+    "grass"
+   ],
+   "base_stats": {
+    "hp": 60,
+    "atk": 55,
+    "def": 60,
+    "spa": 75,
+    "spd": 70,
+    "spe": 80
+   },
+   "abilities": [
+    "pixilate"
+   ],
+   "growth_rate": "medium_fast",
+   "catch_rate": 120,
+   "female_percent": 50,
+   "egg_groups": [
+    "fairy"
+   ],
+   "evolutions": [],
+   "evolves_from": null,
+   "family": "tinymon",
+   "obtainable": true,
+   "base_exp": 120,
+   "ev_yield": {
+    "spa": 1
+   },
+   "gender_ratio_byte": 127,
+   "egg_cycles": 20,
+   "base_friendship": 70,
+   "safari_flee_rate": 0,
+   "held_items": {},
+   "sprites": {
+    "front": "shared/gen3/sprites/front/clefairy-bdd93a78.png",
+    "icon": "shared/gen3/sprites/icon/clefairy-ed5ee8f5.png"
+   }
+  }
+ }
+}

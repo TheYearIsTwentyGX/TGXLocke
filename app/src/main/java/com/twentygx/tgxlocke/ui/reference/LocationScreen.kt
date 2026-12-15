@@ -90,7 +90,7 @@ fun LocationContent(
     val missingToReach = Gates.missing(location.requires, run, data)
 
     LazyColumn(Modifier.fillMaxSize().background(c.ground), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { ScreenHeader(title = run.renamedLocations[location.id] ?: location.name, onBack = onBack, subtitle = subtitle(location)) }
+        item { ScreenHeader(title = run.renamedLocations[location.id] ?: location.name, onBack = onBack, subtitle = subtitle(location, data)) }
         if (location.requires.isNotEmpty()) {
             item {
                 FlowRow(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -210,13 +210,12 @@ fun LocationContent(
 
 private fun String.isMachine(data: GameData) = this in data.machines
 
-private fun subtitle(location: Location): String {
+private fun subtitle(location: Location, data: GameData): String {
     val kind = location.kind.name.lowercase().replaceFirstChar { it.uppercase() }
     val region = when (location.region) {
-        "kanto" -> "Kanto"
         "sevii_1_3" -> "Sevii Islands 1 to 3"
         "sevii_4_7" -> "Sevii Islands 4 to 7"
-        else -> location.region
+        else -> data.regionNames[location.region] ?: GameData.prettify(location.region)
     }
     return if (location.postgame) "$kind in $region, after the Elite Four" else "$kind in $region"
 }

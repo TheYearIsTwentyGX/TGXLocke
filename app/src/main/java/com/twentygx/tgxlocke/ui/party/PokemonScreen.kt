@@ -203,7 +203,7 @@ fun PokemonContent(
             }
 
             item { GroupHeading("Base stats") }
-            item { BaseStatsBlock(species) }
+            item { BaseStatsBlock(species, state.data.game.mechanics) }
 
             val story = Journal.about(run, slotKey).asReversed()
             item { GroupHeading("Journal") }
@@ -291,37 +291,49 @@ private fun DeathPanel(state: RunState, e: Encounter, now: Long) {
 private fun Traits(state: RunState, e: Encounter, species: Species) {
     val c = Locke.colors
     val data = state.data
+    // Only the traits this game has: Gen 1 has none of them, Gen 2 has genders and held items.
+    val m = data.game.mechanics
+    if (!m.natures && !m.abilities && !m.genders && !m.heldItems) return
     Panel {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            val nature = Natures.byName(e.nature)
-            Fact("Nature", nature?.name ?: "Not set", nature?.let { n -> if (n.neutral) "No stat change" else n.effect })
-            nature?.let { NatureGrades.forSpecies(data, species.id, it) }?.let { grade ->
-                NatureGradeRows(grade, species.id, Modifier.padding(start = 88.dp, bottom = 8.dp))
+            if (m.natures) {
+                val nature = Natures.byName(e.nature)
+                Fact("Nature", nature?.name ?: "Not set", nature?.let { n -> if (n.neutral) "No stat change" else n.effect })
+                nature?.let { NatureGrades.forSpecies(data, species.id, it) }?.let { grade ->
+                    NatureGradeRows(grade, species.id, Modifier.padding(start = 88.dp, bottom = 8.dp))
+                }
             }
-            val ability = e.ability ?: species.abilities.singleOrNull()
-            if (ability != null) {
-                Fact("Ability", data.abilityName(ability), data.abilityDescriptions[ability])
-            } else {
-                Fact("Ability", "Not set", species.abilities.joinToString(" or ") { data.abilityName(it) }.ifBlank { null })
+            if (m.abilities) {
+                val ability = e.ability ?: species.abilities.singleOrNull()
+                if (ability != null) {
+                    Fact("Ability", data.abilityName(ability), data.abilityDescriptions[ability])
+                } else {
+                    Fact("Ability", "Not set", species.abilities.joinToString(" or ") { data.abilityName(it) }.ifBlank { null })
+                }
             }
-            val gender = e.gender ?: when (species.gender) {
-                GenderRule.MALE_ONLY -> Gender.MALE
-                GenderRule.FEMALE_ONLY -> Gender.FEMALE
-                GenderRule.GENDERLESS -> Gender.GENDERLESS
-                else -> null
-            }
-            Fact(
-                "Gender",
-                when (gender) {
-                    Gender.MALE -> "♂ Male"
-                    Gender.FEMALE -> "♀ Female"
-                    Gender.GENDERLESS -> "Genderless"
-                    null -> "Not set"
-                },
-            )
-            Fact("Held item", e.heldItem.ifBlank { "None" })
+            if (m.genders) GenderFact(e, species)
+            if (m.heldItems) Fact("Held item", e.heldItem.ifBlank { "None" })
         }
     }
+}
+
+@Composable
+private fun GenderFact(e: Encounter, species: Species) {
+    val gender = e.gender ?: when (species.gender) {
+        GenderRule.MALE_ONLY -> Gender.MALE
+        GenderRule.FEMALE_ONLY -> Gender.FEMALE
+        GenderRule.GENDERLESS -> Gender.GENDERLESS
+        else -> null
+    }
+    Fact(
+        "Gender",
+        when (gender) {
+            Gender.MALE -> "♂ Male"
+            Gender.FEMALE -> "♀ Female"
+            Gender.GENDERLESS -> "Genderless"
+            null -> "Not set"
+        },
+    )
 }
 
 @Composable

@@ -129,7 +129,7 @@ fun MoveColumnHeads(modifier: Modifier = Modifier, lead: Dp = 0.dp, trailing: Dp
 }
 
 /**
- * One move: name, type and Gen 3 category (physical or special follows the type), then
+ * One move: name, type and category (the contract's: by type up to Gen 3, per move from Gen 4), then
  * power, accuracy and PP in condensed figures. [lead] is the level or TM label on the left.
  */
 @Composable

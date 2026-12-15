@@ -108,6 +108,7 @@ internal object GameDataMapper {
             typeChart = typeChart(f.types),
             abilityDescriptions = f.abilities.abilities.mapNotNull { a -> a.description?.let { a.id to it } }.toMap(),
             trainers = f.trainers.trainers.mapNotNull(::trainerInfo),
+            regionNames = f.locations.regions.associate { it.id to it.name },
             competitiveSets = f.sets.species.mapValues { (id, sets) -> sets.map { competitiveSet(it, id) } },
         )
     }
@@ -235,9 +236,11 @@ internal object GameDataMapper {
             .mapValues { (area, tables) ->
                 tables.flatMap { t ->
                     t.methods.flatMap { m ->
-                        val method = EncounterMethod.fromId(m.method) ?: throw GameDataException("Unknown method ${m.method} in $area")
+                        val method = EncounterMethod.fromId(m.method)
                         val gate = (m.requires + t.requires + areaGates[area].orEmpty()).distinct().map(::Requirement)
-                        m.species.map { WildEncounter(it.species, method, it.rate, it.minLevel, it.maxLevel, gate) }
+                        // A table variant other than the default is one more condition: its rates are a table of their own.
+                        val conditions = m.conditions + listOfNotNull(t.variant.takeIf { it != "default" }?.let { "variant:$it" })
+                        m.species.map { WildEncounter(it.species, method, it.rate, it.minLevel, it.maxLevel, gate, conditions) }
                     }
                 }
             }
@@ -261,7 +264,8 @@ internal object GameDataMapper {
 
     private fun special(s: SpecialDto) = SpecialEncounter(
         id = s.id,
-        type = enumOf<SpecialType>(s.type, "special ${s.id}"),
+        // Kinds later games add (raids, overworld legendaries…) play like a static until the app knows them.
+        type = SpecialType.entries.firstOrNull { it.name.equals(s.type, ignoreCase = true) } ?: SpecialType.STATIC,
         name = s.name,
         locationId = s.location,
         areaId = s.area,
@@ -297,6 +301,7 @@ internal object GameDataMapper {
         optional = b.optional,
         postgame = b.postgame,
         rematch = b.rematch,
+        enforcedLevelCap = b.enforcedLevelCap,
     )
 
     /** A trainer without a location cannot be listed on a place, so it is skipped. */

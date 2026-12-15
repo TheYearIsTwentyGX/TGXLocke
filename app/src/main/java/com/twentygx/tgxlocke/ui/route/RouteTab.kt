@@ -136,7 +136,7 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilterPill("Every group", bossGroup == null, onClick = { bossGroup = null })
-                        groups.forEach { g -> FilterPill(g.label, bossGroup == g, onClick = { bossGroup = g }) }
+                        groups.forEach { g -> FilterPill(g.labelIn(state.data.game), bossGroup == g, onClick = { bossGroup = g }) }
                     }
                 }
                 AnimatedVisibility(searching) {

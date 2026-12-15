@@ -321,11 +321,13 @@ internal fun PickContent(
 }
 
 private fun candidateDetail(cand: Candidate, state: RunState): String {
-    val wild = cand.options.filter { it.method != null }.groupBy { it.method!! }.map { (method, list) ->
+    val wild = cand.options.filter { it.table != null }.groupBy { it.table!! }.toSortedMap(
+        compareBy<com.twentygx.tgxlocke.domain.model.EncounterTable>({ it.method.sortOrder }, { it.conditions.joinToString() }),
+    ).map { (table, list) ->
         val rate = list.sumOf { it.rate ?: 0 }
-        val odds = cand.oddsAfterDupes[method]
+        val odds = cand.oddsAfterDupes[table]
         buildString {
-            append(method.label).append(" $rate%")
+            append(table.label).append(" $rate%")
             if (odds != null && odds != rate) append(" ($odds% now)")
             append(", ").append(levels(list.mapNotNull { it.minLevel }.minOrNull(), list.mapNotNull { it.maxLevel }.maxOrNull()))
         }
@@ -591,7 +593,9 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
             GenderRule.GENDERLESS -> listOf(Gender.GENDERLESS)
             else -> listOf(Gender.MALE, Gender.FEMALE)
         }
-        if (genders.size > 1) {
+        // Only the traits this game has (its Mechanics): no natures or abilities before Gen 3, no genders or items in Gen 1.
+        val m = state.data.game.mechanics
+        if (m.genders && genders.size > 1) {
             PillSegments(
                 options = listOf<Gender?>(null) + genders,
                 selected = draft.gender,
@@ -600,7 +604,7 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        val abilities = species?.abilities.orEmpty()
+        val abilities = species?.abilities.orEmpty().takeIf { m.abilities }.orEmpty()
         if (abilities.size > 1) {
             PillSegments(
                 options = abilities,
@@ -612,15 +616,17 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
         } else if (abilities.size == 1) {
             Text("Ability: ${state.data.abilityName(abilities.first())}", style = MaterialTheme.typography.bodyMedium, color = c.inkMuted)
         }
-        NaturePicker(state.data, species?.id, draft.nature) { onChange(draft.copy(nature = it)) }
-        OutlinedTextField(
-            value = draft.heldItem,
-            onValueChange = { onChange(draft.copy(heldItem = it.take(24))) },
-            label = { Text("Held item") },
-            singleLine = true,
-            shape = LockeShapes.field,
-            modifier = Modifier.fillMaxWidth().textFieldTap(),
-        )
+        if (m.natures) NaturePicker(state.data, species?.id, draft.nature) { onChange(draft.copy(nature = it)) }
+        if (m.heldItems) {
+            OutlinedTextField(
+                value = draft.heldItem,
+                onValueChange = { onChange(draft.copy(heldItem = it.take(24))) },
+                label = { Text("Held item") },
+                singleLine = true,
+                shape = LockeShapes.field,
+                modifier = Modifier.fillMaxWidth().textFieldTap(),
+            )
+        }
         Text("Moves", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
         val level = draft.level ?: draft.metLevel
         val suggestions = remember(species?.id, level) { species?.let { MoveSuggestions.of(state.data, it.id, level) }.orEmpty() }

@@ -108,6 +108,7 @@ fun PokemonType.color(dark: Boolean): Color {
         PokemonType.DRAGON -> 0xFF5B3EC4
         PokemonType.DARK -> 0xFF5C4A3E
         PokemonType.STEEL -> 0xFF8C98A8
+        PokemonType.FAIRY -> 0xFFD47FA6
     }
     val base = Color(c)
     return if (dark) base.copy(alpha = 1f).let { lerpToward(it, Color.White, 0.18f) } else base

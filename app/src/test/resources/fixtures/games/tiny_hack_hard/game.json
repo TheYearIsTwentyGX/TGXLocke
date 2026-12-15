@@ -1,0 +1,13 @@
+{
+ "schema_version": 2,
+ "kind": "game",
+ "id": "tiny_hack_hard",
+ "name": "Pokémon Tiny Hack (Hard)",
+ "hack": {
+  "base": "tiny_hack"
+ },
+ "patches": {
+  "trainers": "patches/trainers.json",
+  "bosses": "patches/bosses.json"
+ }
+}

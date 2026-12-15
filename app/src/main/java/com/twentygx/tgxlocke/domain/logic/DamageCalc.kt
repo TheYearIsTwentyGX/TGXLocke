@@ -2,6 +2,9 @@ package com.twentygx.tgxlocke.domain.logic
 
 import com.twentygx.tgxlocke.domain.model.Stat
 import com.twentygx.tgxlocke.domain.model.BaseStats
+import com.twentygx.tgxlocke.domain.model.DamageFormula
+import com.twentygx.tgxlocke.domain.model.Mechanics
+import com.twentygx.tgxlocke.domain.model.VersionGroups
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.Move
 import com.twentygx.tgxlocke.domain.model.MoveCategory
@@ -10,33 +13,25 @@ import com.twentygx.tgxlocke.domain.model.PokemonType
 import com.twentygx.tgxlocke.domain.model.Species
 
 /**
- * Gen 3 mechanics for the damage calculator and the speed estimates, ported from the
- * FireRed decomp (`CalculateBaseDamage` in `pokemon.c`, `Cmd_typecalc` and
- * `ApplyRandomDmgMultiplier` in `battle_script_commands.c`). All arithmetic is integer,
- * truncating at the same points the game does.
+ * Gen 3's mechanics, ported from the FireRed decomp (`CalculateBaseDamage` in `pokemon.c`,
+ * `Cmd_typecalc` and `ApplyRandomDmgMultiplier` in `battle_script_commands.c`). Kept as the
+ * named Gen 3 reference; the calculator itself reads the game's [Mechanics].
  */
 object Gen3 {
-    /** Gen 3 splits physical and special by the move's type, not the move. */
-    val PHYSICAL_TYPES: Set<PokemonType> = setOf(
-        PokemonType.NORMAL, PokemonType.FIGHTING, PokemonType.FLYING, PokemonType.POISON, PokemonType.GROUND,
-        PokemonType.ROCK, PokemonType.BUG, PokemonType.GHOST, PokemonType.STEEL,
-    )
+    private val mechanics = Mechanics.forGeneration(3)
 
-    fun isPhysical(type: PokemonType): Boolean = type in PHYSICAL_TYPES
+    /** Gen 3 splits physical and special by the move's type, not the move. */
+    val PHYSICAL_TYPES: Set<PokemonType> = Mechanics.PHYSICAL_TYPES
+
+    fun isPhysical(type: PokemonType): Boolean = Mechanics.isPhysicalType(type)
 
     /** The 16 damage rolls the game picks from, as percentages. */
     val ROLLS: IntRange = 85..100
 
-    fun hpStat(base: Int, iv: Int, ev: Int, level: Int): Int = (2 * base + iv + ev / 4) * level / 100 + level + 10
+    fun hpStat(base: Int, iv: Int, ev: Int, level: Int): Int = Stats.hp(mechanics, base, Spread(iv, ev), level)
 
-    fun otherStat(base: Int, iv: Int, ev: Int, level: Int, nature: Nature?, stat: Stat): Int {
-        val raw = (2 * base + iv + ev / 4) * level / 100 + 5
-        return when {
-            nature?.raises == stat && nature.lowers != stat -> raw * 110 / 100
-            nature?.lowers == stat && nature.raises != stat -> raw * 90 / 100
-            else -> raw
-        }
-    }
+    fun otherStat(base: Int, iv: Int, ev: Int, level: Int, nature: Nature?, stat: Stat): Int =
+        Stats.other(mechanics, base, Spread(iv, ev), level, nature, stat)
 
     /** Type effectiveness as the game applies it: one ×10 multiplier (0, 5, 10, 20) per defending type. */
     fun typeSteps(data: GameData, attack: PokemonType, defender: List<PokemonType>): List<Int> =
@@ -45,29 +40,25 @@ object Gen3 {
     /** The same, as one multiplier: 0, ¼, ½, 1, 2 or 4. */
     fun effectiveness(data: GameData, attack: PokemonType, defender: List<PokemonType>): Double =
         typeSteps(data, attack, defender).fold(1.0) { acc, step -> acc * step / 10.0 }
-
-    /**
-     * How the FRLG badges boost the player's side (`FLAG_BADGE01/03/05/07_GET`):
-     * Boulder ×1.1 Attack, Thunder ×1.1 Speed, Soul ×1.1 Defense, Volcano ×1.1 Special Attack and Special Defense.
-     */
-    fun badgeBoosted(stat: Stat, badges: Set<String>): Boolean = when (stat) {
-        Stat.ATK -> "boulder" in badges
-        Stat.SPE -> "thunder" in badges
-        Stat.DEF -> "soul" in badges
-        Stat.SPA, Stat.SPD -> "volcano" in badges
-    }
 }
 
-/** What the player is assumed to have for stats the app cannot know: IVs and EVs. */
+/**
+ * What the player is assumed to have for stats the app cannot know. In games with IVs and EVs
+ * (Gen 3 on), [iv] is 0–31 and [ev] the EVs in the stat; in Gen 1–2, [iv] is the DV (0–15) and
+ * [ev] the stat experience (0–65535).
+ */
 data class Spread(val iv: Int = 15, val ev: Int = 0) {
     init {
         require(iv in 0..31) { "IVs run 0 to 31" }
-        require(ev in 0..255) { "EVs run 0 to 255" }
+        require(ev in 0..65535) { "EVs run 0 to 255, stat experience 0 to 65535" }
     }
 
     companion object {
         /** The default estimate: middle-of-the-road IVs and no training. */
         val Neutral = Spread(15, 0)
+
+        /** The neutral estimate for a game: 15 IVs, or a DV of 8, and no training. */
+        fun neutral(m: Mechanics): Spread = if (m.statModel.usesDvs) Spread(8, 0) else Neutral
     }
 }
 
@@ -79,17 +70,22 @@ data class Combatant(
     val nature: Nature? = null,
     val ability: String? = null,
     val playerSide: Boolean = false,
+    /** The rules the stats are built with; [DamageCalc.calculate] sets the game's. */
+    val mechanics: Mechanics = DamageCalc.DEFAULT_MECHANICS,
 ) {
     val base: BaseStats? get() = species.baseStats
 
-    fun hp(): Int? = base?.let { Gen3.hpStat(it.hp, spread.iv, spread.ev, level) }
+    fun hp(): Int? = base?.let { Stats.hp(mechanics, it.hp, spread, level) }
 
     /** A stat with nature, with the badge boost when it is the player's. EVs go to the stats given in [trained]. */
     fun stat(stat: Stat, badges: Set<String> = emptySet(), trained: Boolean = false): Int? {
         val b = base ?: return null
-        val value = Gen3.otherStat(stat.of(b), spread.iv, if (trained) spread.ev else 0, level, nature, stat)
-        return if (playerSide && Gen3.badgeBoosted(stat, badges)) value * 110 / 100 else value
+        val value = Stats.other(mechanics, stat.of(b), if (trained) spread else spread.copy(ev = 0), level, nature, stat)
+        return if (playerSide && badgeBoosted(stat, badges)) value * 110 / 100 else value
     }
+
+    /** The game's badge for [stat] is among [badges] (Gen 1–3: ×1.1 on the player's side). */
+    fun badgeBoosted(stat: Stat, badges: Set<String>): Boolean = mechanics.badgeBoosts[stat]?.let { it in badges } == true
 }
 
 data class DamageInput(
@@ -117,7 +113,7 @@ sealed interface DamageOutcome {
     data class Blocked(val why: DamageBlock) : DamageOutcome
 
     data class Calculated(
-        /** The 16 possible damage values, lowest first (85% to 100%). */
+        /** Every possible damage value, lowest first: 16 rolls (85% to 100%), or 39 in Gen 1–2 (217 to 255 of 255). */
         val rolls: List<Int>,
         val defenderHp: Int,
         val physical: Boolean,
@@ -143,10 +139,24 @@ sealed interface DamageOutcome {
     }
 }
 
+/**
+ * The damage formula of every generation, chosen by the game's [Mechanics.damageFormula]:
+ * - Gen 1–2 (`pokered`/`pokecrystal`): crits double the level (Gen 1) or the damage (Gen 2) and
+ *   ignore badge boosts; stats over 255 are quartered; rolls are 217–255 out of 255.
+ * - Gen 3: the FireRed decomp's order (above).
+ * - Gen 4: Platinum's order: burn in the base, +2, crit ×2, then the roll, STAB and each type.
+ * - Gen 5 on: 4096-scale modifiers with round-half-down; crit ×2 in Gen 5, ×1.5 after; burn last.
+ * Gen 1, 2, 4 and 5+ follow Smogon's damage calculator (`calc/src/mechanics`, MIT); see DamageFormulaTest.
+ * All arithmetic is integer, truncating where the games do.
+ */
 object DamageCalc {
+    /** Rules for a [Combatant] built without a game: FireRed and LeafGreen's. */
+    val DEFAULT_MECHANICS: Mechanics = VersionGroups.byId("firered_leafgreen")!!.mechanics
+
     fun calculate(input: DamageInput, data: GameData): DamageOutcome {
-        val attacker = input.attacker
-        val defender = input.defender
+        val m = data.game.mechanics
+        val attacker = input.attacker.copy(mechanics = m)
+        val defender = input.defender.copy(mechanics = m)
         val move = input.move
         val type = move.type
         val rawPower = input.powerOverride ?: move.power
@@ -155,53 +165,51 @@ object DamageCalc {
         }
         if (rawPower == 1 && input.powerOverride == null) return DamageOutcome.Blocked(DamageBlock.VARIABLE_POWER)
         val maxHp = defender.hp() ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
-        val physical = Gen3.isPhysical(type)
+        val physical = m.categoryOf(move) == MoveCategory.PHYSICAL
         val (atkStat, defStat) = if (physical) Stat.ATK to Stat.DEF else Stat.SPA to Stat.SPD
-        var attack = attacker.stat(atkStat, input.badges, trained = true) ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
-        var defense = defender.stat(defStat, input.badges, trained = true) ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
+        // Gen 1–2 crits use the unmodified stats, so the badge boosts drop out.
+        val oldCrit = input.critical && (m.damageFormula == DamageFormula.GEN1 || m.damageFormula == DamageFormula.GEN2)
+        val badges = if (oldCrit) emptySet() else input.badges
+        var attack = attacker.stat(atkStat, badges, trained = true) ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
+        var defense = defender.stat(defStat, badges, trained = true) ?: return DamageOutcome.Blocked(DamageBlock.NO_STATS)
 
-        if (physical && (attacker.ability == "huge_power" || attacker.ability == "pure_power")) attack *= 2
-        if (physical && attacker.ability == "hustle") attack = attack * 150 / 100
-        if (!physical && defender.ability == "thick_fat" && (type == PokemonType.FIRE || type == PokemonType.ICE)) attack /= 2
-        val power = rawPower
+        val attackerAbility = attacker.ability.takeIf { m.abilities }
+        val defenderAbility = defender.ability.takeIf { m.abilities }
+        val modern = m.damageFormula == DamageFormula.GEN5 || m.damageFormula == DamageFormula.GEN6_PLUS
+        fun scale(value: Int, num: Int, den: Int) = if (modern) pokeRound(value * num.toDouble() / den) else value * num / den
+        if (physical && (attackerAbility == "huge_power" || attackerAbility == "pure_power")) attack *= 2
+        if (physical && attackerAbility == "hustle") attack = scale(attack, 3, 2)
+        if (defenderAbility == "thick_fat" && (type == PokemonType.FIRE || type == PokemonType.ICE)) attack = scale(attack, 1, 2)
+        val burned = input.burned && physical && attackerAbility != "guts"
 
         val notes = buildList {
-            if (attacker.playerSide && Gen3.badgeBoosted(atkStat, input.badges)) add("${atkStat.short} ×1.1 from your badges")
-            if (defender.playerSide && Gen3.badgeBoosted(defStat, input.badges)) add("${defStat.short} ×1.1 from your badges")
+            if (attacker.playerSide && attacker.badgeBoosted(atkStat, badges)) add("${atkStat.short} ×1.1 from your badges")
+            if (defender.playerSide && defender.badgeBoosted(defStat, badges)) add("${defStat.short} ×1.1 from your badges")
         }
 
-        // CalculateBaseDamage
-        var damage = attack * power
-        damage *= (2 * attacker.level / 5 + 2)
-        damage /= defense
-        damage /= 50
-        if (physical && input.burned && attacker.ability != "guts") damage /= 2
-        if (physical && damage == 0) damage = 1
-        damage += 2
-        if (input.critical) damage *= 2
-        // Cmd_typecalc: STAB first, then each defending type in turn.
         val stab = type in attacker.species.types
-        if (stab) damage = damage * 15 / 10
-        val flatImmune = (type == PokemonType.GROUND && defender.ability == "levitate") ||
-            (type == PokemonType.FIRE && defender.ability == "flash_fire") ||
-            (type == PokemonType.WATER && defender.ability == "water_absorb") ||
-            (type == PokemonType.ELECTRIC && defender.ability == "volt_absorb")
+        val flatImmune = defenderAbility != null && (
+            (type == PokemonType.GROUND && defenderAbility == "levitate") ||
+                (type == PokemonType.FIRE && defenderAbility == "flash_fire") ||
+                (type == PokemonType.WATER && defenderAbility == "water_absorb") ||
+                (type == PokemonType.ELECTRIC && defenderAbility == "volt_absorb")
+            )
         val steps = if (flatImmune) listOf(0) else Gen3.typeSteps(data, type, defender.species.types)
-        // The game only applies the table's non-neutral pairs, and an immunity beats every other type.
-        if (0 in steps) damage = 0
-        else for (step in steps.filter { it != 10 }) {
-            damage = damage * step / 10
-            if (damage == 0) damage = 1
-        }
         val effectiveness = steps.fold(1.0) { acc, s -> acc * s / 10.0 }
-        val rolls = Gen3.ROLLS.map { percent ->
-            if (damage == 0) 0 else (damage * percent / 100).coerceAtLeast(1)
+        val level = attacker.level
+        val rolls = when (m.damageFormula) {
+            DamageFormula.GEN1, DamageFormula.GEN2 ->
+                rollsGen12(m.damageFormula == DamageFormula.GEN1, level, rawPower, attack, defense, input.critical, burned && !input.critical, stab, steps)
+            DamageFormula.GEN3 -> rollsGen3(physical, level, rawPower, attack, defense, input.critical, burned, stab, steps)
+            DamageFormula.GEN4 -> rollsGen4(level, rawPower, attack, defense, input.critical, burned, stab, steps)
+            DamageFormula.GEN5, DamageFormula.GEN6_PLUS ->
+                rollsModern(level, rawPower, attack, defense, if (input.critical) m.critMultiplier else null, burned, stab, steps)
         }
         return DamageOutcome.Calculated(
             rolls = rolls,
             defenderHp = (input.defenderHp ?: maxHp).coerceIn(1, maxHp),
             physical = physical,
-            power = power,
+            power = rawPower,
             attackStat = attack,
             defenseStat = defense,
             stab = stab,
@@ -211,6 +219,91 @@ object DamageCalc {
             badgeNotes = notes,
         )
     }
+
+    /** Gen 3: `CalculateBaseDamage`, then `Cmd_typecalc`, then the 85–100% roll. */
+    private fun rollsGen3(physical: Boolean, level: Int, power: Int, attack: Int, defense: Int, crit: Boolean, burned: Boolean, stab: Boolean, steps: List<Int>): List<Int> {
+        var damage = attack * power
+        damage *= (2 * level / 5 + 2)
+        damage /= defense
+        damage /= 50
+        if (burned) damage /= 2
+        if (physical && damage == 0) damage = 1
+        damage += 2
+        if (crit) damage *= 2
+        // Cmd_typecalc: STAB first, then each defending type in turn.
+        if (stab) damage = damage * 15 / 10
+        // The game only applies the table's non-neutral pairs, and an immunity beats every other type.
+        if (0 in steps) damage = 0
+        else for (step in steps.filter { it != 10 }) {
+            damage = damage * step / 10
+            if (damage == 0) damage = 1
+        }
+        return Gen3.ROLLS.map { percent -> if (damage == 0) 0 else (damage * percent / 100).coerceAtLeast(1) }
+    }
+
+    /** Gen 1–2, as Smogon's `calculateRBYGSC`. [burned] already excludes crits, which ignore it. */
+    private fun rollsGen12(gen1: Boolean, level: Int, power: Int, attack: Int, defense: Int, crit: Boolean, burned: Boolean, stab: Boolean, steps: List<Int>): List<Int> {
+        if (0 in steps) return List(39) { 0 }
+        var at = if (burned) attack / 2 else attack
+        var df = defense
+        val lv = if (gen1 && crit) level * 2 else level
+        if (at > 255 || df > 255) {
+            at = (at / 4) % 256
+            df = (df / 4) % 256
+        }
+        var base = ((2 * lv / 5 + 2) * maxOf(1, at) * power / maxOf(1, df)) / 50
+        if (!gen1 && crit) base *= 2
+        base = minOf(997, base) + 2
+        if (stab) base = base * 3 / 2
+        if (gen1) {
+            for (step in steps) base = base * step / 10
+        } else {
+            // Gen 2 applies the combined multiplier once; quarter and half steps divide exactly.
+            val num = steps.fold(1) { acc, s -> acc * s }
+            val den = steps.fold(1) { acc, _ -> acc * 10 }
+            base = base * num / den
+        }
+        return (217..255).map { r ->
+            when {
+                !gen1 -> maxOf(1, base * r / 255)
+                base == 1 -> 1
+                else -> base * r / 255
+            }
+        }
+    }
+
+    /** Gen 4, as Smogon's `calculateDPP`: burn halves the base, then +2, crit ×2, the roll, STAB and each type. */
+    private fun rollsGen4(level: Int, power: Int, attack: Int, defense: Int, crit: Boolean, burned: Boolean, stab: Boolean, steps: List<Int>): List<Int> {
+        if (0 in steps) return List(16) { 0 }
+        var base = (2 * level / 5 + 2) * power * attack / 50 / defense
+        if (burned) base /= 2
+        base += 2
+        if (crit) base *= 2
+        return (85..100).map { r ->
+            var d = base * r / 100
+            if (stab) d = d * 3 / 2
+            for (step in steps) d = d * step / 10
+            maxOf(1, d)
+        }
+    }
+
+    /** Gen 5 on, as Smogon's `getBaseDamage` and `getFinalDamage`: 4096-scale modifiers, rounding half down. */
+    private fun rollsModern(level: Int, power: Int, attack: Int, defense: Int, crit: Double?, burned: Boolean, stab: Boolean, steps: List<Int>): List<Int> {
+        if (0 in steps) return List(16) { 0 }
+        var base = (2 * level / 5 + 2) * power * attack / defense / 50 + 2
+        if (crit != null) base = Math.floor(base * crit).toInt()
+        val effectiveness = steps.fold(1.0) { acc, s -> acc * s / 10.0 }
+        return (0..15).map { i ->
+            val rolled = base * (85 + i) / 100
+            val withStab = if (stab) rolled * 6144.0 / 4096 else rolled.toDouble()
+            var d = Math.floor(pokeRound(withStab) * effectiveness).toInt()
+            if (burned) d /= 2
+            maxOf(1, d)
+        }
+    }
+
+    /** The games' rounding for 4096-scale modifiers: halves round down. */
+    fun pokeRound(x: Double): Int = if (x % 1 > 0.5) Math.ceil(x).toInt() else Math.floor(x).toInt()
 
     /** Chance that [hits] consecutive hits, each a uniformly random roll from [rolls], total at least [hp]. */
     fun koChance(rolls: List<Int>, hp: Int, hits: Int): Double {

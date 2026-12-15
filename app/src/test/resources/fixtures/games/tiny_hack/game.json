@@ -1,0 +1,28 @@
+{
+ "schema_version": 2,
+ "kind": "game",
+ "id": "tiny_hack",
+ "name": "Pokémon Tiny Hack",
+ "status": "preview",
+ "hack": {
+  "base": "leafgreen",
+  "version": "1.0",
+  "url": "https://example.invalid/tiny-hack",
+  "credits": "A synthetic ROM hack for TGXLocke's tests: not a real game."
+ },
+ "evil_team": "Team Tiny",
+ "mechanics": {
+  "category_split": "per_move",
+  "type_chart": "gen6_plus"
+ },
+ "patches": {
+  "types": "patches/types.json",
+  "moves": "patches/moves.json",
+  "abilities": "patches/abilities.json",
+  "species": "patches/species.json",
+  "learnsets": "patches/learnsets.json",
+  "encounters": "patches/encounters.json",
+  "trainers": "patches/trainers.json",
+  "bosses": "patches/bosses.json"
+ }
+}
