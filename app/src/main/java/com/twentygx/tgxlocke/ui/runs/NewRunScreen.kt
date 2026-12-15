@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.PlayerCharacter
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.RulesetPreset
 import com.twentygx.tgxlocke.ui.AppViewModel
@@ -55,12 +56,14 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
     val scope = rememberCoroutineScope()
     val catalog = app.games
     var starter by rememberSaveable { mutableStateOf<String?>(null) }
+    var player by rememberSaveable { mutableStateOf<String?>(null) }
     var gameId by rememberSaveable { mutableStateOf(app.defaultGameId()) }
     var data by remember { mutableStateOf<GameData?>(null) }
     LaunchedEffect(gameId) {
         data = null
         data = app.gameData(GameId(gameId))
         if (starter != null && starter !in data!!.starters) starter = null
+        if (data!!.game.players.none { it.id == player }) player = data!!.game.players.firstOrNull()?.id
     }
     val gameName = catalog.firstOrNull { it.id.value == gameId }?.name.orEmpty()
     var name by rememberSaveable { mutableStateOf("") }
@@ -88,6 +91,10 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                 color = c.inkMuted,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
             )
+            data?.takeIf { it.game.players.isNotEmpty() }?.let { d ->
+                GroupHeading("Player")
+                PlayerPicker(d.game.players, player ?: d.game.players.first().id, { player = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            }
             GroupHeading("Starter")
             data?.let { d ->
                 StarterPicker(d, starter, { starter = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -117,7 +124,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
             onClick = {
                 creating = true
                 scope.launch {
-                    val id = app.create(name, GameId(gameId), ruleset, starter)
+                    val id = app.create(name, GameId(gameId), ruleset, starter, player)
                     onCreated(id)
                 }
             },
@@ -126,6 +133,21 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
             shape = LockeShapes.slot,
             colors = ButtonDefaults.buttonColors(containerColor = c.leaf, contentColor = c.onLeaf),
         ) { Text("Start run", style = MaterialTheme.typography.labelLarge) }
+    }
+}
+
+/** The game's player characters as segments; the choice sets which rival the run faces. */
+@Composable
+fun PlayerPicker(players: List<PlayerCharacter>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PillSegments(
+            options = players.map { it.id },
+            selected = selected,
+            label = { id -> players.first { it.id == id }.name },
+            onSelect = onSelect,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text("Who you play decides who your rival is.", style = MaterialTheme.typography.bodySmall, color = Locke.colors.inkMuted)
     }
 }
 

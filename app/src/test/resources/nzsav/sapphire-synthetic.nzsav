@@ -1,0 +1,13 @@
+{"__meta":{"name":"Sapphire test","attempts":"1","game":"saph","settings":"01110100NaN","created":"1796769299761","updated":"1796850460736"},
+"Starter":{"pokemon":"treecko","status":1,"location":"Starter"},
+"Route 102":{"id":5,"pokemon":"lotad","status":1,"location":"Route 102"},
+"Team Aqua Hideout":{"id":44,"pokemon":"zubat","status":1,"location":"Team Aqua Hideout"},
+"Cave of Origin":{"id":70,"pokemon":"kyogre","status":1,"location":"Cave of Origin"},
+"Altering Cave":{"id":30,"pokemon":"zubat","status":1,"location":"Altering Cave"},
+"__teams":[
+{"id":"r1","name":"May","group":"rival","team":[{"sprite":"treecko","id":"Starter"}]},
+{"id":"saph1","name":"Matt","group":"evil-team","team":[{"sprite":"treecko","id":"Starter"}]},
+{"id":"arc2","name":"Archie","group":"evil-team","team":[{"sprite":"treecko","id":"Starter"}]},
+{"id":"8","name":"Wallace","group":"gym-leader","team":[{"sprite":"treecko","id":"Starter"}]},
+{"id":"c","name":"Steven","group":"elite-four","team":[{"sprite":"treecko","id":"Starter"}]}
+]}

@@ -105,7 +105,7 @@ object BossPrepLogic {
 
     fun prep(run: Run, data: GameData, boss: Boss, members: List<Member>): BossPrep {
         val badges = badgesOf(run, data)
-        val party = boss.teamFor(run.starter).party
+        val party = boss.teamFor(run.starter, run.player).party
         val mons = party.map { mon -> prepMon(data, mon, members, badges) }
         val ranking = members.map { m ->
             val results = mons.mapNotNull { p -> p.matchups.firstOrNull { it.member.slotKey == m.slotKey } }

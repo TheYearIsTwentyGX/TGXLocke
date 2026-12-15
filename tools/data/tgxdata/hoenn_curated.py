@@ -30,6 +30,9 @@ HM_FOR = {"cut": "hm01", "fly": "hm02", "surf": "hm03", "strength": "hm04", "fla
 FIELD_MOVE_BADGE = {"cut": "stone", "flash": "knuckle", "rock_smash": "dynamo", "strength": "heat", "surf": "balance",
                     "fly": "feather", "dive": "mind", "waterfall": "rain"}
 STARTERS = ["treecko", "torchic", "mudkip"]
+# The player characters, picked at a new game; each one's rival is the other.
+PLAYERS = [{"id": "brendan", "name": "Brendan", "gender": "male"}, {"id": "may", "name": "May", "gender": "female"}]
+PLAYER_RIVAL = (("brendan", "MAY"), ("may", "BRENDAN"))
 
 STORY_FLAGS = {
     "champion": {"id": "champion", "name": "Entered the Hall of Fame",
@@ -211,10 +214,10 @@ AREA_NAMES = {
     "MAP_SAFARI_ZONE_NORTHEAST": "Safari Zone northeast", "MAP_SAFARI_ZONE_NORTHWEST": "Safari Zone northwest",
     "MAP_SAFARI_ZONE_SOUTHWEST": "Safari Zone southwest", "MAP_SAFARI_ZONE_SOUTH": "Safari Zone south",
     "MAP_SAFARI_ZONE_NORTH": "Safari Zone north", "MAP_SAFARI_ZONE_SOUTHEAST": "Safari Zone southeast",
-    "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM": "Shoal Cave entrance room (low tide)",
-    "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM": "Shoal Cave inner room (low tide)",
-    "MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM": "Shoal Cave stairs room (low tide)",
-    "MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM": "Shoal Cave lower room (low tide)",
+    "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM": "Shoal Cave entrance room",
+    "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM": "Shoal Cave inner room",
+    "MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM": "Shoal Cave stairs room",
+    "MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM": "Shoal Cave lower room",
     "MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM": "Shoal Cave ice room",
     "MAP_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM": "Shoal Cave entrance room (high tide)",
     "MAP_SHOAL_CAVE_HIGH_TIDE_INNER_ROOM": "Shoal Cave inner room (high tide)",
@@ -249,7 +252,8 @@ for _g in AREA_REQUIRES:
     })
 AREA_NOTES = {
     "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM": "Shoal Cave floods twice a day (real-time clock: high tide 3–9 and 15–21). "
-                                             "Only the low-tide rooms have wild Pokémon in the decomp.",
+                                             "The tide swaps the entrance and inner rooms' layout, not their wild tables, "
+                                             "so these encounters apply at either tide; only which tiles are water changes.",
     "MAP_ROUTE119": "Six random water tiles of Route 119 are Feebas tiles; see the feebas_tiles table.",
 }
 # Land encounters that need more than reaching the area.
@@ -397,28 +401,28 @@ RS_RIVAL_INDEX = {"mudkip": 0, "treecko": 3, "torchic": 6}
 
 
 def e_rival(stem):
-    """Emerald rival battle: variants for a male player (May) then a female player (Brendan)."""
+    """Emerald rival battle: variants for Brendan as the player (his rival is May), then May (rival Brendan)."""
     out = []
-    for gender, rival in (("male", "MAY"), ("female", "BRENDAN")):
+    for player, rival in PLAYER_RIVAL:
         for st in STARTERS:
-            out.append((st, gender, f"TRAINER_{rival}_{stem}_{st.upper()}"))
+            out.append((st, player, f"TRAINER_{rival}_{stem}_{st.upper()}"))
     return out
 
 
 def rs_rival(n):
     """pokeruby route rival battles, n = 1 (Route 103), 2 (Route 110), 3 (Route 119)."""
     out = []
-    for gender, rival in (("male", "MAY"), ("female", "BRENDAN")):
+    for player, rival in PLAYER_RIVAL:
         for st in STARTERS:
-            out.append((st, gender, f"TRAINER_{rival}_{RS_RIVAL_INDEX[st] + n}"))
+            out.append((st, player, f"TRAINER_{rival}_{RS_RIVAL_INDEX[st] + n}"))
     return out
 
 
 def lilycove_rival():
-    return [(st, gender, f"TRAINER_{rival}_LILYCOVE_{st.upper()}") for gender, rival in (("male", "MAY"), ("female", "BRENDAN")) for st in STARTERS]
+    return [(st, player, f"TRAINER_{rival}_LILYCOVE_{st.upper()}") for player, rival in PLAYER_RIVAL for st in STARTERS]
 
 
-# (id, name, kind, location, trainer constant or [(starter, gender, const)], extra)
+# (id, name, kind, location, trainer constant or [(starter, player, const)], extra)
 _GYMS = [
     ("roxanne", "Roxanne", "rustboro_city", "stone", 1),
     ("brawly", "Brawly", "dewford_town", "knuckle", 2),
@@ -528,3 +532,24 @@ BOSS_AFTER = {
     },
 }
 BOSS_AFTER["sapphire"] = BOSS_AFTER["ruby"]
+
+
+# nuzlocke.app's boss ids (domtronn/nuzlocke.data routes/{em,ruby,saph}.txt), so its saves' boss wins import.
+# Gyms are their badge number there. Bosses it doesn't list (Maxie at Mt. Chimney and Tabitha at the Space
+# Center in Emerald, where it lists one fight) have none.
+_NZ_COMMON = {"roxanne": "1", "brawly": "2", "wattson": "3", "flannery": "4", "norman": "5", "winona": "6",
+              "tate_and_liza": "7", "wally_mauville": "w1", "wally_victory_road": "w2",
+              "sidney": "e1", "phoebe": "e2", "glacia": "e3", "drake": "e4"}
+_NZ_RS = {**_NZ_COMMON, "wallace": "8", "champion": "c", "rival_route_103": "r1", "rival_route_110": "r2",
+          "rival_route_119": "r3", "rival_lilycove": "r4"}
+NZSAV_BOSS = {
+    "emerald": {**_NZ_COMMON, "juan": "8", "champion": "c1", "steven_meteor_falls": "c2",
+                "rival_route_103": "r1", "rival_rustboro": "r2", "rival_route_110": "r3", "rival_route_119": "r4",
+                "rival_lilycove": "r5", "tabitha_mt_chimney": "mt1", "shelly_weather_institute": "as1",
+                "tabitha_magma_hideout": "mt2", "maxie_magma_hideout": "mtmax", "matt_aqua_hideout": "am1",
+                "maxie_space_center": "mtmaxt", "shelly_seafloor_cavern": "as2", "archie_seafloor_cavern": "aqarc"},
+    "ruby": {**_NZ_RS, "tabitha_mt_chimney": "ruby1", "maxie_mt_chimney": "max1", "courtney_weather_institute": "ruby2",
+             "tabitha_hideout": "ruby3", "courtney_seafloor_cavern": "ruby4", "maxie_seafloor_cavern": "max2"},
+    "sapphire": {**_NZ_RS, "matt_mt_chimney": "saph1", "archie_mt_chimney": "arc1", "shelly_weather_institute": "saph2",
+                 "matt_hideout": "saph3", "shelly_seafloor_cavern": "saph4", "archie_seafloor_cavern": "arc2"},
+}

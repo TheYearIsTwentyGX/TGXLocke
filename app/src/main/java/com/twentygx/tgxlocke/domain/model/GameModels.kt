@@ -52,6 +52,8 @@ data class Game(
     val accent: GameAccent = GameAccent.SLATE,
     /** The game's key in a nuzlocke.app save (`fr`), from the registry. */
     val nzsav: String? = null,
+    /** The player characters a run picks from, when bosses differ by them (Brendan, May); empty otherwise. */
+    val players: List<PlayerCharacter> = emptyList(),
 ) {
     val isPreview: Boolean get() = status == GameStatus.PREVIEW
     val isHack: Boolean get() = hack != null
@@ -386,10 +388,15 @@ data class BossPokemon(
     val iv: Int? = null,
 )
 
-/** One party of a boss. Rivals and the Champion have one per player starter. */
+/** A player character from `game.json` `players`: who the player is, which picks the rival. */
+data class PlayerCharacter(val id: String, val name: String)
+
+/** One party of a boss. Rivals and the Champion have one per player starter, and per [player] where the game has them. */
 data class BossVariant(
     /** The player's starter species this party answers; null for bosses with one party. */
     val playerStarter: String?,
+    /** The [PlayerCharacter] id this party answers (Brendan's rival is May); null when it doesn't depend on the player. */
+    val player: String? = null,
     val party: List<BossPokemon>,
     /** The `trainers.json` id behind this party. */
     val trainerId: String? = null,
@@ -413,14 +420,23 @@ data class Boss(
     val rematch: Boolean = false,
     /** A level cap the game itself enforces (Run & Bun, a hack's hard mode); null to use the party's highest level. */
     val enforcedLevelCap: Int? = null,
+    /** Its id in a nuzlocke.app save, where the data gives one (Hoenn: `r1`, `mt1`, `c1`). */
+    val nzsav: String? = null,
 ) {
-    fun teamFor(playerStarter: String?): BossVariant =
-        variants.firstOrNull { playerStarter != null && it.playerStarter == playerStarter }
-            ?: variants.firstOrNull { it.playerStarter == null }
-            ?: variants.first()
+    /**
+     * The party this run faces: the variant for its starter and, where the game has player
+     * characters, its [player]. A run with no player picked gets the game's first player's.
+     */
+    fun teamFor(playerStarter: String?, player: String? = null): BossVariant {
+        val forStarter = variants.filter { playerStarter != null && it.playerStarter == playerStarter }
+            .ifEmpty { variants.filter { it.playerStarter == null } }
+            .ifEmpty { variants }
+        return forStarter.firstOrNull { player != null && it.player == player } ?: forStarter.first()
+    }
 
     /** The cap this boss sets: the game's enforced cap when it has one, else its party's highest level. */
-    fun levelCap(playerStarter: String?): Int = enforcedLevelCap ?: teamFor(playerStarter).party.maxOf { it.level }
+    fun levelCap(playerStarter: String?, player: String? = null): Int =
+        enforcedLevelCap ?: teamFor(playerStarter, player).party.maxOf { it.level }
 }
 
 data class Badge(val id: String, val num: Int, val name: String, val bossId: String)

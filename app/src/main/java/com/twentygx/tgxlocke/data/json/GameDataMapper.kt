@@ -23,6 +23,7 @@ import com.twentygx.tgxlocke.domain.model.Evolution
 import com.twentygx.tgxlocke.domain.model.EvolutionMethod
 import com.twentygx.tgxlocke.domain.model.FieldMove
 import com.twentygx.tgxlocke.domain.model.Game
+import com.twentygx.tgxlocke.domain.model.PlayerCharacter
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.GenderRule
@@ -129,6 +130,7 @@ internal object GameDataMapper {
             hack = g.hack?.let { HackInfo(GameId(it.base), it.version, it.url, it.credits) },
             evilTeam = g.evilTeam ?: "Team Rocket",
             counterpart = g.counterpart?.let(::GameId),
+            players = g.players.map { PlayerCharacter(it.id, it.name) },
         )
     }
 
@@ -289,6 +291,7 @@ internal object GameDataMapper {
             val t = trainers[v.trainer] ?: throw GameDataException("Boss ${b.id} names missing trainer ${v.trainer}")
             BossVariant(
                 playerStarter = v.playerStarter,
+                player = v.player,
                 party = t.party.map { p ->
                     BossPokemon(p.species, p.level, p.moves, p.ability, p.heldItem, p.nature, p.gender, p.iv)
                 },
@@ -302,6 +305,7 @@ internal object GameDataMapper {
         postgame = b.postgame,
         rematch = b.rematch,
         enforcedLevelCap = b.enforcedLevelCap,
+        nzsav = b.nzsav,
     )
 
     /** A trainer without a location cannot be listed on a place, so it is skipped. */

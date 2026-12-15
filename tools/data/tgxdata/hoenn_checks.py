@@ -54,10 +54,12 @@ def spot_checks(game, D, check, land_species, all_wild):
              caps["wallace"] == 43 and bosses["wallace"]["badge"] == "rain" and bosses["champion"]["variants"][0]["trainer"] == "steven"
              and caps["champion"] == 58 and "juan" not in bosses)
     rival = bosses["rival_route_103"]["variants"]
-    fact("Route 103 rival: 6 variants (starter x player gender), each leading the starter that beats yours",
-         len(rival) == 6 and {(v["player_starter"], v["player_gender"]) for v in rival}
-         == {(s, g) for s in RIVAL_COUNTER for g in ("male", "female")}
+    fact("Route 103 rival: 6 variants (starter x player), May's for Brendan and Brendan's for May, each leading the starter that beats yours",
+         len(rival) == 6 and {(v["player_starter"], v["player"]) for v in rival}
+         == {(s, p) for s in RIVAL_COUNTER for p in ("brendan", "may")}
+         and all(D["trainers"][v["trainer"]]["name"] == {"brendan": "May", "may": "Brendan"}[v["player"]] for v in rival)
          and all(D["trainers"][v["trainer"]]["party"][-1]["species"] == RIVAL_COUNTER[v["player_starter"]] for v in rival))
+    fact("Players are Brendan and May", [p["id"] for p in D["g"]["players"]] == ["brendan", "may"])
     fact("Elite Four is Sidney, Phoebe, Glacia, Drake", [b["id"] for b in D["bosses"] if b["kind"] == "elite_four"]
          == ["sidney", "phoebe", "glacia", "drake"])
 

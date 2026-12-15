@@ -1,0 +1,23 @@
+{"__meta":{"name":"Hoenn test","attempts":"2","game":"em","id":"00000000-0000-4000-8000-000000000001","settings":"01110100NaN","created":"1796769299761","updated":"1796850460736"},
+"Starter":{"pokemon":"marshtomp","status":1,"location":"Starter"},
+"Route 101":{"id":3,"pokemon":"zigzagoon","status":1,"location":"Route 101"},
+"Route 102":{"id":5,"pokemon":"ralts","status":1,"location":"Route 102","nickname":"Kirlia-to-be"},
+"Petalburg Woods":{"id":8,"pokemon":"shroomish","status":5,"location":"Petalburg Woods"},
+"Rustboro City":{"id":9,"pokemon":"seedot","status":3,"location":"Rustboro City"},
+"Mt. Pyre":{"id":40,"pokemon":"shuppet","status":4,"location":"Mt. Pyre"},
+"Team Magma Hideout":{"id":44,"pokemon":"grimer","status":1,"location":"Team Magma Hideout"},
+"Mirage Island":{"id":60,"pokemon":"wynaut","status":1,"location":"Mirage Island"},
+"Safari Zone":{"id":50,"pokemon":"pikachu","status":1,"location":"Safari Zone"},
+"Pacifidlog Town":{"id":62,"pokemon":"tentacool","status":1,"location":"Pacifidlog Town"},
+"__team":["Starter","Route 101","Route 102","Team Magma Hideout"],
+"__teams":[
+{"id":"1","name":"Roxanne","group":"gym-leader","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"r1","name":"May","group":"rival","team":[{"sprite":"mudkip","id":"Starter"}]},
+{"id":"r2","name":"May","group":"rival","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"w1","name":"Wally","group":"rival","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"mt1","name":"Tabitha","group":"evil-team","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"mtmax","name":"Maxie","group":"evil-team","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"8","name":"Juan","group":"gym-leader","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"c1","name":"Wallace","group":"elite-four","team":[{"sprite":"marshtomp","id":"Starter"}]},
+{"id":"c2","name":"Steven","group":"rival","team":[{"sprite":"marshtomp","id":"Starter"}]}
+]}

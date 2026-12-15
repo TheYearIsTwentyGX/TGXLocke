@@ -10,9 +10,9 @@ its base (tgxdata/overlay.py).
    location / area / trainer / requirement token referenced exists.
 2. Encounter slot rates sum to 100 for every (method, conditions) table.
 3. Spot checks of well-known facts, per game (SPOT_CHECKS).
-4. Cross-check a sample of FRLG learnsets against cached pokemondb.net pages
-   (fetched by `fetch.py --pokemondb`), for both FireRed and LeafGreen;
-   mismatches are reported, not fatal.
+4. Cross-check a sample of learnsets against cached pokemondb.net pages
+   (fetched by `fetch.py --pokemondb`), for every game, against its own tab
+   (FireRed/LeafGreen, Ruby/Sapphire, Emerald); mismatches are reported, not fatal.
 
 Exit status is non-zero if any check in 1–3 fails.
 """
@@ -246,6 +246,8 @@ def validate_game(game, resolver=None):
             check(v["trainer"] in trainers, f"{ctx}: trainer {v['trainer']}")
             if v["player_starter"]:
                 check(v["player_starter"] in g["starters"], ctx)
+            if v.get("player"):
+                check(v["player"] in {p["id"] for p in g.get("players", [])}, f"{ctx}: player {v['player']}")
         check(b["level_cap"] == max(trainers[v["trainer"]]["max_level"] for v in b["variants"]), f"{ctx}: level cap")
         check(b.get("enforced_level_cap") is None or b["enforced_level_cap"] >= 1, f"{ctx}: enforced level cap")
     for t in tutors:
@@ -447,10 +449,14 @@ def norm(slug):
     return re.sub(r"[^a-z0-9]", "", s)
 
 
-def parse_pokemondb(path):
+POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen", "ruby": "Ruby/Sapphire",
+                 "sapphire": "Ruby/Sapphire", "emerald": "Emerald"}
+
+
+def parse_pokemondb(path, tab="FireRed/LeafGreen"):
     t = path.read_text(encoding="utf-8")
     tabs = dict((name, tid) for tid, name in re.findall(r'href="#(tab-moves-\d+)"[^>]*>([^<]+)</a>', t))
-    tid = tabs.get("FireRed/LeafGreen")
+    tid = tabs.get(tab)
     if not tid:
         return None
     i = t.find(f'id="{tid}"')
@@ -479,7 +485,7 @@ def parse_pokemondb(path):
     return out
 
 
-def pokemondb_crosscheck(D):
+def pokemondb_crosscheck(D, game):
     pdir = CACHE / "pokemondb"
     if not pdir.exists():
         notes.append("pokemondb cross-check skipped (run fetch.py --pokemondb)")
@@ -489,7 +495,7 @@ def pokemondb_crosscheck(D):
     for f in sorted(pdir.glob("*-moves-3.html")):
         slug = f.name[:-len("-moves-3.html")]
         sid = slug_to_id.get(slug)
-        theirs = parse_pokemondb(f)
+        theirs = parse_pokemondb(f, POKEMONDB_TAB[game])
         if not sid or theirs is None:
             results.append((slug, ["could not parse page"]))
             continue
@@ -535,14 +541,14 @@ def main():
             print(f"  [{'ok' if ok else 'FAIL'}] {name}")
     validate_registry()
     if not a.no_pokemondb:
-        for game in ("leafgreen", "firered"):
-            if game not in report:
+        for game in report:
+            if game not in POKEMONDB_TAB:
                 continue
-            res = pokemondb_crosscheck(report[game][0])
+            res = pokemondb_crosscheck(report[game][0], game)
             if res:
                 bad = [(s, d) for s, d in res if d and not any("not compared" in x for x in d)]
                 skipped = [s for s, d in res if d and any("not compared" in x for x in d)]
-                print(f"== pokemondb.net FRLG learnset cross-check ({game}): {len(res) - len(bad) - len(skipped)}/{len(res)} species identical"
+                print(f"== pokemondb.net {POKEMONDB_TAB[game]} learnset cross-check ({game}): {len(res) - len(bad) - len(skipped)}/{len(res)} species identical"
                       + (f", {len(skipped)} not comparable ({', '.join(skipped)})" if skipped else ""))
                 for s, d in bad:
                     for line in d:

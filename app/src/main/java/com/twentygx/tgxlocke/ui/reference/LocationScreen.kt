@@ -163,7 +163,7 @@ fun LocationContent(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             CapCapsule(
-                                boss.levelCap(run.starter),
+                                boss.levelCap(run.starter, run.player),
                                 if (boss.id in run.victories) CapsuleEmphasis.BEATEN else if (state.nextCap?.boss?.id == boss.id) CapsuleEmphasis.NEXT else CapsuleEmphasis.UPCOMING,
                             )
                             Column(Modifier.weight(1f).padding(start = 14.dp)) {

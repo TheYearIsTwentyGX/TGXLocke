@@ -41,6 +41,7 @@ import com.twentygx.tgxlocke.ui.components.ChoiceRow
 import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
 import com.twentygx.tgxlocke.ui.components.ToggleRow
+import com.twentygx.tgxlocke.ui.runs.PlayerPicker
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
 import com.twentygx.tgxlocke.ui.sheets.DiscardDialog
 import com.twentygx.tgxlocke.ui.sheets.EndAttemptSheet
@@ -98,6 +99,16 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
         ActionRow("Attempt history", onClick = { onJournal(true) }, detail = "How far each attempt got, and what ended it.")
         ActionRow("Journal", onClick = { onJournal(false) }, detail = "Every catch, death, evolution and boss win, with when.")
         undoLabel?.let { label -> ActionRow("Undo last change", onClick = vm::undo, detail = label) }
+
+        s.data.game.players.takeIf { it.isNotEmpty() }?.let { players ->
+            GroupHeading("Player")
+            PlayerPicker(
+                players = players,
+                selected = run.player ?: players.first().id,
+                onSelect = { id -> vm.edit { r, now -> RunEdits.setPlayer(r, id, s.data, now) } },
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+        }
 
         GroupHeading("Starter")
         Text(

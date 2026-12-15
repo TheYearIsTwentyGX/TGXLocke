@@ -28,7 +28,12 @@ internal class GameFileDto(
     val mechanics: MechanicsDto? = null,
     @SerialName("evil_team") val evilTeam: String? = null,
     val hack: HackDto? = null,
+    val players: List<PlayerDto> = emptyList(),
 )
+
+/** `game.json` `players[]`: the player characters to pick from, when the game's bosses differ by them. */
+@Serializable
+internal class PlayerDto(val id: String, val name: String)
 
 /** `game.json` `mechanics`: overrides of the version group's defaults; every field optional. */
 @Serializable
@@ -324,10 +329,15 @@ internal class BossDto(
     val variants: List<BossVariantDto>,
     /** v2: a cap the game enforces (hacks, difficulty modes), instead of the party's highest level. */
     @SerialName("enforced_level_cap") val enforcedLevelCap: Int? = null,
+    val nzsav: String? = null,
 )
 
 @Serializable
-internal class BossVariantDto(@SerialName("player_starter") val playerStarter: String? = null, val trainer: String)
+internal class BossVariantDto(
+    @SerialName("player_starter") val playerStarter: String? = null,
+    val player: String? = null,
+    val trainer: String,
+)
 
 /** `data/registry.json`: the games the app knows about (docs/data-schema.md, "registry.json"). */
 @Serializable

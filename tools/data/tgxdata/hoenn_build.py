@@ -542,7 +542,7 @@ class HoennGameBuild:
         for bid, name, kind, loc, tr, extra in self.boss_specs():
             specs = tr if isinstance(tr, list) else [(None, None, tr)]
             variants, area = [], None
-            for starter, gender, const in specs:
+            for starter, player, const in specs:
                 t = self.trainer_by_const.get(const)
                 if not t:
                     raise SystemExit(f"{self.game}: boss trainer {const} ({bid}) not found on any map")
@@ -552,17 +552,22 @@ class HoennGameBuild:
                     raise SystemExit(f"{self.game}: boss {bid}: {const} is not battled in {loc} ({areas})")
                 area = area or here[0]
                 v = OrderedDict(player_starter=starter)
-                if gender:
-                    v["player_gender"] = gender
+                if player:
+                    v["player"] = player
                 v.update(trainer=t["id"], max_level=t["max_level"], party_size=len(t["party"]))
                 variants.append(v)
             rec = OrderedDict(id=bid, name=name, kind=kind, location=loc, area=area)
             for k in ("badge", "gym", "optional", "postgame", "rematch"):
                 if k in extra:
                     rec[k] = extra[k]
+            if bid in C.NZSAV_BOSS[self.game]:
+                rec["nzsav"] = C.NZSAV_BOSS[self.game][bid]
             rec["level_cap"] = max(v["max_level"] for v in variants)
             rec["variants"] = variants
             bosses.append(rec)
+        unknown = set(C.NZSAV_BOSS[self.game]) - {b["id"] for b in bosses}
+        if unknown:
+            raise SystemExit(f"{self.game}: NZSAV_BOSS names unknown bosses {unknown}")
         self.bosses = bosses
 
     def build_timeline(self):
@@ -613,6 +618,7 @@ class HoennGameBuild:
             id=g, name=self.title, generation=3, region="hoenn", status=self.status, shared_data="shared/gen3", counterpart=COUNTERPART[g],
             evil_team={"ruby": "Team Magma", "sapphire": "Team Aqua", "emerald": "Teams Magma and Aqua"}[g],
             starters=list(C.STARTERS),
+            players=C.PLAYERS,
             badges=[{"id": b, "num": i + 1, "name": b.capitalize() + " Badge", "leader": leaders[i],
                      "boss": next(x["id"] for x in self.bosses if x.get("badge") == b)} for i, b in enumerate(C.BADGES)],
             field_moves=field_moves,

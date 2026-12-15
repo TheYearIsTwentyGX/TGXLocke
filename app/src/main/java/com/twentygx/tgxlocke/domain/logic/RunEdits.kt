@@ -232,6 +232,12 @@ object RunEdits {
         }
     }
 
+    /** Picks the player character, which switches which rival teams the run sees (Brendan's rival is May). */
+    fun setPlayer(run: Run, playerId: String, data: GameData, now: Long): Edit {
+        if (data.game.players.none { it.id == playerId }) return Edit.Rejected("${data.game.name} has no player called $playerId.")
+        return Edit.Ok(run.copy(player = playerId, updatedAt = now))
+    }
+
     fun newAttempt(run: Run, now: Long): Run = run.copy(attempts = run.attempts + 1, updatedAt = now)
 
     fun create(
@@ -242,8 +248,13 @@ object RunEdits {
         starterSpeciesId: String?,
         data: GameData,
         now: Long,
+        playerId: String? = null,
     ): Run {
-        val run = Run(id = id, name = name.trim().ifEmpty { "${data.game.name} Nuzlocke" }, gameId = gameId, ruleset = ruleset, createdAt = now, updatedAt = now)
+        val player = playerId?.takeIf { p -> data.game.players.any { it.id == p } } ?: data.game.players.firstOrNull()?.id
+        val run = Run(
+            id = id, name = name.trim().ifEmpty { "${data.game.name} Nuzlocke" }, gameId = gameId, ruleset = ruleset,
+            player = player, createdAt = now, updatedAt = now,
+        )
         val started = if (starterSpeciesId == null) run else (setStarter(run, starterSpeciesId, data, now) as? Edit.Ok)?.run ?: run
         return started.copy(journal = listOf(Journal.started(started, data, now)))
     }
