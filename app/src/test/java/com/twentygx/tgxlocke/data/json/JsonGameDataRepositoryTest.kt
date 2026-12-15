@@ -46,7 +46,13 @@ class JsonGameDataRepositoryTest {
     @Test
     fun `lists the bundled games in registry order, with the paired version named`() {
         val games = gameDataRepository.games().filter { it.supported }
-        assertEquals(listOf("gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen"), games.map { it.id.value })
+        assertEquals(
+            listOf(
+                "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen",
+                "emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict",
+            ),
+            games.map { it.id.value },
+        )
         val byId = games.associateBy { it.id.value }
         assertEquals("FireRed", byId.getValue("firered").name)
         assertEquals(GameId("leafgreen"), byId.getValue("firered").counterpart)

@@ -60,7 +60,8 @@ import java.io.File
  * The screens under other generations' rules (docs/multi-gen.md). `gen2-*` renders LeafGreen's data
  * under Crystal's mechanics: no natures or abilities, DVs and stat exp. `hack-*` renders the synthetic
  * ROM hack (fixtures/games/tiny_hack): Fairy in the chart and the per-move split. `platinum-*` renders
- * the Platinum preview (data/games/platinum): time-of-day tables, Barry by starter, Gen 4 evolutions. Skipped unless
+ * the Platinum preview (data/games/platinum): time-of-day tables, Barry by starter, Gen 4 evolutions.
+ * `emerald-imperium-*` renders a real ROM hack (data/games/emerald_imperium). Skipped unless
  * Gradle runs with -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -71,6 +72,7 @@ class MultiGenScreenshotTest {
 
     private val now = 1_796_817_600_000L
     private val platinum by lazy { runBlocking { gameDataRepository.load(GameId("platinum")) } }
+    private val imperium by lazy { runBlocking { gameDataRepository.load(GameId("emerald_imperium")) } }
     private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
     private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
 
@@ -139,6 +141,15 @@ class MultiGenScreenshotTest {
     private fun ptLocation(dark: Boolean) = pt("location-route-201", dark) { LocationContent(it, "route_201", {}, noop) }
     private fun ptEevee(dark: Boolean) = pt("species-eevee", dark) { SpeciesContent(it, "eevee", null, {}, noop) }
 
+    /** A fresh Emerald Imperium run, Turtwig chosen: the hack's own Luxray (Electric/Dark), graded without Smogon. */
+    private fun imperiumState(): RunState {
+        val run = newRun(Ruleset.Nuzlocke, starter = "turtwig", game = imperium)
+        val route = RouteBuilder.build(run, imperium)
+        return RunState(run, imperium, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, imperium))
+    }
+    private fun imperiumLuxray(dark: Boolean) =
+        shoot("emerald-imperium-species-luxray", dark, imperium, state = ::imperiumState) { SpeciesContent(it, "luxray", null, {}, noop) }
+
     @Test fun platinumRouteLight() = ptRoute(false)
     @Test fun platinumRouteDark() = ptRoute(true)
     @Test fun platinumBossesLight() = ptBosses(false)
@@ -147,6 +158,8 @@ class MultiGenScreenshotTest {
     @Test fun platinumLocationDark() = ptLocation(true)
     @Test fun platinumEeveeLight() = ptEevee(false)
     @Test fun platinumEeveeDark() = ptEevee(true)
+    @Test fun imperiumLuxrayLight() = imperiumLuxray(false)
+    @Test fun imperiumLuxrayDark() = imperiumLuxray(true)
     @Test fun gen2PokemonLight() = gen2Pokemon(false)
     @Test fun gen2PokemonDark() = gen2Pokemon(true)
     @Test fun gen2CalcLight() = gen2Calc(false)

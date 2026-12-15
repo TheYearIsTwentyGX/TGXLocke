@@ -57,7 +57,8 @@ fun GameAccent.color(): Color = Locke.colors.let {
 /**
  * The game list for New run, grouped by generation. A supported game is a card with its
  * accent as a stripe; one with no data yet is a dashed, muted pill, visible but not
- * selectable. Generations that have a playable game come first.
+ * selectable. Generations that have a playable game come first, then the ROM hacks, one card
+ * to a row because their names run long, each subtitled with the game it is built on.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,10 +72,10 @@ fun GamePicker(games: List<Game>, selected: String, onSelect: (Game) -> Unit, mo
                     Text(group.regions, style = MaterialTheme.typography.labelMedium, color = c.inkMuted, modifier = Modifier.padding(bottom = 1.dp))
                 }
                 val (ready, later) = group.ordered.partition { it.supported }
-                ready.chunked(2).forEach { pair ->
+                ready.chunked(if (group.hacks) 1 else 2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { GameCard(it, it.id.value == selected, { onSelect(it) }, Modifier.weight(1f)) }
-                        if (pair.size == 1) Box(Modifier.weight(1f))
+                        if (pair.size == 1 && !group.hacks) Box(Modifier.weight(1f))
                     }
                 }
                 if (later.isNotEmpty()) {
@@ -103,7 +104,10 @@ private fun GameCard(game: Game, selected: Boolean, onClick: () -> Unit, modifie
         Box(Modifier.width(8.dp).fillMaxHeight().background(accent))
         Column(Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(game.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Text(game.region.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
+            Text(
+                game.hackOfName?.let { "$it hack" } ?: game.region.replaceFirstChar(Char::uppercase),
+                style = MaterialTheme.typography.labelMedium, color = c.inkMuted,
+            )
         }
         Box(Modifier.padding(12.dp).size(20.dp).clip(CircleShape).then(
             if (selected) Modifier.background(accent) else Modifier.border(2.dp, c.inkMuted, CircleShape),

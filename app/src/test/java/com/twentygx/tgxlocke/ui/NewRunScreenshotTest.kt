@@ -39,10 +39,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** The top of New run: the game picker over the real catalog, then the player (Emerald) and the starters. Skipped unless -Pscreenshots. */
+/**
+ * The top of New run: the game picker over the real catalog (the ROM hacks in their own group),
+ * then the player (Hoenn) and the starters. Skipped unless -Pscreenshots.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h1100dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h1500dp-xxhdpi")
 class NewRunScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
@@ -60,8 +63,8 @@ class NewRunScreenshotTest {
     @Composable
     private fun Screen(initial: String) {
         var game by remember { mutableStateOf(initial) }
-        var starter by remember { mutableStateOf<String?>(if (initial == "emerald") "mudkip" else "charmander") }
-        val d = if (initial == "emerald") runBlocking { gameDataRepository.load(GameId("emerald")) } else frData
+        val d = if (initial == "firered" || initial == "leafgreen") frData else runBlocking { gameDataRepository.load(GameId(initial)) }
+        var starter by remember { mutableStateOf<String?>(mapOf("emerald" to "mudkip", "firered" to "charmander", "leafgreen" to "charmander")[initial] ?: d.starters.last()) }
         var player by remember { mutableStateOf(d.game.players.firstOrNull()?.id) }
         Column(Modifier.fillMaxSize().background(Locke.colors.ground).verticalScroll(rememberScrollState())) {
             ScreenHeader("New run", onBack = {})
@@ -83,4 +86,7 @@ class NewRunScreenshotTest {
     @Test fun leafGreenLight() { enabled(); shoot(false, "leafgreen") }
     @Test fun emeraldLight() { enabled(); shoot(false, "emerald") }
     @Test fun emeraldDark() { enabled(); shoot(true, "emerald") }
+    // Taller: 21 starters, seven rows.
+    @Config(qualifiers = "w411dp-h2100dp-xxhdpi") @Test fun inclementLight() { enabled(); shoot(false, "inclement_emerald") }
+    @Config(qualifiers = "w411dp-h2100dp-xxhdpi") @Test fun inclementDark() { enabled(); shoot(true, "inclement_emerald") }
 }

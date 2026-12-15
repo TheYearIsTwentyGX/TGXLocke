@@ -138,9 +138,9 @@ class World:
                     cmd, args = toks[0], toks[1:]
                     rec = {"map": const, "label": l}
                     if cmd == "setwildbattle" and args[0].startswith("SPECIES_"):
-                        ev["static"].append({**rec, "species": species_id(args[0]), "level": int(args[1])})
+                        ev["static"].append({**rec, "species": species_id(args[0]), "level": int(args[1]) if args[1].isdigit() else args[1]})
                     elif cmd == "seteventmon":
-                        ev["static_event"].append({**rec, "species": species_id(args[0]), "level": int(args[1])})
+                        ev["static_event"].append({**rec, "species": species_id(args[0]), "level": int(args[1]) if args[1].isdigit() else args[1]})
                     elif cmd == "givemon":
                         ev["givemon"].append({**rec, "species": args[0], "level": int(args[1]) if args[1].isdigit() else args[1]})
                     elif cmd == "giveegg":

@@ -42,9 +42,9 @@ def get(url):
         return r.read()
 
 
-# Decomp tarballs in sources.lock.json: FRLG, the Hoenn games (Emerald; Ruby and Sapphire), and Gen 2
-# (pokegold builds Gold and Silver; pokecrystal).
-DECOMPS = ["pokefirered", "pokeemerald", "pokeruby", "pokegold", "pokecrystal"]
+# Decomp tarballs in sources.lock.json: FRLG, the Hoenn games (Emerald; Ruby and Sapphire), Gen 2
+# (pokegold builds Gold and Silver; pokecrystal), then the ROM hacks built on pokeemerald (tgxdata/expansion.py).
+DECOMPS = ["pokefirered", "pokeemerald", "pokeruby", "pokegold", "pokecrystal", "emerald_imperium", "inclement_emerald"]
 
 # Smogon set files in sources.lock.json: lock key -> generation.
 SMOGON = {"smogon_sets": 3, "smogon_sets_gen2": 2}
@@ -53,7 +53,7 @@ SMOGON = {"smogon_sets": 3, "smogon_sets_gen2": 2}
 def fetch_decomp(lock, allow_mismatch, name="pokefirered"):
     src = lock[name]
     tar = CACHE / f"{name}.tar.gz"
-    dest = CACHE / "src" / f"{name}-{src['commit']}"
+    dest = CACHE / "src" / src.get("dir", f"{name}-{src['commit']}")
     if dest.exists():
         print(f"decomp already extracted at {dest}")
         return

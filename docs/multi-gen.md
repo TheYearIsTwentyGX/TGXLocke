@@ -218,7 +218,7 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 | new moves and abilities | upserts into `moves` and `abilities`. Abilities are names and text only: the calculator models a few by id, and others don't change numbers. |
 | an expanded dex | `species` upserts with new ids and `dex` numbers past 386, `learnsets` entries, and sprites in the hack's own folder (`games/<hack>/sprites/…`). Bundling copies `games/<hack>/**`. |
 | new wild tables | `encounters` upserts keyed by area, with `conditions` where the hack has day and night |
-| trainers from `.party` files | a pipeline converter, `tools/data/tgxdata/<hack>.py`, turns the hack's `trainers.party` and `wild_encounters.json` into `trainers` and `encounters` patches. This step is designed but not written yet. |
+| trainers, wild tables and the rest | a converter: `tools/data/tgxdata/expansion.py` reads the hack's tree (`trainers.party` or `trainer_parties.h`, `wild_encounters.json`, species and move tables, scripts) and `hack_build.py` builds the game. |
 | the hack's own level caps | `bosses` upserts with `enforced_level_cap` |
 | a hard mode | a second game id whose base is the hack, with `trainers` and `bosses` patches only |
 
@@ -236,8 +236,10 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
   - Brock's party and enforced cap;
   - the hard variant's inheritance.
 
+**Built from a hack's source:** Emerald Imperium and Inclement Emerald (`data/games/emerald_imperium`, `inclement_emerald` and their variants). `hack_build.py` builds each as a whole game, then `overlay_hacks` diffs it against Emerald (a variant against its hack) and writes the smallest patch that reproduces it: `remove` and `upsert` when that is under half the file, else `replace`. Both hacks regenerate nearly every file (1,000+ species, a new move and ability list, their own tables), so their patches are mostly `replace` and the overlay is about the size of a whole game. It is still an overlay rather than a full game because it inherits what the hacks keep from Emerald (badges, field moves, story flags, players, encounter methods, natures), the difficulty variants patch only `trainers` and `bosses`, and the hacks list under Emerald's version group with their base named. `EmeraldHacksTest` covers a run with every starter and player, lockout, the split and Fairy in the calculator, and natures and abilities. The New run picker shows ROM hacks in their own group, each card subtitled with its base ("Emerald hack").
+
 **Design only:**
-- converters from a hack's source files (`.party`, `wild_encounters.json`, documentation spreadsheets) to patches;
+- converters from documentation spreadsheets, for hacks without source;
 - ability and move effects beyond the ids the calculator already knows;
 - a hack whose mechanics need a formula the model lacks (such as a custom damage formula).
 

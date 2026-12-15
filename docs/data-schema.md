@@ -192,7 +192,7 @@ Evolution objects:
 
 - `method` is one of `level`, `item`, `trade`, `trade_item`, `friendship` or `beauty`.
 - `level` appears with `level` evolutions. `item` appears with `item` and `trade_item` evolutions.
-- `condition` (optional) is one of `day`, `night`, `atk_gt_def`, `atk_eq_def`, `atk_lt_def`, `personality_silcoon`, `personality_cascoon` or `shedinja_spare_slot_and_ball`. Gen 4 adds `male`, `female`, `moss_rock`, `ice_rock`, `magnetic_field`, `knows_<move id>` and `party_<species id>`. A `level` evolution with an `item` means levelling up while holding it (Gligar with a Razor Fang at night).
+- `condition` (optional) is one of `day`, `night`, `atk_gt_def`, `atk_eq_def`, `atk_lt_def`, `personality_silcoon`, `personality_cascoon` or `shedinja_spare_slot_and_ball`. Gen 4 adds `male`, `female`, `moss_rock`, `ice_rock`, `magnetic_field`, `knows_<move id>` and `party_<species id>`. The Emerald hacks add `dusk`, `rain`, `fog`, `dark_type_in_party`, `nature_amped`, `nature_low_key`, `knows_type_<type id>` (Sylveon), `at_<place id>` (levelling up there: Magnezone at New Mauville) and `trade_for_<species id>` (Karrablast for Shelmet). A `level` evolution with an `item` means levelling up while holding it (Gligar with a Razor Fang at night).
 - `requires_national_dex: true` means the target is past #151. FRLG cancels that evolution until the National Dex is obtained. This covers Crobat, Blissey, Steelix, Scizor, Kingdra, Porygon2, Politoed, Slowking, Bellossom and the others.
 - `possible: false` with `impossible_reason` marks evolutions FRLG cannot perform: Espeon and Umbreon (no clock) and Milotic (no Pokéblocks).
 
@@ -202,7 +202,7 @@ Evolution objects:
 
 | Field | Notes |
 |---|---|
-| `level_up` | `[[level, move], …]` in game order. Level 1 entries are the moves known at Lv1 and may repeat later. |
+| `level_up` | `[[level, move], …]` in game order. Level 1 entries are the moves known at Lv1 and may repeat later. Level 0 means the move is learned on evolving into this species (the Emerald hacks); the app shows it as "Evo". |
 | `machines` | `["tm06", …, "hm01"]` TM/HM item ids this species can use. Resolve the move through `machines.json`. |
 | `tutor` | FRLG one-time tutor moves this species can learn (`tutors.json` has the locations) |
 | `egg` | egg moves. For evolved species these are the line's base-stage egg moves, and `egg_moves_from` names that stage. |
@@ -252,7 +252,7 @@ Method objects:
 
 | Field | Notes |
 |---|---|
-| `method` | `land` (grass or cave floor), `surf`, `rock_smash`, `old_rod`, `good_rod` or `super_rod` in Gen 3. v2 opens the set: `headbutt`, `dark_grass`, `rustling_grass`, `rippling_water`, `fishing_bubbles`, `dust_cloud`, `shadows`, `honey_tree`, `horde`, `sos`, `island_scan`, `overworld`, `symbol`, `wanderer`, `safari`, `bug_contest`, `raid`, `max_raid`, `tera_raid`, `gift_egg`, `trade`, and any other id (shown prettified). |
+| `method` | `land` (grass or cave floor), `surf`, `rock_smash`, `old_rod`, `good_rod` or `super_rod` in Gen 3. v2 opens the set: `headbutt`, `dark_grass`, `rustling_grass`, `rippling_water`, `fishing_bubbles`, `dust_cloud`, `shadows`, `honey_tree`, `honey`, `horde`, `sos`, `island_scan`, `overworld`, `symbol`, `wanderer`, `safari`, `bug_contest`, `raid`, `max_raid`, `tera_raid`, `gift_egg`, `trade`, and any other id (shown prettified). |
 | `conditions[]` | v2, optional. Circumstance tokens: `time:morning`, `time:day`, `time:dusk`, `time:night`, `season:<season>`, `weather:<id>`, `swarm`, `radar`, `radio:<station>`, `dual_slot:<game>`, `daily:<id>`, `story:<flag>`. A method object without conditions is the default table. Conditions are not gates: a Poké Radar table has `conditions: ["radar"]` and `requires: ["item:poke_radar"]`. One area has at most one table per (method, conditions). |
 | `requires[]` | e.g. `["field_move:surf"]`, `["item:old_rod"]`. Pokémon Tower 3F–7F `land` adds `item:silph_scope`, because unidentified ghosts cannot be caught. Hoenn's underwater seaweed tables use method `surf` and add `field_move:dive`; Route 111's desert `land` adds `item:go_goggles`. |
 | `encounter_rate` | the map's raw encounter-rate byte. Higher means more frequent encounters; it is not a percentage. |
@@ -340,6 +340,9 @@ Each `party[]` entry has:
 - `iv`: 0–31, the same value for every stat
 - `ability`, `nature`, `gender`: derived from the Gen 3 trainer personality algorithm (`CreateNPCTrainerParty`). See Provenance.
 - `held_item?`
+- `level_scaling?` (v2): `{relative_to: "highest_party_level", offset}` when the game sets the level from the player's party at battle time (Inclement Emerald's bosses). `level` is then the level at the boss's enforced cap, the worst case.
+
+A trainer may also carry `notes`. A boss fought as two trainers (Tate & Liza, a multi battle) is one combined record whose id joins the two (`courtney_meteor_falls_and_grunt_meteor_falls`); its `notes` say whether they are fought together or one after the other, and who fights beside the player.
 
 ## bosses.json
 
@@ -352,7 +355,7 @@ Each `party[]` entry has:
 | `location`, `area`, `order` | `order` is the timeline position. A boss can appear after a later location than its own. The late Route 22 rival, for example, comes after the Sevii 1–3 locations. |
 | `badge?`, `gym?` | gym leaders only |
 | `optional?`, `postgame?`, `rematch?` | flags |
-| `nzsav?` | the boss's id in a nuzlocke.app save (`r1`, `mt1`, `c1`), where it differs from the FRLG rule (gyms by badge number, `r`/`g`/`e` + story order, `c`); Hoenn only |
+| `nzsav?` | the boss's id in a nuzlocke.app save (`r1`, `mt1`, `c1`), where it differs from the FRLG rule (gyms by badge number, `r`/`g`/`e` + story order, `c`); Hoenn and Inclement Emerald only |
 | `level_cap` | the highest level in the boss's party, maximised over its variants |
 | `enforced_level_cap` | v2, optional. A cap the game itself enforces (a hack's level caps, a difficulty mode). The app's level caps use it before `level_cap`. |
 | `variants[]` | `{player_starter, player?, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. Hoenn rivals have six, also keyed by `player`, a `game.json.players` id: Brendan's rival is May and May's is Brendan, and a few of their parties differ. |
@@ -389,6 +392,18 @@ The Gen 2 games are built from **pret/pokegold** (Gold and Silver, one decomp wi
 - **Players.** Crystal's `game.json.players` lists Chris and Kris, for display; Gold and Silver have none.
 - **Sprites** are each decomp's front pics (pokegold's per-version fronts where they differ), in `shared/gen2/sprites`.
 
+## Emerald Imperium and Inclement Emerald
+
+Two ROM hacks of Emerald, each with a difficulty variant: `emerald_imperium` (and `emerald_imperium_easy`) and `inclement_emerald` (and `inclement_emerald_strict`). They are built from each hack's own source (`tools/data/tgxdata/expansion.py` reads a pokeemerald-expansion tree, `hack_build.py` builds the games, `hack_checks.py` holds the spot checks) and written as overlays on Emerald: `game.json` is a merge patch over Emerald's, and `patches/` replaces the files the hack regenerates. `docs/multi-gen.md` says why.
+
+- **Rules.** Both have Fairy (an 18-type chart), the per-move split and the Gen 6+ damage formula, set in `game.json.mechanics`. There are no Smogon sets (`sets.json` is empty), so the app grades natures and picks moves from the game's own data, and says so.
+- **Species.** Every species the hack can show outside battle: base species, forms that differ in battle, and the forms its data uses. Megas, Primals and other battle-only forms are left out. Imperium has 1201, Inclement 1040.
+- **Encounters.** The hacks' `wild_encounters.json`. Inclement's Honey tables are the method `honey`, gated on `item:honey`.
+- **Starters.** Imperium: Turtwig, Chimchar and Piplup, from the lab. Inclement: 21, every region's trio from Kanto to Alola. The rival's team follows the starter's place in its trio (`VAR_STARTER_MON`), so each rival has a variant per starter and player.
+- **Level caps.** Each boss has `enforced_level_cap`. Imperium's come from `src/caps.c` (the first story flag not yet set). Inclement's are its "More" table by badge count; Strict uses the "Strict" table. The "Standard" table is not modelled.
+- **Difficulty.** Imperium Easy lowers boss trainers' Pokémon by 2 levels. Inclement's boss levels follow the player's highest level (`level_scaling`), shown at the cap.
+- **Bosses.** Explicit lists per hack: Imperium's second rival Dawn, its Elite Four rooms that draw one of two teams (two variants with `player_starter: null`), Cynthia in Drake's room and the Steven & Wallace double; Inclement's Space Center and Meteor Falls multi battles. Inclement's bosses carry the `nzsav` ids of nuzlocke.app's `incem` list; its split rival ids (`r1b`, `r1m`) both import as `r1`.
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.
@@ -402,6 +417,7 @@ Every change is additive; nothing a v1 file says changes meaning.
 - `special_encounters.json`: an unknown `type` is treated like `static`.
 - Trainer Pokémon `ability` and `nature` may be null, where a generator cannot derive them.
 - Patch files (`"kind": "patch"`) for ROM hacks: `docs/multi-gen.md`.
+- `learnsets.json`: level 0 (learned on evolving). `trainers.json`: `level_scaling`, `notes`. New evolution conditions for the Emerald hacks (see species.json).
 - `special_encounters.json`: the `bug_contest` type and its `pool[]`; Gen 2 trades carry `dvs{}` and `gender`.
 - `trainers.json`: Gen 2 party members carry `dvs{atk,def,spe,spc}`.
 - `encounters.json`: the `tree:<kind>` condition (Headbutt trees).
@@ -450,7 +466,9 @@ Some values are **derived** by the build:
 
 **Smogon GSC sets** (`shared/gen2/sets.json`) come from the same repository, file `data/sets/gen2.json`, pinned under `smogon_sets_gen2`. The 1v1 sets are left out.
 
-**Validation** comes from `tools/data/validate.py`. It checks every game's referential integrity, runs spot checks of well-known facts per game (`tgxdata/hoenn_checks.py` for Ruby, Sapphire and Emerald), and cross-checks the learnsets of 50 species (24 picked for FRLG, 26 for Hoenn, including tutor-heavy ones) against **pokemondb.net** pages, each game against its own tab, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
+**Validation** comes from `tools/data/validate.py`. It checks every game's referential integrity, runs spot checks of well-known facts per game (`tgxdata/hoenn_checks.py` for Ruby, Sapphire and Emerald, `tgxdata/hack_checks.py` for the Emerald hacks), and cross-checks the learnsets of 50 species (24 picked for FRLG, 26 for Hoenn, including tutor-heavy ones) against **pokemondb.net** pages, each game against its own tab, which `fetch.py --pokemondb` caches. Each species also has a `pokemondb_url` for an "open on pokemondb" link.
+
+**Emerald Imperium** comes from **iriv24/pokeemerald-expansion** (release branch) and **Inclement Emerald** from **BuffelSaft/pokeemerald**, each pinned to a commit and sha256 in `sources.lock.json` and recorded in `game.json.hack` and `sources`. Neither repository states a licence, so only facts are extracted (stats, moves, learnsets, tables, parties, caps), with credit to the hack authors, rh-hideout's pokeemerald-expansion and pret's pokeemerald; the sprites are the same Nintendo/Game Freak artwork as below. The spot checks cite their sources: Imperium's README and source files; for Inclement, whose README only links a forum thread, its source and in-game text, and nuzlocke.app's community route list (domtronn/nuzlocke.data `routes/incem.txt` at commit 6d9e77be, quoted in `hack_checks.py`).
 
 **Sprites** are Nintendo/Game Freak artwork from the decomp's graphics, bundled for this personal, non-commercial app. Do not redistribute them commercially.
 
@@ -469,6 +487,12 @@ Some values are **derived** by the build:
   - Phone-call rematches, the weekday siblings, the Lucky Number and Buena's Password prizes are not modelled. The Union Cave Lapras is a plain static.
   - Headbutt trees are aggregated per area: which trees are rare depends on the Trainer ID, so the two tables are offered side by side.
   - Trainer genders and default moves are computed from the decomp's rules and have not been checked against an emulator.
+- **Emerald hack gaps:**
+  - Inclement's berry-tree encounters (four global tables) are not modelled, nor its "Standard" caps.
+  - Relative trainer levels (Inclement) are shown at the boss's cap, the worst case.
+  - Imperium's Elite Four draw one of two teams at random; the app shows the first.
+  - Imperium hashes trainer genders from the name: they are null.
+  - Mystery Gift Pokémon are left out.
 - **Not included:**
   - VS Seeker rematch teams
   - Trainer Tower

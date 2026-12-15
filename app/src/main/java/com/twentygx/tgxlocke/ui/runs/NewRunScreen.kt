@@ -155,24 +155,30 @@ fun PlayerPicker(players: List<PlayerCharacter>, selected: String, onSelect: (St
 @Composable
 fun StarterPicker(data: GameData, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = Locke.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        data.starters.forEach { starter ->
-            val species = data.species(starter)
-            val isSelected = selected == starter
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(LockeShapes.slot)
-                    .background(if (isSelected) c.leafSoft else c.surface)
-                    .then(if (isSelected) Modifier.border(2.dp, c.leaf, LockeShapes.slot) else Modifier)
-                    .selectable(isSelected, role = Role.RadioButton) { onSelect(starter) }
-                    .padding(vertical = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box { DexToken(species, size = 52.dp) }
-                Text(species?.name ?: "?", style = MaterialTheme.typography.titleSmall)
-                Text(species?.types?.first()?.label.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+    // Three to a row: a game's trio, or one region's trio per row when a hack offers many (Inclement has 21).
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        data.starters.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { starter ->
+                    val species = data.species(starter)
+                    val isSelected = selected == starter
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(LockeShapes.slot)
+                            .background(if (isSelected) c.leafSoft else c.surface)
+                            .then(if (isSelected) Modifier.border(2.dp, c.leaf, LockeShapes.slot) else Modifier)
+                            .selectable(isSelected, role = Role.RadioButton) { onSelect(starter) }
+                            .padding(vertical = 14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box { DexToken(species, size = 52.dp) }
+                        Text(species?.name ?: "?", style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                        Text(species?.types?.first()?.label.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+                    }
+                }
+                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }

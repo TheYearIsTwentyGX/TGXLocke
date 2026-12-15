@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
-from tgxdata import hoenn_checks, platinum_checks  # noqa: E402
+from tgxdata import hack_checks, hoenn_checks, platinum_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
@@ -150,7 +150,7 @@ def validate_game(game, resolver=None):
         ctx = f"learnset {sid}"
         for lvl, m in l["level_up"]:
             mv(m, ctx)
-            check(1 <= lvl <= 100, f"{ctx}: level {lvl}")
+            check(0 <= lvl <= 100, f"{ctx}: level {lvl}")  # 0: learned on evolving into it (Gen 7+ rules)
         for x in l["machines"]:
             check(x in machines, f"{ctx}: machine {x}")
         for m in l["tutor"] + l["egg"] + l.get("special_tutor", []):
@@ -279,7 +279,8 @@ def validate_game(game, resolver=None):
         err(f"{shared}/sets.json missing")
 
     return dict(g=g, species=species, learn=learn, enc=enc, special=special, placements=placements,
-                trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs,
+                trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs, items=items,
+                sets=(sets_doc or {}).get("species", {}),
                 hack=[i for i, _ in r.layers[:-1]] if r.is_hack else None)
 
 
@@ -421,10 +422,12 @@ def _gen2(game):
 SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered,
                **{g: _hoenn(g) for g in ("ruby", "sapphire", "emerald")},
                **{g: _gen2(g) for g in ("gold", "silver", "crystal")},
-               "platinum": lambda D: platinum_checks.spot_checks(D, check)}
+               "platinum": lambda D: platinum_checks.spot_checks(D, check),
+               **{g: (lambda g: lambda D: hack_checks.spot_checks(g, D, check, land_species, all_wild))(g)
+                  for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")}}
 
 
-def validate_registry():
+def validate_registry(resolver):
     """data/registry.json is hand-maintained: check its shape, and that every generated game is listed or at least valid."""
     reg = load("registry.json")
     ids = [x["id"] for x in reg["games"]]
@@ -434,7 +437,7 @@ def validate_registry():
         check(x["accent"] in accents, f"registry {x['id']}: unknown accent {x['accent']!r}")
         check(isinstance(x["generation"], int) and x["name"] and x["region"], f"registry {x['id']}: fields")
     for gdir in sorted((DATA / "games").iterdir()):
-        g = json.loads((gdir / "game.json").read_text(encoding="utf-8"))
+        g = resolver.resolve(gdir.name).game  # a hack's own game.json is a patch: read it resolved
         check(g["id"] == gdir.name, f"{gdir.name}: game.json id {g['id']!r}")
         if g["id"] not in ids:
             notes.append(f"{g['id']} is not in data/registry.json; it will still appear in the picker, under generation {g['generation']}")
@@ -547,7 +550,7 @@ def main():
             print(f"== {game}: " + ", ".join(f"{k}={v}" for k, v in g.get("counts", {}).items()))
         for name, ok in facts:
             print(f"  [{'ok' if ok else 'FAIL'}] {name}")
-    validate_registry()
+    validate_registry(Resolver(DATA))
     if not a.no_pokemondb:
         for game in report:
             if game not in POKEMONDB_TAB:
@@ -565,7 +568,7 @@ def main():
         print("note:", n)
     if errors:
         print(f"\n{len(errors)} error(s):")
-        for e in errors[:200]:
+        for e in errors[:5000]:
             print("  -", e)
         sys.exit(1)
     print("\nall integrity checks passed")

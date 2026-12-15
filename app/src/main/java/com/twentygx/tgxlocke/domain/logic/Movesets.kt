@@ -160,6 +160,10 @@ object Movesets {
     }
 
     /** Smogon's sets for [finalEvo] (Little Cup aside), each move checked against this game. */
+    /** Why a game offers only the in-game pick: a ROM hack has no Smogon sets (its Pokémon and moves differ from theirs). */
+    fun noSetsNote(data: GameData): String? =
+        if (data.competitiveSets.isEmpty() && data.game.isHack) "Smogon has no sets for this hack, so this pick is the only one." else null
+
     fun smogon(data: GameData, finalEvo: Species, encounter: Encounter? = null, starter: String? = null): List<RecommendedSet> =
         data.competitiveSets[finalEvo.id].orEmpty().filter { it.format != "lc" }.map { set -> smogonSet(data, finalEvo, set, encounter, starter) }
 

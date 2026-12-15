@@ -43,6 +43,8 @@ data class Game(
     val mechanics: Mechanics = VersionGroups.mechanicsFor(versionGroup, generation),
     /** Set for ROM hacks: the base game and provenance. */
     val hack: HackInfo? = null,
+    /** For a ROM hack, the short name of the original game under it (`Emerald`), through any difficulty variant. */
+    val hackOfName: String? = null,
     /** The villain team's name for labels: "Team Rocket", "Team Galactic". */
     val evilTeam: String = "Team Rocket",
     /** The paired version (`leafgreen` for FireRed), and its short name, for "Only in Pokémon …" notes. */

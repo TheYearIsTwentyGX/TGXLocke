@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"emerald_imperium_easy",
+"id":"emerald_imperium_easy",
+"name":"Pokémon Emerald Imperium (Easy)",
+"status":"complete",
+"hack":{"base":"emerald_imperium","notes":"Easy mode: boss trainers' Pokémon are 2 levels lower (CreateNPCTrainerPartyFromTrainer)."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}

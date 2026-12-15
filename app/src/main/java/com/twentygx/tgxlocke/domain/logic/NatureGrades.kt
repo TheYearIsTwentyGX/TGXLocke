@@ -189,6 +189,13 @@ object NatureGrades {
             .sortedWith(compareBy({ it.grade.ordinal }, { it.branches.sumOf { v -> v.grade.ordinal } }, { it.nature.name }))
     }
 
+    /**
+     * Said under the grades when the game has no Smogon sets to weigh in (a ROM hack: its
+     * Pokémon, moves and split differ from the sets'), so the grades are the heuristic alone.
+     */
+    fun noSetsNote(data: GameData): String? =
+        if (data.competitiveSets.isEmpty() && data.game.isHack) "Graded from stats and the moves it learns in ${data.game.name}: Smogon has no sets for this hack." else null
+
     /** The Great natures for each final evolution [speciesId] can reach; none before Gen 3. */
     fun bestNatures(data: GameData, speciesId: String): List<Pair<Species, List<Nature>>> =
         if (!data.game.mechanics.natures) emptyList() else finalEvolutions(data, speciesId).map { f ->

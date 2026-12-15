@@ -1,0 +1,6 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"sets",
+"replace":{"schema_version":1,"kind":"sets","source":null,"notes":"No competitive sets: Smogon's ADV sets assume Gen 3 rules and this hack's Pokémon, moves and split differ. The app falls back to its in-game heuristic.","species":{}}
+}

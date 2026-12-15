@@ -176,7 +176,7 @@ fun PokemonContent(
                             val toGo = m.level - level!!
                             MoveRow(
                                 m.moveId, data,
-                                lead = m.level.toString(),
+                                lead = m.label,
                                 leadStrong = i == 0,
                                 note = if (i == 0) (if (toGo == 1) "At the next level" else "In $toGo levels") else null,
                             )

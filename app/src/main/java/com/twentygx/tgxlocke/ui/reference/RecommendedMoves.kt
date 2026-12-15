@@ -93,7 +93,10 @@ private fun LineBlock(data: GameData, species: Species, line: LineMoveset, encou
         }
         Text(
             if (set.kind == SetKind.IN_GAME) {
-                "Picked from what ${line.finalEvo.name} learns in ${data.game.name}: its strongest STAB, then coverage, favouring moves you get early. Egg moves are left out."
+                listOfNotNull(
+                    "Picked from what ${line.finalEvo.name} learns in ${data.game.name}: its strongest STAB, then coverage, favouring moves you get early. Egg moves are left out.",
+                    Movesets.noSetsNote(data),
+                ).joinToString(" ")
             } else {
                 "Smogon's ${set.format?.uppercase()} set for level 100 battles: a guide, not a plan for your run."
             },

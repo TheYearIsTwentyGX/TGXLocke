@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"inclement_emerald_strict",
+"id":"inclement_emerald_strict",
+"name":"Pokémon Inclement Emerald (Strict caps)",
+"status":"complete",
+"hack":{"base":"inclement_emerald","notes":"Strict level caps (GetLevelCap levelCapsStrict); boss levels follow the caps."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}

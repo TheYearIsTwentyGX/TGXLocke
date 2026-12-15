@@ -83,7 +83,10 @@ object WhereToFind {
     }
 }
 
-data class LevelMove(val level: Int, val moveId: String)
+data class LevelMove(val level: Int, val moveId: String) {
+    /** Level 0 is the contract's "learned on evolving" (newer games): shown as `Evo`, else the level. */
+    val label: String get() = if (level == 0) "Evo" else level.toString()
+}
 data class MachineMove(val machineId: String, val moveId: String)
 
 /** One species' FRLG learnset, split by how each move is learned. */
@@ -166,10 +169,22 @@ object EvolutionText {
             "moss_rock" -> "near the Moss Rock"
             "ice_rock" -> "near the Ice Rock"
             "magnetic_field" -> "in a magnetic field"
+            "dusk" -> "at dusk"
+            "rain" -> "while it rains"
+            "fog" -> "in fog"
+            "dark_type_in_party" -> "with a Dark-type in the party"
+            "nature_amped" -> "with an Amped nature"
+            "nature_low_key" -> "with a Low Key nature"
             else -> when {
+                evo.condition.startsWith("knows_type_") ->
+                    "knowing a ${PokemonType.fromId(evo.condition.removePrefix("knows_type_"))?.label ?: GameData.prettify(evo.condition.removePrefix("knows_type_"))}-type move"
                 evo.condition.startsWith("knows_") -> "knowing ${evo.condition.removePrefix("knows_").let { data.move(it)?.name ?: GameData.prettify(it) }}"
                 evo.condition.startsWith("party_") ->
                     "with ${data.species(evo.condition.removePrefix("party_"))?.name ?: GameData.prettify(evo.condition.removePrefix("party_"))} in the party"
+                evo.condition.startsWith("trade_for_") ->
+                    "for ${data.species(evo.condition.removePrefix("trade_for_"))?.name ?: GameData.prettify(evo.condition.removePrefix("trade_for_"))}"
+                evo.condition.startsWith("at_") ->
+                    "at ${data.location(evo.condition.removePrefix("at_"))?.name ?: GameData.prettify(evo.condition.removePrefix("at_"))}"
                 else -> GameData.prettify(evo.condition)
             }
         }
