@@ -40,9 +40,17 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     val settings: StateFlow<AppSettings> = repo.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
+    /** Every game the app knows, supported or coming soon (the New run picker). */
     val games = container.gameData.games()
 
-    suspend fun gameData(id: GameId = GameId.LeafGreen): GameData = container.gameData.load(id)
+    /** The game New run starts on: the one played last, else the first supported. */
+    fun defaultGameId(): String {
+        val last = (runs.value as? Loadable.Ready)?.value?.maxByOrNull { it.updatedAt }?.gameId?.value
+        return last?.takeIf { id -> games.any { it.id.value == id && it.supported } }
+            ?: games.first { it.supported }.id.value
+    }
+
+    suspend fun gameData(id: GameId): GameData = container.gameData.load(id)
 
     /** Creates a run, makes it active and returns its id. */
     suspend fun create(name: String, gameId: GameId, ruleset: Ruleset, starterSpeciesId: String?): String {
@@ -68,6 +76,10 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { repo.updateSettings { it.copy(theme = mode) } }
 
+    /** nuzlocke.app's game keys, from the catalog: only supported games can be imported into. */
+    private val nzsavKeys: Map<String, GameId> =
+        games.filter { it.supported }.mapNotNull { e -> e.nzsav?.let { it to e.id } }.toMap().ifEmpty { NzsavImport.games }
+
     /** An imported run, and what could not be carried over (always empty for TGXLocke's own exports). */
     data class Imported(val run: Run, val report: List<String>)
 
@@ -77,7 +89,7 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
      */
     suspend fun import(text: String): Result<Imported> = try {
         val incoming = if (NzsavImport.looksLikeNzsav(text)) {
-            val data = container.gameData.load(NzsavImport.gameOf(text))
+            val data = container.gameData.load(NzsavImport.gameOf(text, nzsavKeys))
             NzsavImport.import(text, data, UUID.randomUUID().toString(), container.clock()).let { Imported(it.run, it.report) }
         } else {
             Imported(RunCodec.decode(text), emptyList())

@@ -81,7 +81,7 @@ fun AppSettingsScreen(app: AppViewModel, onBack: () -> Unit, onImported: (String
         ActionRow("Backups", onClick = onBackups, detail = "Automatic snapshots of all your runs on this phone. Restore a run, or everything.")
         GroupHeading("Game data")
         Text(
-            "LeafGreen data in this build is a small sample: Pallet Town to Cerulean City, plus Pokémon Tower, with the bosses along the way. The full game is on its way.",
+            "FireRed and LeafGreen are complete: every route, trainer, boss and item. Games are kept apart, so each run uses its own game's data.",
             style = MaterialTheme.typography.bodyMedium,
             color = c.inkMuted,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),

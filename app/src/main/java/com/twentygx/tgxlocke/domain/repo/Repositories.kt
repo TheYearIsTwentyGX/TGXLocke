@@ -12,7 +12,10 @@ import kotlinx.coroutines.flow.Flow
  * bundled as assets and read by [com.twentygx.tgxlocke.data.json.JsonGameDataRepository].
  */
 interface GameDataRepository {
-    /** Games a run can be started in. */
+    /**
+     * Every game the app knows, in picker order: bundled games and the registry's. Each has a
+     * [Game.status]; a run can be started in the ones with [Game.supported].
+     */
     fun games(): List<Game>
 
     /** Loads one game's data. May parse files, so it suspends; implementations cache. */

@@ -10,7 +10,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 
 - `fetch.py` downloads the decomp tarball and Smogon's ADV sets (pkmn/smogon `data/sets/gen3.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches 24 pokemondb.net learnset pages, with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing.
-- `validate.py` exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported.
+- `validate.py` exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.lock.json`, then run fetch, build and validate, and review the diff in `data/`.
 
@@ -24,7 +24,7 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/sprites.py` | Front sprites and icons, re-encoded as 4-bit PNGs |
 | `tgxdata/smogon.py` | Smogon ADV sets → `shared/gen3/sets.json`, mapped onto our ids |
 | `tgxdata/curated.py` | Hand-written knowledge: progression order, gates, gift/static notes, bosses |
-| `build.py` | Assembles and writes JSON |
+| `build.py` | Assembles and writes JSON (`data/games`, `data/shared`; not `data/registry.json`) |
 | `validate.py` | Checks |
 
 The output format is specified in [`docs/data-schema.md`](../../docs/data-schema.md).

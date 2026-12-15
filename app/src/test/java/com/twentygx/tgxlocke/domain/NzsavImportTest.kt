@@ -25,7 +25,7 @@ class NzsavImportTest {
     @Test
     fun `the save is recognised and is for LeafGreen`() {
         assertTrue(NzsavImport.looksLikeNzsav(text))
-        assertEquals(GameId.LeafGreen, NzsavImport.gameOf(text))
+        assertEquals(leafGreen, NzsavImport.gameOf(text))
     }
 
     @Test
@@ -44,7 +44,7 @@ class NzsavImportTest {
     @Test
     fun `meta, starter and encounters carry over`() {
         assertEquals("First Nuzlocke", run.name)
-        assertEquals(GameId.LeafGreen, run.gameId)
+        assertEquals(leafGreen, run.gameId)
         assertEquals(1, run.attempts)
         assertEquals("bulbasaur", run.starter)
         assertEquals("ivysaur", run.encounter(RouteBuilder.STARTER_KEY)!!.speciesId)
@@ -146,5 +146,17 @@ class NzsavImportTest {
         val e = assertThrows(RunImportException::class.java) { NzsavImport.gameOf("""{"__meta":{"game":"em"}}""") }
         assertTrue(e.message!!.contains("FireRed and LeafGreen"))
         assertThrows(RunImportException::class.java) { NzsavImport.gameOf("not json") }
+    }
+
+    @Test
+    fun `a FireRed save is for FireRed and maps onto FireRed's data`() {
+        val fr = text.replace("\"game\":\"lg\"", "\"game\":\"fr\"")
+        assertEquals(fireRed, NzsavImport.gameOf(fr))
+        val imported = NzsavImport.import(fr, frData, "fr-import", now = 1)
+        assertEquals(fireRed, imported.run.gameId)
+        assertEquals(run.encounters.keys, imported.run.encounters.keys)
+        // Ekans, not Sandshrew, is what FireRed's Route 11 holds: the save's Sandshrew is a dex species but not on this route.
+        assertEquals("sandshrew", imported.run.encounter("route_11")!!.speciesId)
+        assertTrue(imported.report.none { it.contains("LeafGreen") })
     }
 }

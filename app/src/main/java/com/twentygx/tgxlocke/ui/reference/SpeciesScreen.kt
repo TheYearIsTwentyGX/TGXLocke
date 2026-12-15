@@ -143,7 +143,7 @@ fun SpeciesContent(
         item { GroupHeading("Where to catch it in ${data.game.name}") }
         item { WhereBlock(state, species, availability) }
 
-        item { GroupHeading("Moves in FireRed and LeafGreen") }
+        item { GroupHeading("Moves in ${data.game.name}") }
         item {
             PillSegments(
                 options = LearnTab.entries,
@@ -242,20 +242,12 @@ private fun Identity(state: RunState, species: Species) {
     }
     val note = when {
         species.versionExclusive != null && species.versionExclusive != data.game.id.value ->
-            "Only in Pokémon ${GameDataName.of(species.versionExclusive!!)}. It can't be caught in ${data.game.name} without trading."
+            "Only in Pokémon ${data.game.nameOf(species.versionExclusive!!)}. It can't be caught in ${data.game.name} without trading."
         !species.obtainable -> "Can't be obtained in ${data.game.name} without trading."
         else -> null
     }
     if (note != null) {
         Text(note, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.bodyMedium, color = if (c.isDark) c.gold else c.goldInk)
-    }
-}
-
-private object GameDataName {
-    fun of(id: String) = when (id) {
-        "firered" -> "FireRed"
-        "leafgreen" -> "LeafGreen"
-        else -> id.replaceFirstChar { it.uppercase() }
     }
 }
 

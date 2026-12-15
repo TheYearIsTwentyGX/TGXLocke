@@ -14,6 +14,7 @@ internal class GameFileDto(
     val generation: Int,
     val region: String,
     val status: String = "complete",
+    val counterpart: String? = null,
     @SerialName("shared_data") val sharedData: String,
     val starters: List<String>,
     val badges: List<BadgeDto>,
@@ -22,7 +23,36 @@ internal class GameFileDto(
     @SerialName("encounter_methods") val encounterMethods: List<EncounterMethodDto> = emptyList(),
     val timeline: List<TimelineDto>,
     val files: Map<String, String>,
+    // Contract v2, all optional (docs/data-schema.md, docs/multi-gen.md).
+    @SerialName("version_group") val versionGroup: String? = null,
+    val mechanics: MechanicsDto? = null,
+    @SerialName("evil_team") val evilTeam: String? = null,
+    val hack: HackDto? = null,
 )
+
+/** `game.json` `mechanics`: overrides of the version group's defaults; every field optional. */
+@Serializable
+internal class MechanicsDto(
+    @SerialName("stat_model") val statModel: String? = null,
+    val abilities: Boolean? = null,
+    val natures: Boolean? = null,
+    val genders: Boolean? = null,
+    @SerialName("held_items") val heldItems: Boolean? = null,
+    @SerialName("category_split") val categorySplit: String? = null,
+    @SerialName("type_chart") val typeChart: String? = null,
+    @SerialName("damage_formula") val damageFormula: String? = null,
+    @SerialName("crit_multiplier") val critMultiplier: Double? = null,
+    @SerialName("max_ev") val maxEv: Int? = null,
+    /** Stat id → badge id; replaces the defaults wholesale. */
+    @SerialName("badge_boosts") val badgeBoosts: Map<String, String>? = null,
+    @SerialName("encounter_conditions") val encounterConditions: List<String>? = null,
+    @SerialName("smogon_gen") val smogonGen: String? = null,
+    val breeding: BreedingDto? = null,
+)
+
+@Serializable internal class BreedingDto(val location: String? = null, val label: String, val requires: List<String> = emptyList())
+
+@Serializable internal class HackDto(val base: String, val version: String? = null, val url: String? = null, val credits: String? = null)
 
 @Serializable internal class BadgeDto(val id: String, val num: Int, val name: String, val boss: String)
 
@@ -292,3 +322,17 @@ internal class BossDto(
 
 @Serializable
 internal class BossVariantDto(@SerialName("player_starter") val playerStarter: String? = null, val trainer: String)
+
+/** `data/registry.json`: the games the app knows about (docs/data-schema.md, "registry.json"). */
+@Serializable
+internal class RegistryFileDto(val games: List<RegistryGameDto> = emptyList())
+
+@Serializable
+internal class RegistryGameDto(
+    val id: String,
+    val name: String,
+    val generation: Int,
+    val region: String,
+    val accent: String? = null,
+    val nzsav: String? = null,
+)

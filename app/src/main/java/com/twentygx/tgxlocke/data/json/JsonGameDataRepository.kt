@@ -1,6 +1,9 @@
 package com.twentygx.tgxlocke.data.json
 
 import com.twentygx.tgxlocke.domain.model.Game
+import com.twentygx.tgxlocke.domain.model.GameAccent
+import com.twentygx.tgxlocke.domain.model.GameCatalog
+import com.twentygx.tgxlocke.domain.model.RegistryGame
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.repo.GameDataRepository
@@ -31,15 +34,27 @@ class JsonGameDataRepository(
     private val mutex = Mutex()
     private val cache = mutableMapOf<GameId, GameData>()
 
+    /** `data/registry.json`, read once; a build without it still lists whatever is bundled. */
+    private val registry: List<RegistryGame> by lazy {
+        runCatching { decode<RegistryFileDto>("registry.json") }.getOrNull()?.games.orEmpty().map {
+            RegistryGame(it.id, it.name, it.generation, it.region, GameAccent.fromId(it.accent), it.nzsav)
+        }
+    }
+
     /** Bundled games, read from each `games/<id>/game.json` (small) once. */
     private val bundled: List<Game> by lazy {
         source.list("games").mapNotNull { id ->
             runCatching { decode<GameFileDto>("games/$id/game.json") }.getOrNull()
-                ?.let { Game(GameId(it.id), it.name.removePrefix("Pokémon ").trim(), it.region, it.generation) }
-        }.sortedBy { if (it.id == GameId.LeafGreen) "" else it.id.value }
+                ?.let { runCatching { GameDataMapper.game(it) }.getOrNull() }
+        }
     }
 
-    override fun games(): List<Game> = bundled
+    private val all: List<Game> by lazy { GameCatalog.build(registry, bundled) }
+
+    /** Names for the games, for the paired version's name in a loaded game. */
+    private val names: Map<String, String> by lazy { all.associate { it.id.value to it.name } }
+
+    override fun games(): List<Game> = all
 
     override suspend fun load(id: GameId): GameData = mutex.withLock {
         cache[id] ?: withContext(dispatcher) { parse(id) }.also { cache[id] = it }
@@ -78,6 +93,7 @@ class JsonGameDataRepository(
                 learnsets.await(), tutors.await(), locations.await(), encounters.await(), specials.await(),
                 items.await(), itemLocations.await(), trainers.await(), bosses.await(), sets.await(),
             ),
+            names,
         )
     }
 

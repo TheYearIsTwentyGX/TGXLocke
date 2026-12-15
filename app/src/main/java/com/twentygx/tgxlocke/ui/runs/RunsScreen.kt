@@ -76,7 +76,7 @@ fun RunsScreen(app: AppViewModel, onOpenRun: (String) -> Unit, onNewRun: () -> U
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("No runs yet", style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "Start a run to track every encounter, catch and loss on your way through Kanto.",
+                            "Start a run to track every encounter, catch and loss on your way through the game.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = c.inkMuted,
                         )

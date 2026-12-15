@@ -12,16 +12,60 @@ import kotlinx.serialization.Serializable
 @Serializable
 value class GameId(val value: String) {
     companion object {
+        /** For tests and fixtures only: no screen or rule names a game. */
         val LeafGreen = GameId("leafgreen")
     }
 }
 
+/** A design token the New run picker tints a game's card with (docs/design.md, "Palette"). */
+enum class GameAccent {
+    LEAF, TIDE, OCHRE, BERRY, GOLD, SLATE;
+
+    companion object {
+        fun fromId(id: String?): GameAccent = entries.firstOrNull { it.name.equals(id, ignoreCase = true) } ?: SLATE
+    }
+}
+
+/**
+ * One game the app knows: an entry of the registry, [com.twentygx.tgxlocke.domain.repo.GameDataRepository.games].
+ * Mainline games and ROM hacks alike; a hack carries [hack] (its base game). A game with no data
+ * yet comes from `data/registry.json` and is [GameStatus.COMING_SOON]. [GameData.game] is the same type.
+ */
 data class Game(
     val id: GameId,
+    /** Short name, without "Pokémon ": `FireRed`. */
     val name: String,
     val region: String,
     val generation: Int,
-)
+    val status: GameStatus = GameStatus.COMPLETE,
+    /** PokeAPI-style version group id (`firered_leafgreen`, `platinum`); see [VersionGroups]. */
+    val versionGroup: String? = VersionGroups.forGame(id.value)?.id,
+    val mechanics: Mechanics = VersionGroups.mechanicsFor(versionGroup, generation),
+    /** Set for ROM hacks: the base game and provenance. */
+    val hack: HackInfo? = null,
+    /** The villain team's name for labels: "Team Rocket", "Team Galactic". */
+    val evilTeam: String = "Team Rocket",
+    /** The paired version (`leafgreen` for FireRed), and its short name, for "Only in Pokémon …" notes. */
+    val counterpart: GameId? = null,
+    val counterpartName: String? = null,
+    /** The picker card's tint, from the registry. */
+    val accent: GameAccent = GameAccent.SLATE,
+    /** The game's key in a nuzlocke.app save (`fr`), from the registry. */
+    val nzsav: String? = null,
+) {
+    val isPreview: Boolean get() = status == GameStatus.PREVIEW
+    val isHack: Boolean get() = hack != null
+
+    /** A run can be started in it. */
+    val supported: Boolean get() = status == GameStatus.COMPLETE
+
+    /** `Pokémon FireRed`. */
+    val fullName: String get() = "Pokémon $name"
+
+    /** The short name of [gameId]: the paired version's when it is that, else a tidied id. */
+    fun nameOf(gameId: String): String =
+        if (gameId == counterpart?.value && counterpartName != null) counterpartName else GameData.prettify(gameId)
+}
 
 /** The 17 real types; ids are the contract's (`fire`, `water`…). */
 enum class PokemonType(val label: String) {

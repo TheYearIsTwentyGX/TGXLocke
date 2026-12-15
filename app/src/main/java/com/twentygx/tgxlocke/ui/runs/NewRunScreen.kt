@@ -53,13 +53,17 @@ import kotlinx.coroutines.launch
 fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> Unit) {
     val c = Locke.colors
     val scope = rememberCoroutineScope()
-    val games = app.games
-    var gameId by rememberSaveable { mutableStateOf(games.first().id.value) }
-    var data by remember { mutableStateOf<GameData?>(null) }
-    LaunchedEffect(gameId) { data = app.gameData(GameId(gameId)) }
-    val gameName = games.first { it.id.value == gameId }.name
-    var name by rememberSaveable { mutableStateOf("") }
+    val catalog = app.games
     var starter by rememberSaveable { mutableStateOf<String?>(null) }
+    var gameId by rememberSaveable { mutableStateOf(app.defaultGameId()) }
+    var data by remember { mutableStateOf<GameData?>(null) }
+    LaunchedEffect(gameId) {
+        data = null
+        data = app.gameData(GameId(gameId))
+        if (starter != null && starter !in data!!.starters) starter = null
+    }
+    val gameName = catalog.firstOrNull { it.id.value == gameId }?.name.orEmpty()
+    var name by rememberSaveable { mutableStateOf("") }
     var ruleset by remember { mutableStateOf(Ruleset.Nuzlocke) }
     var showRules by rememberSaveable { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
@@ -77,9 +81,9 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             )
             GroupHeading("Game")
-            PillSegments(games, games.first { it.id.value == gameId }, { it.name }, { gameId = it.id.value }, Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+            GamePicker(catalog, gameId, { gameId = it.id.value }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             Text(
-                "FireRed and more games come later. Runs are kept per game, so nothing here will need redoing.",
+                "Each run keeps to its game: its own encounters, trainers and items.",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.inkMuted,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
@@ -117,7 +121,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                     onCreated(id)
                 }
             },
-            enabled = !creating && data != null,
+            enabled = !creating && data?.game?.id?.value == gameId,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp).heightIn(min = 56.dp),
             shape = LockeShapes.slot,
             colors = ButtonDefaults.buttonColors(containerColor = c.leaf, contentColor = c.onLeaf),
