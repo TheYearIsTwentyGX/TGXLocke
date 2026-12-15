@@ -791,6 +791,11 @@ class Build:
                                    species=species, notes=note, source={"decomp": f"res/field/maps/{m}/scripts.s"}))
         out.sort(key=lambda t: (self.loc_order[t["location"]], t["move"]))
         self.tutors = out
+        for t in out:  # the species-limited tutors, as FRLG's Cape Brink moves are listed
+            for sid in t.get("species", []):
+                ls = self.learnsets[sid].setdefault("special_tutor", [])
+                if t["move"] not in ls:
+                    ls.append(t["move"])
 
     # -- trainers and bosses ----------------------------------------------------
     def default_moves(self, sid, level):

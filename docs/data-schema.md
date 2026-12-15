@@ -207,7 +207,7 @@ Evolution objects:
 | `machines` | `["tm06", …, "hm01"]` TM/HM item ids this species can use. Resolve the move through `machines.json`. |
 | `tutor` | FRLG one-time tutor moves this species can learn (`tutors.json` has the locations) |
 | `egg` | egg moves. For evolved species these are the line's base-stage egg moves, and `egg_moves_from` names that stage. |
-| `special_tutor` | optional: Cape Brink ultimate moves (`frenzy_plant`, `blast_burn`, `hydro_cannon`) |
+| `special_tutor` | optional: Cape Brink ultimate moves (`frenzy_plant`, `blast_burn`, `hydro_cannon`); in Platinum also Grandma Wilma's `draco_meteor` and the Route 228 ultimate moves |
 
 ## tutors.json
 
