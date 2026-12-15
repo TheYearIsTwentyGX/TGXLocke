@@ -363,6 +363,11 @@ enum class BossGroup(val id: String, val label: String, val single: String) {
     CHAMPION("champion", "Champion", "Champion"),
     ;
 
+    /** [label] in [game]: the evil team goes by the game's name for it ("Team Galactic"). */
+    fun labelIn(game: Game): String = if (this == EVIL_TEAM) game.evilTeam else label
+
+    fun singleIn(game: Game): String = if (this == EVIL_TEAM) game.evilTeam else single
+
     companion object {
         fun fromId(id: String): BossGroup? = entries.firstOrNull { it.id == id }
     }
@@ -593,7 +598,7 @@ class GameData(
     fun bossSubtitle(boss: Boss): String {
         val where = location(boss.locationId)?.name
         val parts = listOfNotNull(where?.takeUnless { boss.name.contains(it) }, boss.badge?.let(::badgeName))
-        return parts.ifEmpty { listOf(boss.group.single) }.joinToString(", ")
+        return parts.ifEmpty { listOf(boss.group.singleIn(game)) }.joinToString(", ")
     }
 
     /** A gate token in words: "Old Rod", "Surf", "Boulder Badge", "National Pokédex". */

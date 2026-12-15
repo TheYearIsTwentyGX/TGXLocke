@@ -1,0 +1,108 @@
+package com.twentygx.tgxlocke.ui
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.twentygx.tgxlocke.TgxLockeApp
+import com.twentygx.tgxlocke.domain.data
+import com.twentygx.tgxlocke.domain.logic.EncounterEdits
+import com.twentygx.tgxlocke.domain.logic.LevelCaps
+import com.twentygx.tgxlocke.domain.logic.RouteBuilder
+import com.twentygx.tgxlocke.domain.model.EncounterStatus
+import com.twentygx.tgxlocke.domain.model.GameData
+import com.twentygx.tgxlocke.domain.model.ThemeMode
+import com.twentygx.tgxlocke.domain.model.VersionGroups
+import com.twentygx.tgxlocke.domain.newRun
+import com.twentygx.tgxlocke.domain.ok
+import com.twentygx.tgxlocke.domain.tinyHack
+import com.twentygx.tgxlocke.ui.analysis.TeamAnalysisContent
+import com.twentygx.tgxlocke.ui.calc.CalcStart
+import com.twentygx.tgxlocke.ui.calc.DamageCalcPanel
+import com.twentygx.tgxlocke.ui.components.PillSegments
+import com.twentygx.tgxlocke.ui.party.PokemonContent
+import com.twentygx.tgxlocke.ui.sheets.EncounterSheet
+import com.twentygx.tgxlocke.ui.theme.Locke
+import com.twentygx.tgxlocke.ui.theme.TgxLockeTheme
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * The screens under other generations' rules (docs/multi-gen.md). `gen2-*` renders LeafGreen's data
+ * under Crystal's mechanics: no natures or abilities, DVs and stat exp. `hack-*` renders the synthetic
+ * ROM hack (fixtures/games/tiny_hack): Fairy in the chart and the per-move split. Skipped unless
+ * Gradle runs with -Pscreenshots.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h1500dp-xhdpi")
+class MultiGenScreenshotTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val now = 1_796_817_600_000L
+    private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
+    private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
+
+    private fun stateOf(d: GameData): RunState {
+        var run = newRun(starter = "bulbasaur")
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(nickname = "Sprout", level = 14, moves = listOf("vine_whip", "tackle")) }.ok()
+        run = EncounterEdits.log(run, "route_1", "rattata", EncounterStatus.CAPTURED, 2, 3).ok()
+        run = EncounterEdits.update(run, "route_1", 3) { it.copy(nickname = "Nibbles", level = 13, nature = "jolly", moves = listOf("bite", "quick_attack", "tail_whip")) }.ok()
+        run = EncounterEdits.log(run, "route_3", "clefairy", EncounterStatus.CAPTURED, 4, 9).ok()
+        run = EncounterEdits.update(run, "route_3", 5) { it.copy(nickname = "Moon", level = 12, moves = listOf("pound", "growl")) }.ok()
+        val route = RouteBuilder.build(run, d)
+        return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
+    }
+
+    private fun shoot(name: String, dark: Boolean, d: GameData, capture: SemanticsMatcher = isRoot(), content: @Composable (RunState) -> Unit) {
+        assumeTrue(System.getProperty("tgx.screenshots").orEmpty().isNotEmpty())
+        val state = stateOf(d)
+        compose.setContent {
+            TgxLockeTheme(if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
+                Box(Modifier.fillMaxSize().background(Locke.colors.ground)) { content(state) }
+            }
+        }
+        compose.waitForIdle()
+        val dir = File(System.getProperty("tgx.screenshotDir") ?: "build/screenshots").apply { mkdirs() }
+        File(dir, "$name-${if (dark) "dark" else "light"}.png").outputStream().use {
+            compose.onNode(capture).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun gen2Pokemon(dark: Boolean) = shoot("gen2-pokemon", dark, crystal) { PokemonContent(it, "route_1", onBack = {}, onEdit = {}, onLevel = {}, now = now) }
+    private fun gen2Calc(dark: Boolean) = shoot("gen2-calc", dark, crystal) { DamageCalcPanel(it, crystal.boss("brock"), CalcStart("m:route_1", "b:1", "bite")) }
+    private fun gen2Sheet(dark: Boolean) = shoot("gen2-sheet", dark, crystal, capture = isDialog()) { EncounterSheet(it, vm, "route_1", {}, {}) }
+    private fun hackAnalysis(dark: Boolean) = shoot("hack-analysis", dark, tinyHack) {
+        TeamAnalysisContent(it, false, {}, scopeSwitch = { PillSegments(listOf("Team", "Team and box"), "Team", { s -> s }, {}, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) })
+    }
+    private fun hackCalc(dark: Boolean) = shoot("hack-calc", dark, tinyHack) { DamageCalcPanel(it, tinyHack.boss("brock"), CalcStart("m:route_1", "b:1", "bite")) }
+
+    @Test fun gen2PokemonLight() = gen2Pokemon(false)
+    @Test fun gen2PokemonDark() = gen2Pokemon(true)
+    @Test fun gen2CalcLight() = gen2Calc(false)
+    @Test fun gen2CalcDark() = gen2Calc(true)
+    @Test fun gen2SheetLight() = gen2Sheet(false)
+    @Test fun gen2SheetDark() = gen2Sheet(true)
+    @Test fun hackAnalysisLight() = hackAnalysis(false)
+    @Test fun hackAnalysisDark() = hackAnalysis(true)
+    @Test fun hackCalcLight() = hackCalc(false)
+    @Test fun hackCalcDark() = hackCalc(true)
+}

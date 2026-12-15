@@ -71,7 +71,7 @@ private fun LineBlock(data: GameData, species: Species, line: LineMoveset, encou
                 PillSegments(
                     options = listOf(SetKind.IN_GAME, SetKind.SMOGON),
                     selected = kind,
-                    label = { if (it == SetKind.IN_GAME) "In-game pick" else "Smogon ADV" },
+                    label = { if (it == SetKind.IN_GAME) "In-game pick" else data.game.mechanics.smogonLabel ?: "Smogon" },
                     onSelect = { kind = it },
                     modifier = Modifier.fillMaxWidth(),
                 )

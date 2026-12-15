@@ -51,7 +51,7 @@ fun BossesTab(state: RunState, padding: PaddingValues, actions: RunActions) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterPill("Every boss", group == null, onClick = { group = null })
-                all.map { it.group }.distinct().forEach { g -> FilterPill(g.label, group == g, onClick = { group = g }) }
+                all.map { it.group }.distinct().forEach { g -> FilterPill(g.labelIn(state.data.game), group == g, onClick = { group = g }) }
             }
         }
         items(bosses, key = { it.id }) { boss ->

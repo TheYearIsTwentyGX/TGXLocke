@@ -4,6 +4,7 @@
  "target": "bosses",
  "upsert": {
   "brock": {
+   "level_cap": 15,
    "enforced_level_cap": 13
   }
  }

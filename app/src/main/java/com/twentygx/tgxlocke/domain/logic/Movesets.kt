@@ -74,9 +74,9 @@ data class LineMoveset(
 data class NextMove(val move: RecommendedMove, val text: String)
 
 /**
- * Recommended movesets for a line's final evolution(s): Smogon's ADV sets checked against
- * what the line can learn in this game, and an in-game pick built from the moves it can learn
- * here, under the Gen 3 type split.
+ * Recommended movesets for a line's final evolution(s): Smogon's sets for the game's generation
+ * (shared sets.json) checked against what the line can learn in this game, and an in-game pick
+ * built from the moves it can learn here, under the game's physical/special split.
  */
 object Movesets {
     /** Status moves that do the same job, for substitutes. Same-effect moves count too. */
@@ -149,14 +149,17 @@ object Movesets {
             }
         }
         if (entries.any { it.second.method == LearnMethod.EGG }) {
-            // Breeding opens with the Four Island Day-Care, on the far Sevii Islands.
-            val daycare = timing.position(com.twentygx.tgxlocke.domain.model.Requirement("flag:sevii_4_7"))
-            out += MoveSource(SourceKind.EGG, "Egg move: breed it at the Four Island Day-Care", daycare)
+            // Breeding opens with the game's Day-Care (FRLG's is on Four Island, past the Champion).
+            val breeding = data.game.mechanics.breeding
+            if (breeding != null) {
+                val daycare = timing.position(breeding.locationId, breeding.requires)
+                out += MoveSource(SourceKind.EGG, "Egg move: breed it at ${breeding.label}", daycare)
+            }
         }
         return out.sortedBy { it.position ?: Int.MAX_VALUE }
     }
 
-    /** Smogon's ADV sets for [finalEvo] (Little Cup aside), each move checked against this game. */
+    /** Smogon's sets for [finalEvo] (Little Cup aside), each move checked against this game. */
     fun smogon(data: GameData, finalEvo: Species, encounter: Encounter? = null, starter: String? = null): List<RecommendedSet> =
         data.competitiveSets[finalEvo.id].orEmpty().filter { it.format != "lc" }.map { set -> smogonSet(data, finalEvo, set, encounter, starter) }
 
@@ -216,7 +219,7 @@ object Movesets {
 
     /**
      * A Nuzlocke-minded set from the moves the line can learn here: the best STAB attack per STAB type
-     * on the side it attacks from (the Gen 3 split is by type), then coverage for the types those miss.
+     * on the side it attacks from (by type up to Gen 3, per move from Gen 4), then coverage for the types those miss.
      * Moves are scored on power, STAB, accuracy and PP, and marked down when they only come late in the
      * game. Egg moves are left out: breeding opens after the Champion.
      */
@@ -229,8 +232,9 @@ object Movesets {
             AttackStyle.MIXED -> setOf(true, false)
         }
         val base = finalEvo.baseStats
+        val mechanics = data.game.mechanics
         val candidates = learnable(data, finalEvo)
-            .filter { NatureGrades.movePower(it) > 0 && it.effect !in NatureGrades.SKIPPED_EFFECTS && Gen3.isPhysical(it.type) in physicalSide }
+            .filter { NatureGrades.movePower(it) > 0 && it.effect !in NatureGrades.SKIPPED_EFFECTS && mechanics.isPhysical(it) in physicalSide }
             .mapNotNull { m ->
                 val src = sources(data, finalEvo, m.id, starter).filter { it.kind != SourceKind.EGG && it.position != null }
                 if (src.isEmpty()) return@mapNotNull null
@@ -241,7 +245,7 @@ object Movesets {
                     else -> 1.0
                 }
                 val stat = if (profile.style == AttackStyle.MIXED && base != null) {
-                    (if (Gen3.isPhysical(m.type)) base.atk else base.spa).toDouble() / maxOf(base.atk, base.spa)
+                    (if (mechanics.isPhysical(m)) base.atk else base.spa).toDouble() / maxOf(base.atk, base.spa)
                 } else {
                     1.0
                 }

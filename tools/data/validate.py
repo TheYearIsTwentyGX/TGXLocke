@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Validate the generated data in data/.
 
-    python3 tools/data/validate.py [--game leafgreen] [--no-pokemondb]
+    python3 tools/data/validate.py [--no-pokemondb] [--overlay-dir app/src/test/resources/fixtures]
+
+Every game under data/games is validated as the app loads it: a ROM hack is resolved over
+its base (tgxdata/overlay.py).
 
 1. Referential integrity: every species / move / item / ability / type / nature /
    location / area / trainer / requirement token referenced exists.
-2. Encounter slot rates sum to 100 for every method.
-3. Spot checks of well-known FRLG facts.
+2. Encounter slot rates sum to 100 for every (method, conditions) table.
+3. Spot checks of well-known facts, per game (SPOT_CHECKS).
 4. Cross-check a sample of FRLG learnsets against cached pokemondb.net pages
    (fetched by `fetch.py --pokemondb`), for both FireRed and LeafGreen;
    mismatches are reported, not fatal.
@@ -24,8 +27,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from tgxdata import hoenn_checks  # noqa: E402
 DATA = HERE.parent.parent / "data"
+
+from tgxdata import hoenn_checks  # noqa: E402
+from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
 
 errors = []
@@ -47,25 +52,37 @@ def load(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
 
-def validate_game(game):
-    g = load(f"games/{game}/game.json")
+def validate_game(game, resolver=None):
+    """One game as the app loads it: a ROM hack is resolved over its base through tgxdata/overlay.py."""
+    R = resolver or Resolver(DATA)
+    r = R.resolve(game)
+    g = r.game
     shared = g["shared_data"]
-    moves = {m["id"]: m for m in load(f"{shared}/moves.json")["moves"]}
-    abilities = {a["id"] for a in load(f"{shared}/abilities.json")["abilities"]}
-    types_doc = load(f"{shared}/types.json")
+
+    def f(logical, key, default=None):
+        doc = R.file(r, logical)
+        if doc is None:
+            check(default is not None, f"{game}: {logical} missing")
+            return default
+        return doc[key]
+
+    moves = {m["id"]: m for m in f("moves", "moves")}
+    # Abilities, natures and sets are optional (contract v2): Gen 1 and 2 have none.
+    abilities = {a["id"] for a in f("abilities", "abilities", [])}
+    types_doc = R.file(r, "types")
     types = {t["id"] for t in types_doc["types"]}
-    natures = {n["id"] for n in load(f"{shared}/natures.json")["natures"]}
-    machines = {m["item"]: m for m in load(f"{shared}/machines.json")["machines"]}
-    species = {s["id"]: s for s in load(f"games/{game}/species.json")["species"]}
-    learn = load(f"games/{game}/learnsets.json")["learnsets"]
-    locs = load(f"games/{game}/locations.json")["locations"]
-    enc = load(f"games/{game}/encounters.json")["encounters"]
-    special = load(f"games/{game}/special_encounters.json")["special_encounters"]
-    items = {i["id"]: i for i in load(f"games/{game}/items.json")["items"]}
-    placements = load(f"games/{game}/item_locations.json")["item_locations"]
-    trainers = {t["id"]: t for t in load(f"games/{game}/trainers.json")["trainers"]}
-    bosses = load(f"games/{game}/bosses.json")["bosses"]
-    tutors = load(f"games/{game}/tutors.json")["tutors"]
+    natures = {n["id"] for n in f("natures", "natures", [])}
+    machines = {m["item"]: m for m in f("machines", "machines", [])}
+    species = {s["id"]: s for s in f("species", "species")}
+    learn = f("learnsets", "learnsets")
+    locs = f("locations", "locations")
+    enc = f("encounters", "encounters")
+    special = f("special_encounters", "special_encounters", [])
+    items = {i["id"]: i for i in f("items", "items", [])}
+    placements = f("item_locations", "item_locations", [])
+    trainers = {t["id"]: t for t in f("trainers", "trainers")}
+    bosses = f("bosses", "bosses")
+    tutors = f("tutors", "tutors", [])
     loc_ids = {l["id"] for l in locs}
     area_ids = {a["id"] for l in locs for a in l["areas"]}
     area_loc = {a["id"]: l["id"] for l in locs for a in l["areas"]}
@@ -101,12 +118,15 @@ def validate_game(game):
         it(m["item"], f"machine {m['item']}")
     for m in moves.values():
         check(m["type"] in types, f"move {m['id']}: type")
-    check(len(types_doc["chart"]) == 17 and all(len(r) == 17 for r in types_doc["chart"].values()), "type chart is not 17x17")
+    n = len(types_doc["chart"])  # 15 (Gen 1), 17 (Gen 2-5), 18 (Gen 6+ or a Fairy hack)
+    check(n in (15, 17, 18) and all(len(row) == n for row in types_doc["chart"].values()), f"type chart is not square 15/17/18 ({n})")
+    check(set(types_doc["chart"]) <= types, "type chart rows are not all types")
     for fm in g["field_moves"].values():
         req_ok(fm["requires"], "field_moves")
 
     # ---- species & learnsets
-    check(len(species) == 386, f"expected 386 species, got {len(species)}")
+    if not r.is_hack:  # a hack inherits its base's counts but may add species
+        check(len(species) == g["counts"]["species"], f"expected {g['counts']['species']} species, got {len(species)}")
     for s in species.values():
         ctx = f"species {s['id']}"
         for t in s["types"]:
@@ -118,7 +138,7 @@ def validate_game(game):
             if "item" in e:
                 it(e["item"], ctx)
         for k in ("evolves_from", "family"):
-            if s[k]:
+            if s.get(k):
                 sp(s[k], ctx)
         for h in s["held_items"].values():
             it(h, ctx)
@@ -150,12 +170,16 @@ def validate_game(game):
         ctx = f"encounters {e['area']}/{e['variant']}"
         place(e["location"], e["area"], ctx)
         req_ok(e["requires"], ctx)
+        tables = Counter((m["method"], tuple(sorted(m.get("conditions", [])))) for m in e["methods"])
+        check(all(v == 1 for v in tables.values()), f"{ctx}: duplicate (method, conditions) tables")
         for m in e["methods"]:
             req_ok(m["requires"], ctx)
-            total = sum(s["rate"] for s in m["slots"])
-            check(total == 100, f"{ctx} {m['method']}: slot rates sum to {total}")
-            check(sum(s["rate"] for s in m["species"]) == 100, f"{ctx} {m['method']}: species rates != 100")
-            for s in m["slots"]:
+            table = "/".join([m["method"], *m.get("conditions", [])])  # rates sum to 100 per (method, conditions)
+            if "slots" in m:  # optional in v2: a hand-written hack table may give only the aggregated species
+                total = sum(s["rate"] for s in m["slots"])
+                check(total == 100, f"{ctx} {table}: slot rates sum to {total}")
+            check(sum(s["rate"] for s in m["species"]) == 100, f"{ctx} {table}: species rates != 100")
+            for s in m.get("slots", []) + m["species"]:
                 sp(s["species"], ctx)
                 check(s["min_level"] <= s["max_level"], f"{ctx}: level range")
 
@@ -210,7 +234,9 @@ def validate_game(game):
             for m in p["moves"]:
                 mv(m, ctx)
             check(1 <= len(p["moves"]) <= 4, f"{ctx}: {len(p['moves'])} moves")
-            check(p["ability"] in abilities and p["nature"] in natures, f"{ctx}: ability/nature")
+            # null where the generator cannot derive them (Gen 4 trainer PIDs) or the game has none
+            check(p.get("ability") is None or p["ability"] in abilities, f"{ctx}: ability")
+            check(p.get("nature") is None or p["nature"] in natures, f"{ctx}: nature")
             if "held_item" in p:
                 it(p["held_item"], ctx)
     for b in bosses:
@@ -221,6 +247,7 @@ def validate_game(game):
             if v["player_starter"]:
                 check(v["player_starter"] in g["starters"], ctx)
         check(b["level_cap"] == max(trainers[v["trainer"]]["max_level"] for v in b["variants"]), f"{ctx}: level cap")
+        check(b.get("enforced_level_cap") is None or b["enforced_level_cap"] >= 1, f"{ctx}: enforced level cap")
     for t in tutors:
         ctx = f"tutor {t['move']}"
         mv(t["move"], ctx)
@@ -228,9 +255,9 @@ def validate_game(game):
         req_ok(t["requires"], ctx)
         for s_ in t.get("species", []):
             sp(s_, ctx)
-    sets_path = DATA / shared / "sets.json"
-    if sets_path.exists():
-        for sid, sets in load(f"{shared}/sets.json")["species"].items():
+    sets_doc = R.file(r, "sets")
+    if sets_doc is not None:
+        for sid, sets in sets_doc["species"].items():
             sp(sid, f"sets {sid}")
             for s_ in sets:
                 ctx = f"sets {sid} {s_['format']} {s_['name']}"
@@ -245,11 +272,12 @@ def validate_game(game):
                     it(i, ctx)
                 check(all(a in abilities for a in s_["abilities"]), f"{ctx}: abilities")
                 check(all(n in natures for n in s_["natures"]), f"{ctx}: natures")
-    else:
+    elif g.get("generation", 3) == 3 and not r.is_hack:
         err(f"{shared}/sets.json missing")
 
     return dict(g=g, species=species, learn=learn, enc=enc, special=special, placements=placements,
-                trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs)
+                trainers=trainers, bosses=bosses, moves=moves, types=types_doc, tutors=tutors, locs=locs,
+                hack=[i for i, _ in r.layers[:-1]] if r.is_hack else None)
 
 
 # ------------------------------------------------------------------ spot checks
@@ -379,6 +407,14 @@ def spot_checks_firered(D):
     return c
 
 
+def _hoenn(game):
+    return lambda D: hoenn_checks.spot_checks(game, D, check, land_species, all_wild)
+
+
+SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered,
+               **{g: _hoenn(g) for g in ("ruby", "sapphire", "emerald")}}
+
+
 def validate_registry():
     """data/registry.json is hand-maintained: check its shape, and that every generated game is listed or at least valid."""
     reg = load("registry.json")
@@ -480,20 +516,21 @@ def pokemondb_crosscheck(D):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-pokemondb", action="store_true")
+    ap.add_argument("--overlay-dir", type=Path, help="also validate the games in this data root, resolved over data/ "
+                    "(e.g. app/src/test/resources/fixtures for the synthetic ROM hacks)")
     a = ap.parse_args()
     report = {}
-    spot = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered}
-    for game in GAME_ORDER + sorted(p.name for p in (DATA / "games").iterdir() if p.name not in GAME_ORDER):
-        if not (DATA / "games" / game / "game.json").exists():
-            continue
-        D = validate_game(game)
-        if game in spot:
-            facts = spot[game](D)
-        else:
-            facts = hoenn_checks.spot_checks(game, D, check, land_species, all_wild)
+    resolver = Resolver(*([a.overlay_dir] if a.overlay_dir else []), DATA)
+    games = resolver.games()
+    for game in [g for g in GAME_ORDER if g in games] + [g for g in games if g not in GAME_ORDER]:
+        D = validate_game(game, resolver)
+        facts = SPOT_CHECKS.get(game, lambda D: [])(D)
         report[game] = (D, facts)
         g = D["g"]
-        print(f"== {game}: " + ", ".join(f"{k}={v}" for k, v in g["counts"].items()))
+        if D["hack"]:
+            print(f"== {game}: ROM hack over {' > '.join(D['hack'])}, {len(D['species'])} species")
+        else:
+            print(f"== {game}: " + ", ".join(f"{k}={v}" for k, v in g.get("counts", {}).items()))
         for name, ok in facts:
             print(f"  [{'ok' if ok else 'FAIL'}] {name}")
     validate_registry()

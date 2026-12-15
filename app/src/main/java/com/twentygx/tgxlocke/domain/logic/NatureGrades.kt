@@ -27,9 +27,10 @@ enum class SpeedNeed { HIGH, SOME, LOW }
 /**
  * What a fully evolved Pokémon leans on, which is what a nature is graded against.
  *
- * Gen 3 splits physical and special by type, so [style] compares the best attacks the
- * species can learn in this game on each side (STAB and accuracy included), scaled by
- * Attack and Special Attack, rather than the two stats alone.
+ * [style] compares the best attacks the species can learn in this game on each side (STAB
+ * and accuracy included), scaled by Attack and Special Attack, rather than the two stats
+ * alone. The side is the game's split ([com.twentygx.tgxlocke.domain.model.Mechanics.categoryOf]):
+ * by type up to Gen 3, per move from Gen 4.
  */
 data class StatProfile(
     val species: Species,
@@ -135,8 +136,9 @@ object NatureGrades {
             .distinctBy { it.id }
         val attacks = learnable.filter { movePower(it) > 0 && it.effect !in SKIPPED_EFFECTS }
         fun score(m: Move) = movePower(m) * (if (m.type in species.types) 1.5 else 1.0) * accuracy(m)
-        val physical = attacks.filter { Gen3.isPhysical(it.type) }.maxByOrNull(::score)
-        val special = attacks.filter { !Gen3.isPhysical(it.type) }.maxByOrNull(::score)
+        val mechanics = data.game.mechanics
+        val physical = attacks.filter { mechanics.isPhysical(it) }.maxByOrNull(::score)
+        val special = attacks.filter { !mechanics.isPhysical(it) }.maxByOrNull(::score)
         val physPower = (physical?.let(::score) ?: 0.0) * (base?.atk ?: 0)
         val specPower = (special?.let(::score) ?: 0.0) * (base?.spa ?: 0)
         val heuristic = when {
@@ -162,7 +164,7 @@ object NatureGrades {
             bestPhysical = physical,
             bestSpecial = special,
             styleFromSets = fromSets != null,
-            splitNote = splitNote(species, style, attacks, ::score),
+            splitNote = splitNote(data, species, style, attacks, ::score),
         )
     }
 
@@ -172,12 +174,14 @@ object NatureGrades {
 
     /** One nature for any Pokémon, graded against each final evolution it can reach. */
     fun forSpecies(data: GameData, speciesId: String, nature: Nature): SpeciesNatureGrade? {
+        if (!data.game.mechanics.natures) return null
         val finals = finalEvolutions(data, speciesId).ifEmpty { return null }
         return SpeciesNatureGrade(nature, finals.map { grade(data, it, nature) })
     }
 
-    /** All 25 natures for a Pokémon, best first (ties keep alphabetical order). */
+    /** All 25 natures for a Pokémon, best first (ties keep alphabetical order); none before Gen 3. */
     fun ranked(data: GameData, speciesId: String): List<SpeciesNatureGrade> {
+        if (!data.game.mechanics.natures) return emptyList()
         val finals = finalEvolutions(data, speciesId).ifEmpty { return emptyList() }
         val graders = finals.map { f -> Triple(f, profile(data, f), sets(data, f)) }
         return Natures.all
@@ -185,9 +189,9 @@ object NatureGrades {
             .sortedWith(compareBy({ it.grade.ordinal }, { it.branches.sumOf { v -> v.grade.ordinal } }, { it.nature.name }))
     }
 
-    /** The Great natures for each final evolution [speciesId] can reach. */
+    /** The Great natures for each final evolution [speciesId] can reach; none before Gen 3. */
     fun bestNatures(data: GameData, speciesId: String): List<Pair<Species, List<Nature>>> =
-        finalEvolutions(data, speciesId).map { f ->
+        if (!data.game.mechanics.natures) emptyList() else finalEvolutions(data, speciesId).map { f ->
             val p = profile(data, f)
             val s = sets(data, f)
             f to Natures.all.map { grade(p, s, it) }.filter { it.grade == NatureGrade.GREAT }
@@ -226,18 +230,20 @@ object NatureGrades {
 
     internal fun accuracy(m: Move): Double = m.accuracy?.takeIf { it in 1..100 }?.let { it / 100.0 } ?: 1.0
 
-    private fun splitNote(species: Species, style: AttackStyle, attacks: List<Move>, score: (Move) -> Double): String? {
-        if (style == AttackStyle.MIXED) return null
+    /** Only where the split is by type: from Gen 4 a type has moves on both sides. */
+    private fun splitNote(data: GameData, species: Species, style: AttackStyle, attacks: List<Move>, score: (Move) -> Double): String? {
+        val mechanics = data.game.mechanics
+        if (style == AttackStyle.MIXED || mechanics.categorySplit != com.twentygx.tgxlocke.domain.model.CategorySplit.BY_TYPE) return null
         val wantPhysical = style == AttackStyle.PHYSICAL
-        val offSide = species.types.filter { Gen3.isPhysical(it) != wantPhysical }
+        val offSide = species.types.filter { com.twentygx.tgxlocke.domain.model.Mechanics.isPhysicalType(it) != wantPhysical }
         if (offSide.isEmpty()) return null
-        val onSide = attacks.filter { Gen3.isPhysical(it.type) == wantPhysical }.sortedByDescending(score)
+        val onSide = attacks.filter { mechanics.isPhysical(it) == wantPhysical }.sortedByDescending(score)
         val best = onSide.firstOrNull()?.let(score) ?: return null
         val types = onSide.filter { score(it) >= best * 0.7 }.map { it.type }.distinct().take(3)
         val side = if (wantPhysical) "physical" else "special"
         val off = if (wantPhysical) "special" else "physical"
         val verb = if (offSide.size > 1) "are" else "is"
-        return "${list(offSide.map { it.label })} $verb $off in Gen 3, so ${species.name}'s $side attacks are ${list(types.map { it.label })} moves."
+        return "${list(offSide.map { it.label })} $verb $off in Gen ${mechanics.generation}, so ${species.name}'s $side attacks are ${list(types.map { it.label })} moves."
     }
 
     private fun list(words: List<String>): String = when (words.size) {

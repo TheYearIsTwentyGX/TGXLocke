@@ -44,6 +44,8 @@ import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.WhereToFind
 import com.twentygx.tgxlocke.domain.model.Evolution
 import com.twentygx.tgxlocke.domain.model.GameData
+import com.twentygx.tgxlocke.domain.model.Mechanics
+import com.twentygx.tgxlocke.domain.model.StatModel
 import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.ui.RunState
@@ -115,9 +117,11 @@ fun SpeciesContent(
         }
 
         item { GroupHeading("Base stats") }
-        item { BaseStatsBlock(species) }
-        item { GroupHeading("Best natures") }
-        item { BestNaturesBlock(data, species) }
+        item { BaseStatsBlock(species, data.game.mechanics) }
+        if (data.game.mechanics.natures) {
+            item { GroupHeading("Best natures") }
+            item { BestNaturesBlock(data, species) }
+        }
         item { GroupHeading("Recommended moves") }
         item {
             val mon = slotKey?.let(run::encounter)?.takeIf { it.speciesId == speciesId }
@@ -232,7 +236,7 @@ private fun Identity(state: RunState, species: Species) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 species.types.forEach { TypeChip(it) }
             }
-            Column {
+            if (data.game.mechanics.abilities) Column {
                 species.abilities.forEach { id ->
                     Text(data.abilityName(id), style = MaterialTheme.typography.titleSmall)
                     data.abilityDescriptions[id]?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkMuted) }
@@ -278,8 +282,8 @@ private fun NextMovePanel(state: RunState, species: Species, level: Int, nextLev
 
 /**
  * The Great natures for the line's final form(s), each with its stat change, and why the
- * Gen 3 split matters when it does. Graded by [NatureGrades]: stats and FRLG moves, with
- * Smogon's ADV sets as a strong signal.
+ * by-type split matters when it does. Graded by [NatureGrades]: stats and this game's moves, with
+ * Smogon's sets as a strong signal. Shown only where the game has natures.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -310,7 +314,7 @@ private fun BestNaturesBlock(data: GameData, species: Species) {
 }
 
 @Composable
-internal fun BaseStatsBlock(species: Species) {
+internal fun BaseStatsBlock(species: Species, mechanics: Mechanics) {
     val c = Locke.colors
     val stats = species.baseStats
     Panel {
@@ -319,7 +323,13 @@ internal fun BaseStatsBlock(species: Species) {
             return@Panel
         }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            (listOf("HP" to stats.hp) + Stat.entries.map { it.short to it.of(stats) }).forEach { (label, v) ->
+            // Gen 1 has one Special stat: the contract sets spa and spd equal to it.
+            val rows = if (mechanics.statModel == StatModel.GEN1_SPECIAL) {
+                listOf("HP" to stats.hp, Stat.ATK.short to stats.atk, Stat.DEF.short to stats.def, "Spc" to stats.spa, Stat.SPE.short to stats.spe)
+            } else {
+                listOf("HP" to stats.hp) + Stat.entries.map { it.short to it.of(stats) }
+            }
+            rows.forEach { (label, v) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, Modifier.width(64.dp), style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
                     Text(
@@ -332,7 +342,7 @@ internal fun BaseStatsBlock(species: Species) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Total", Modifier.width(64.dp), style = MaterialTheme.typography.labelMedium, color = c.inkMuted)
-                Text(stats.total.toString(), style = MaterialTheme.typography.titleMedium.copy(fontFamily = ArchivoCondensed))
+                Text(rows.sumOf { it.second }.toString(), style = MaterialTheme.typography.titleMedium.copy(fontFamily = ArchivoCondensed))
             }
         }
     }
@@ -349,7 +359,7 @@ internal fun EvolutionRow(
 ) {
     val c = Locke.colors
     val nav = LocalReferenceNav.current
-    val blocker = evo?.let { EvolutionText.blocker(it, hasNationalDex) }
+    val blocker = evo?.let { EvolutionText.blocker(it, hasNationalDex, state.data.game) }
     Row(
         Modifier.rowClick { nav.species(other.id) }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

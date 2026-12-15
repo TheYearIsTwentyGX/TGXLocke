@@ -137,8 +137,8 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
         itemsIndexed(prep.mons) { index, mon -> BossMon(s, boss, mon, index, prep, onCalc = { calc = it }) }
         item {
             Text(
-                "Matchups use Gen 3 types, your Pokémon's known moves (or their own types when none are logged) and the boss's moves. " +
-                    "Speeds are estimates: base stats, level, nature, 15 IVs and no EVs for you, the trainer's own IVs for them, and your Thunder Badge. " +
+                "Matchups use the ${s.data.game.mechanics.typeChart.label} type chart, your Pokémon's known moves (or their own types when none are logged) and the boss's moves. " +
+                    speedNote(s.data) +
                     "A * means your Pokémon has no level logged, so the boss's level was used. Tap a damaging move to calculate it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.inkMuted,
@@ -237,6 +237,22 @@ private fun RankRow(t: MemberTotals, partySize: Int) {
     }
 }
 
+/** How speeds are estimated, in this game's terms: its IV or DV word, nature only where natures exist, its Speed badge. */
+private fun speedNote(data: com.twentygx.tgxlocke.domain.model.GameData): String {
+    val m = data.game.mechanics
+    val neutral = com.twentygx.tgxlocke.domain.logic.Spread.neutral(m).iv
+    val parts = listOfNotNull(
+        "base stats",
+        "level",
+        "nature".takeIf { m.natures },
+        "$neutral ${m.ivLabel} and no ${m.evLabel} for you",
+        "the trainer's own ${m.ivLabel} for them",
+    )
+    val badge = m.badgeBoosts[Stat.SPE]?.let { "your ${data.badgeName(it)}" }
+    val all = parts + listOfNotNull(badge)
+    return "Speeds are estimates: ${all.dropLast(1).joinToString(", ")}, and ${all.last()}. "
+}
+
 private fun multiplier(m: Double): String = when (m) {
     0.0 -> "0×"
     0.25 -> "¼×"
@@ -275,8 +291,8 @@ private fun BossMon(state: RunState, boss: Boss, prep: BossMonPrep, index: Int, 
             }
         }
         val extras = listOfNotNull(
-            p.ability?.let { "Ability: ${state.data.abilityName(it)}" },
-            p.heldItem?.let { "Holds ${state.data.itemName(it)}" },
+            p.ability?.takeIf { state.data.game.mechanics.abilities }?.let { "Ability: ${state.data.abilityName(it)}" },
+            p.heldItem?.takeIf { state.data.game.mechanics.heldItems }?.let { "Holds ${state.data.itemName(it)}" },
             prep.speed?.let { "Speed about $it" },
         )
         if (extras.isNotEmpty()) Text(extras.joinToString(". "), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)

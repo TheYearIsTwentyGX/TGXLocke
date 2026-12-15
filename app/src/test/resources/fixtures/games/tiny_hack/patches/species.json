@@ -45,7 +45,20 @@
    "evolutions": [],
    "evolves_from": null,
    "family": "tinymon",
-   "obtainable": true
+   "obtainable": true,
+   "base_exp": 120,
+   "ev_yield": {
+    "spa": 1
+   },
+   "gender_ratio_byte": 127,
+   "egg_cycles": 20,
+   "base_friendship": 70,
+   "safari_flee_rate": 0,
+   "held_items": {},
+   "sprites": {
+    "front": "shared/gen3/sprites/front/clefairy-bdd93a78.png",
+    "icon": "shared/gen3/sprites/icon/clefairy-ed5ee8f5.png"
+   }
   }
  }
 }

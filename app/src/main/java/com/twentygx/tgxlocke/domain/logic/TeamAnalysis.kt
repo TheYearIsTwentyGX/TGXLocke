@@ -34,7 +34,7 @@ data class Member(
 
 /** How strongly an attack type hits one Pokémon, abilities included. */
 object Matchups {
-    /** Abilities that change how a type hits: immunities and resistances. Gen 3 has no Fairy; Wonder Guard is left out. */
+    /** Abilities that change how a type hits: immunities and resistances (the Gen 3 set; Wonder Guard is left out). Ignored where the game has no abilities. */
     private val abilityImmunities = mapOf(
         "levitate" to PokemonType.GROUND,
         "flash_fire" to PokemonType.FIRE,
@@ -44,7 +44,7 @@ object Matchups {
     private val abilityHalves = mapOf("thick_fat" to setOf(PokemonType.FIRE, PokemonType.ICE))
 
     fun incoming(data: GameData, attack: PokemonType, defender: Member): Double {
-        val ability = defender.ability
+        val ability = defender.ability?.takeIf { data.game.mechanics.abilities }
         if (ability != null && abilityImmunities[ability] == attack) return 0.0
         val base = Gen3.effectiveness(data, attack, defender.species.types)
         return if (ability != null && attack in abilityHalves[ability].orEmpty()) base / 2 else base
