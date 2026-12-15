@@ -30,6 +30,7 @@ from tgxdata.world import World, camel_words, map_id  # noqa: E402
 from tgxdata.hoenn_build import build_hoenn  # noqa: E402
 from tgxdata.gen2_build import build_gen2  # noqa: E402
 from tgxdata.sprite_store import STORE as SPRITE_STORE, dedupe_sprites  # noqa: E402
+from tgxdata.hack_build import build_hacks, overlay_hacks  # noqa: E402
 
 REPO = HERE.parent.parent
 CACHE = HERE / ".cache"
@@ -735,7 +736,9 @@ def main():
     # Only this script's games, shared/gen3 and shared/gen2: other builders (build_platinum.py) own their folders.
     from tgxdata.hoenn_build import GAMES as HOENN_GAMES
     from tgxdata.gen2_build import GAMES as GEN2_GAMES
-    for d in [OUT / "games" / g for g in (*GAMES, *HOENN_GAMES, *GEN2_GAMES)] + [OUT / "shared" / "gen3", OUT / "shared" / "gen2"]:
+    from tgxdata.hack_build import HACKS
+    hack_games = [g for gid, cfg in HACKS.items() for g in (gid, *cfg["variants"])]
+    for d in [OUT / "games" / g for g in (*GAMES, *HOENN_GAMES, *GEN2_GAMES, *hack_games)] + [OUT / "shared" / "gen3", OUT / "shared" / "gen2"]:
         if d.exists():
             shutil.rmtree(d)
     p_lg = PokemonData(Decomp(root, "LEAFGREEN"))
@@ -764,8 +767,10 @@ def main():
     build_competitive_sets(lock, shared, builds["leafgreen"])
     build_hoenn(sys.modules[__name__], lock, shared["moves"], p_lg.machines())
     build_gen2(sys.modules[__name__], lock)
+    hacks = build_hacks(sys.modules[__name__], lock)  # whole games first; overlay_hacks turns them into patches
     before, after = dedupe_sprites(OUT, dump)
     print(f"sprites: {before} files across games -> {after} in the shared stores ({SPRITE_STORE}, shared/gen2/sprites)")
+    overlay_hacks(sys.modules[__name__], hacks)
 
 
 def build_competitive_sets(lock, shared, ref):

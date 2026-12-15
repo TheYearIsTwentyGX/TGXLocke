@@ -56,5 +56,25 @@
     "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen2.json",
     "sha256": "e1e99a5e9b0d9952dff5c15399f50186c974eb6c72be60d1eb90848c6075b551",
     "license": "MIT"
+  },
+  "emerald_imperium": {
+    "url": "https://github.com/iriv24/pokeemerald-expansion",
+    "branch": "release",
+    "commit": "2576d0f3f4c861c760f0c55198e37e6d7b91683e",
+    "tarball": "https://codeload.github.com/iriv24/pokeemerald-expansion/tar.gz/2576d0f3f4c861c760f0c55198e37e6d7b91683e",
+    "sha256": "7e165a8e7b8c608b432bc792390358fe490783cb028b7da6ebe958d5ffab1202",
+    "dir": "pokeemerald-expansion-2576d0f3f4c861c760f0c55198e37e6d7b91683e",
+    "license": null,
+    "note": "Emerald Imperium (iriv24), a pokeemerald-expansion fork. The release branch is the shipped build; release-lt is unreleased work. No licence: facts extraction with credit."
+  },
+  "inclement_emerald": {
+    "url": "https://github.com/BuffelSaft/pokeemerald",
+    "branch": "master",
+    "commit": "93e96730fb3c771f7f08f9623ae36f0643c52d3d",
+    "tarball": "https://codeload.github.com/BuffelSaft/pokeemerald/tar.gz/93e96730fb3c771f7f08f9623ae36f0643c52d3d",
+    "sha256": "dace9b88c12de86bc6cefd81bc287888e546a7772d3ede2c8a77d716c6c69d29",
+    "dir": "pokeemerald-93e96730fb3c771f7f08f9623ae36f0643c52d3d",
+    "license": null,
+    "note": "Inclement Emerald (BuffelSaft) v1.13 plus a README-only commit. Built on pokeemerald and an early RHH battle engine. No licence: facts extraction with credit."
   }
 }
