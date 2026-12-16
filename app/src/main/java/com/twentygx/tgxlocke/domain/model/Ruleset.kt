@@ -56,6 +56,8 @@ data class Ruleset(
     val fishingPerRod: Boolean = false,
     /** Count Poké Radar and dual-slot (GBA cartridge) tables as encounters. Off: those tables are left out. */
     val radarAndDualSlot: Boolean = false,
+    /** Count Pokémon that join by calling for help (SOS) and the Island Scan's daily species. Off: those tables are left out. */
+    val sosAndIslandScan: Boolean = false,
     val subAreas: SubAreaMode = SubAreaMode.ONE_ENCOUNTER,
     val encounterSuggestions: Boolean = true,
     val nicknameClause: Boolean = true,

@@ -9,6 +9,7 @@ import com.twentygx.tgxlocke.domain.logic.Party
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RouteEntry
 import com.twentygx.tgxlocke.domain.logic.RunEdits
+import com.twentygx.tgxlocke.domain.logic.WildTables
 import com.twentygx.tgxlocke.domain.model.Death
 import com.twentygx.tgxlocke.domain.model.DeathCause
 import com.twentygx.tgxlocke.domain.model.DupesMode
@@ -17,6 +18,7 @@ import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.Run
+import com.twentygx.tgxlocke.domain.model.WildEncounter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,6 +36,26 @@ class EncounterRulesTest {
         assertEquals(EncounterStatus.RECEIVED, starter.status)
         assertEquals(listOf(RouteBuilder.STARTER_KEY), run.team)
         assertEquals("charmander", run.starter)
+    }
+
+    @Test
+    fun `SOS and Island Scan tables count only when the ruleset opts in`() {
+        val grass = WildEncounter("pikipek", EncounterMethod.LAND, 20, 2)
+        val sos = WildEncounter("crabrawler", EncounterMethod("sos"), 100, 10)
+        val scan = WildEncounter("charmander", EncounterMethod("island_scan"), 100, 10, conditions = listOf("daily:monday"))
+        val radar = WildEncounter("bidoof", EncounterMethod.LAND, 100, 10, conditions = listOf("radar"))
+        val off = Ruleset.Nuzlocke
+        assertTrue(WildTables.counts(grass, off))
+        assertFalse(WildTables.counts(sos, off))
+        assertFalse(WildTables.counts(scan, off))
+        val on = off.copy(sosAndIslandScan = true)
+        assertTrue(WildTables.counts(sos, on))
+        assertTrue(WildTables.counts(scan, on))
+        // The two opt-ins are separate: SOS does not let the Poké Radar in.
+        assertFalse(WildTables.counts(radar, on))
+        assertTrue(WildTables.counts(radar, off.copy(radarAndDualSlot = true)))
+        // Games without SOS or Island Scan tables don't offer the switch.
+        assertFalse(WildTables.hasOptInMethods(data))
     }
 
     @Test

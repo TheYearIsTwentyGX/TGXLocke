@@ -25,7 +25,7 @@ import com.twentygx.tgxlocke.ui.theme.LockeShapes
  * toggle relabels the ruleset (it stays "Nuzlocke" only while it matches Nuzlocke).
  */
 @Composable
-fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier, offerRadarAndDualSlot: Boolean = false) {
+fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier, offerRadarAndDualSlot: Boolean = false, offerSosAndIslandScan: Boolean = false) {
     fun edit(t: Ruleset.() -> Ruleset) = onChange(ruleset.edit(t))
     Column(modifier) {
         ChoiceRow(
@@ -52,6 +52,12 @@ fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modif
             ToggleRow(
                 "Poké Radar and dual-slot encounters", ruleset.radarAndDualSlot, { edit { copy(radarAndDualSlot = it) } },
                 detail = "On: species from the Poké Radar and from a Game Boy Advance game in the DS count as a place's encounter.",
+            )
+        }
+        if (offerSosAndIslandScan) {
+            ToggleRow(
+                "SOS and Island Scan encounters", ruleset.sosAndIslandScan, { edit { copy(sosAndIslandScan = it) } },
+                detail = "On: allies called in battle and the Island Scan's species of the day count as a place's encounter.",
             )
         }
         ChoiceRow(

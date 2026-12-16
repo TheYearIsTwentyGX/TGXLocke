@@ -34,6 +34,7 @@ import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RunCodec
 import com.twentygx.tgxlocke.domain.logic.RunEdits
+import com.twentygx.tgxlocke.domain.logic.WildTables
 import com.twentygx.tgxlocke.domain.model.SubAreaMode
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.components.ActionRow
@@ -177,6 +178,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             run.ruleset,
             onChange = { rs -> vm.apply { r, now -> RunEdits.setRuleset(r, rs, now) } },
             offerRadarAndDualSlot = s.data.game.mechanics.hasOptInConditions,
+            offerSosAndIslandScan = WildTables.hasOptInMethods(s.data),
         )
 
         if (run.hiddenLocationIds.isNotEmpty()) {

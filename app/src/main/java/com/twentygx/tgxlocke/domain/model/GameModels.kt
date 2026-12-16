@@ -218,6 +218,9 @@ value class EncounterMethod(val id: String) {
     /** A fishing rod: the "one encounter per rod" rule gives each its own slot. */
     val isRod: Boolean get() = known?.rod == true
 
+    /** Calling for help (SOS) or the Island Scan: a run counts them only when [Ruleset.sosAndIslandScan] opts in. */
+    val isOptIn: Boolean get() = id == "sos" || id == "island_scan"
+
     private class Known(val label: String, val order: Int, val rod: Boolean = false)
 
     companion object {
@@ -238,6 +241,9 @@ value class EncounterMethod(val id: String) {
             "dust_cloud" to "Dust cloud", "shadows" to "Flying shadows", "honey_tree" to "Honey tree", "horde" to "Horde",
             // X and Y's ambushes: a Pokémon drops, rustles or pops out.
             "ceiling" to "From the ceiling", "rustling_bush" to "Rustling bush", "dirt" to "Dirt pile", "sky" to "From the sky", "trash_can" to "Trash can",
+            // Sun and Moon's one rod, and the ambushes of Alola: a tree shakes, sand swirls, water splashes, a berry pile is shaken.
+            "fishing_rod" to "Fishing Rod", "rustling_tree" to "Rustling tree", "sand_cloud" to "Sand cloud", "water_splashes" to "Water splashes",
+            "berry_pile" to "Berry pile", "chase" to "Fleeing Pokémon",
             "sos" to "SOS call", "island_scan" to "Island Scan", "overworld" to "Overworld", "symbol" to "Symbol encounter",
             "wanderer" to "Wanderer", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",

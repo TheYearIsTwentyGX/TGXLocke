@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.twentygx.tgxlocke.domain.logic.WildTables
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.PlayerCharacter
@@ -127,7 +128,8 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                 Text(if (showRules) "Hide the rules" else "Adjust the rules", color = c.leaf)
             }
             AnimatedVisibility(showRules) {
-                RulesetEditor(ruleset, onChange = { ruleset = it }, offerRadarAndDualSlot = data?.game?.mechanics?.hasOptInConditions == true)
+                RulesetEditor(ruleset, onChange = { ruleset = it }, offerRadarAndDualSlot = data?.game?.mechanics?.hasOptInConditions == true,
+                    offerSosAndIslandScan = data?.let(WildTables::hasOptInMethods) == true)
             }
         }
         Button(

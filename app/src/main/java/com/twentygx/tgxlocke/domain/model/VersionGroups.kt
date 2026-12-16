@@ -52,8 +52,12 @@ object VersionGroups {
         group("omega_ruby_alpha_sapphire", 6, "omega_ruby", "alpha_sapphire") {
             copy(encounterConditions = setOf("horde", "dexnav"), breeding = Breeding("route_117", "the Route 117 Day Care"))
         },
-        group("sun_moon", 7, "sun", "moon") { copy(encounterConditions = setOf("time", "sos", "weather")) },
-        group("ultra_sun_ultra_moon", 7, "ultra_sun", "ultra_moon") { copy(encounterConditions = setOf("time", "sos", "weather")) },
+        group("sun_moon", 7, "sun", "moon") {
+            copy(encounterConditions = setOf("time", "sos", "weather"), breeding = Breeding("paniola_ranch", "the Paniola Ranch Pokémon Nursery"))
+        },
+        group("ultra_sun_ultra_moon", 7, "ultra_sun", "ultra_moon") {
+            copy(encounterConditions = setOf("time", "sos", "weather"), breeding = Breeding("paniola_ranch", "the Paniola Ranch Pokémon Nursery"))
+        },
         group("lets_go", 7, "lets_go_pikachu", "lets_go_eevee") { copy(abilities = false, heldItems = false, encounterConditions = setOf("overworld")) },
         group("sword_shield", 8, "sword", "shield") { copy(encounterConditions = setOf("weather", "overworld", "max_raid")) },
         group("brilliant_diamond_shining_pearl", 8, "brilliant_diamond", "shining_pearl") { copy(encounterConditions = setOf("time", "swarm", "radar")) },
