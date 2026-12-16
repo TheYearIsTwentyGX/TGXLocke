@@ -93,6 +93,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `version_group` | string? | v2. PokeAPI's version-group name with underscores: `firered_leafgreen`, `ruby_sapphire`, `platinum`. Omitted in the Gen 3 files, where the game id picks it. It chooses the game's default mechanics. |
 | `mechanics{}` | object? | v2. Overrides of the version group's mechanics, all optional: `stat_model` (`gen1_special`, `gen2_dv`, `modern`), `abilities`, `natures`, `genders`, `held_items` (bool), `category_split` (`by_type`, `per_move`), `type_chart` (`gen1`, `gen2_5`, `gen6_plus`), `damage_formula` (`gen1` … `gen6_plus`), `crit_multiplier`, `max_ev`, `badge_boosts` (stat id → badge id, replaces the map), `encounter_conditions[]`, `smogon_gen`, `breeding{location, label, requires[]}` |
 | `hack{}` | object? | v2. ROM hacks only: `{base, version?, url?, credits?, mode?}`. The file is then a merge patch over the base's `game.json` (`docs/multi-gen.md`). `mode: true` marks an overlay that is one of the original game's own modes, not a hack (Black 2's Challenge Mode): the picker lists it with its generation. |
+| `rule_hints[]` | string? | v2. Advice for choosing rules in this game, in plain sentences (X and Y's Exp. Share). Shown beside the ruleset, never enforced. |
 | `patches{}` | map? | v2. ROM hacks only: logical file name (`species`, `types`, …) → patch file path in this folder |
 
 ## registry.json
@@ -553,6 +554,26 @@ The four Gen 5 games (`black`, `white`, `black_2`, `white_2`, nuzlocke.app keys 
 - **Checks.** `tgxdata/gen5_checks.py` (about 35 per game), and pokemondb.net's `/moves/5` pages for 45 species per tab (Black/White and Black 2/White 2): all identical. `BlackWhiteTest` covers the rules, a run per starter and player, rivals and Striaton by starter, caps in both modes, seasons and phenomena, Hidden Abilities, grottoes, exclusives, the Gen 5 damage formula and the nzsav keys.
 
 **Not modelled:** trainers other than the bosses; items other than HMs, the Super Rod and the key items that gate specials; tutors (B2W2's shard tutors); Black City, White Forest, the Pokémon World Tournament beyond its story battles, Join Avenue, Funfest Missions, mass outbreaks, the Dream World and Unova Link (Key System); BW's other Fossils (Twist Mountain, after the National Dex); Easy Mode; trainer Pokémon natures (not stored in the trainer data).
+
+## X, Y, Omega Ruby and Alpha Sapphire
+
+The Gen 6 games (`x`, `y`, `omega_ruby`, `alpha_sapphire`, nuzlocke.app keys `x`, `y`, `or`, `as`). `tools/data/tgxdata/gen6.py` fetches and pins the sources, `gen6_curated.py` holds places in story order and their gates, bosses, HM and key-item places, specials' gates and the rule hints, and `build_gen6.py` writes `data/games/<id>`, `data/shared/x_y` and `data/shared/omega_ruby_alpha_sapphire` (moves, abilities, natures, the Gen 6 chart, the TMs and HMs, which differ between the pairs, and Smogon's XY sets) and `data/shared/gen6` (the sprites of species 650–721; 1–649 reuse Gen 5's).
+
+| Source | Used for |
+|---|---|
+| PokeAPI api-data (pinned) | Species, moves, abilities, items, TMs and learnsets, rewound to Generation VI; gifts and statics; X and Y's wild tables, and in Omega Ruby and Alpha Sapphire the hordes, the Mirage spots and a check on Bulbapedia's tables |
+| Bulbapedia (CC BY-NC-SA; facts only; pages pinned by revision and sha256) | Each place's wild table (X and Y: the check on PokeAPI's, 55 of 57 places agree; Omega Ruby and Alpha Sapphire: the tables), the bosses' parties, in-game trades, gates |
+| domtronn/nuzlocke.data (`leagues`) | Which battles are bosses, their order and nzsav ids; the second source for every team (all 119 variants match a Bulbapedia party; where moves differ, Bulbapedia's are used) |
+| PokeAPI/sprites (pinned) | Fronts and box icons of species 650–721 |
+| pkmn/smogon (`data/sets/gen6.json`, pinned) | Recommended sets |
+
+- **Rules.** Gen 6 damage, per-move split, Gen 6 chart with Fairy, crits 1.5×, EVs to 252. HMs need the HM and their badge. Rock Smash is TM94 in X and Y.
+- **Encounters.** `land`, `tall_grass`, `swamp`, `snow`, the three flower beds, `rough_terrain`, `horde`, `surf`, the three rods, `rock_smash`, and X and Y's ambushes (`ceiling`, `rustling_bush`, `dirt`, `sky`, `trash_can`); Omega Ruby and Alpha Sapphire add `sand` (Go-Goggles) and `seaweed` (Dive). Tables whose rates do not sum to 100 are scaled and marked approximate. DexNav-only species are in place notes.
+- **Specials.** Starters and the Kanto starter gift, Lucario, Lapras, the fossils, Snorlax, the cover legendary, Zygarde, Mewtwo, the roaming bird (by starter), trades, the Friend Safari (an approximate static); in Hoenn the other regions' starters, the eggs, the Eon Pokémon, Beldum, Castform, the Mirage spot legendaries and Rayquaza and Deoxys.
+- **Status.** X and Y are `complete`; Omega Ruby and Alpha Sapphire are `preview`, because their wild tables have one full source.
+- **Checks.** `tgxdata/gen6_checks.py` and pokemondb.net's `/moves/6` pages for 40 species per tab: all identical. `Gen6GameTest` covers the rules, the chart, crits, a run per starter and player, hordes in the picker and in lockout, the rivals, the caps in badge order, gates and the nzsav keys.
+
+**Not modelled:** trainers other than the bosses; items other than HMs, rods and the key items that gate specials; tutors; the Battle Maison, Kiloude's rematches, soaring in the sky and the DexNav's chain bonuses.
 
 ## Changes from v1
 
