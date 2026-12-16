@@ -984,7 +984,9 @@ class Build:
 
     def build_item_locations(self):
         lreq = {l["id"]: l["requires"] for l in self.locations_out}
-        base = self.rec("item_locations")
+        # Redux moves items and TMs around, and the docs do not list the placements the ROM's field data gives Black 2, so only
+        # the curated ones (the HMs and key items) carry over; the docs' TMs and evolution items are added below.
+        base = [x for x in self.rec("item_locations") if "pokebw2" not in x.get("source", {})]
         out = [OrderedDict(x) for x in base if x["item"] != "super_rod" and x["item"] in self.item_ids]
         gym_badge = {b["boss"]: b["id"] for b in self.base_game["badges"]}
         for tm, old, new, where, changed, line in self.tm_rows:
@@ -1059,7 +1061,10 @@ class Build:
         self.doc("special_encounters", OrderedDict(special_encounters=self.special_out))
         self.doc("items", OrderedDict(items=self.items))
         self.doc("item_locations", OrderedDict(item_locations=self.item_locations))
-        self.doc("tutors", self.keep_header("tutors"))
+        tutors = self.keep_header("tutors")
+        for t in tutors["tutors"]:
+            t["move"] = self.remap(t["move"])
+        self.doc("tutors", tutors)
 
     def game_json(self, counts):
         src = self.lock["bbvw2_redux"]

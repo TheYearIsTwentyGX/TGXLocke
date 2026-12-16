@@ -284,19 +284,14 @@ def smogon(offline=True):
     return json.loads(data)
 
 
-BLACK_FIELD = ["files/a/0/1/2", "files/a/1/2/5", "files/a/0/5/7", "files/a/0/0/2"]
-
-
 def fetch_field(verbose=True):
-    """Caches the field sources (Black 2 and White 2's zones, events and scripts; Black's zone, event, script and text archives)."""
+    """Caches the field sources (Black 2 and White 2's zones, events, scripts and shops)."""
     r = PinnedRepo(lock()["pokebw2"]["repo"], lock()["pokebw2"]["commit"], rate=12.0)
     r.get_many(bw2_field_paths(r))
     scripts = bw2_script_paths(r)
     n = r.get_many(scripts)
-    b = PinnedRepo(lock()["pokeblack"]["repo"], lock()["pokeblack"]["commit"], rate=4.0)
-    b.get_many(BLACK_FIELD, missing_ok=False)
     if verbose:
-        print(f"pokebw2 field: {len(scripts)} script files ({n} fetched); pokeblack: {len(BLACK_FIELD)} archives", file=sys.stderr)
+        print(f"pokebw2 field: {len(scripts)} script files ({n} fetched)", file=sys.stderr)
 
 
 def fetch(verbose=True):

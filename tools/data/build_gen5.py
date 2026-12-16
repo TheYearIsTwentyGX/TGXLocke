@@ -245,7 +245,7 @@ class Gen5:
                 pocket = "tm_case"
             elif d.get("battle_pocket") and "BATTLE_POCKET_BALLS" in d.get("battle_pocket", []):
                 pocket = "poke_balls"
-            rec = OrderedDict(id=iid, num=n, name=d["name"], price=d.get("price", 0), pocket=pocket,
+            rec = OrderedDict(id=iid, num=n, name=d["name"], price=d.get("price", 0) * 10, pocket=pocket,  # the ROM keeps a tenth of the price
                               key_item=bool(d.get("important")), description=text(d.get("description")))
             if iid in C.KEY_ITEM_UNLOCKS:
                 rec["unlocks"] = C.KEY_ITEM_UNLOCKS[iid]
@@ -1009,16 +1009,18 @@ class Gen5:
             (k, rom), = hits[0]
             members = [self.nz_member(vg, p) for p in party]
             rom_by = defaultdict(list)
-            for m in rom["party"]:
-                rom_by[self.species_id(m["species"])].append(m)
+            for m, pid in zip(rom["party"], self.b2_pids(vg, k, rom)):
+                rom_by[self.species_id(m["species"])].append((m, pid))
             for m in members:
-                r = rom_by[m["species"]].pop(0)
+                r, pid = rom_by[m["species"]].pop(0)
+                # The personality value is drawn from the record's own level, before Challenge Mode raises it.
+                m["nature"] = F.nature_of(pid, self.natures_by_num)
                 offsets.setdefault(b["id"], set()).add(m["level"] - r["level"])
                 m["iv"] = r.get("difficulty", 0) * 31 // 255
                 ab = self.slot_ability(vg, m["species"], r.get("ability", 0))
                 if ab:
                     m["ability"] = ab
-                m["gender"] = self.gender(vg, m["species"], r.get("gender", 0))
+                m["gender"] = F.gender_of(pid, self.species[vg][self.species_num[m["species"]] - 1]["gender_ratio_byte"])
                 item = self.item(r.get("item"))
                 if item:
                     m["held_item"] = item
@@ -1110,7 +1112,12 @@ class Gen5:
             rec["source"] = source
             out.append(rec)
 
+        placed_balls = set()
         for zone, label, item, qty in f.balls():
+            # A ball's script label names it; the same label in two zones of one place (Route 4's TM28) is one ball.
+            if (place(zone), label) in placed_balls:
+                continue
+            placed_balls.add((place(zone), label))
             add(item, qty, "item_ball", zone, {"pokebw2": f"res/field/events/{zone}.json {label}"})
         for zone, label, item, qty, xy in f.hidden_items():
             add(item, qty, "hidden", zone, {"pokebw2": f"res/field/events/{zone}.json {label}"}, **({"coords": xy} if xy else {}))
@@ -1281,7 +1288,7 @@ class Gen5:
                         sources=[
                             {"id": "pokebw2", "url": src["pokebw2"]["url"], "commit": src["pokebw2"]["commit"],
                              "role": "Black 2 and White 2's ROM data: species (and Black and White's species records), moves, abilities, items, "
-                                     "B2W2 learnsets, trainers, Hidden Grottoes, trades, sprites"},
+                                     "B2W2 learnsets, every trainer (and its natures), item balls, hidden items, gifts, Poké Marts, Hidden Grottoes, trades, sprites"},
                             {"id": "pokeapi", "url": src["pokeapi"]["url"], "commit": src["pokeapi"]["commit"],
                              "role": "wild tables (methods, seasons, versions), gifts, statics and trades; Black and White's learnsets; the TM list"},
                             {"id": "pokeblack", "url": src["pokeblack"]["url"], "commit": src["pokeblack"]["commit"],
@@ -1290,7 +1297,8 @@ class Gen5:
                              "role": "which battles are bosses, their order and nuzlocke.app ids; Challenge Mode levels; second source"},
                             {"id": "smogon_sets", "url": src["smogon_sets_gen5"]["url"], "commit": src["smogon_sets_gen5"]["commit"],
                              "role": "recommended sets (data/sets/gen5.json)"},
-                            {"id": "bulbapedia", "url": "https://bulbapedia.bulbagarden.net", "role": "facts for gates and spot checks (CC BY-NC-SA; cited, not copied)"},
+                            {"id": "bulbapedia", "url": "https://bulbapedia.bulbagarden.net", "role": "facts for gates and spot checks; the move tutors' lists and shard prices "
+                                                                                      "(CC BY-NC-SA; cited, not copied)"},
                         ])
         return g
 
@@ -1361,12 +1369,16 @@ NAMES_MOVES = {}
 GAME_NOTES = {
     "black_white": ("Seasons change every month; where a table differs by season it is given four times, one per season. "
                     "Rustling grass, dust clouds, rippling water and flying shadows are phenomena: their own tables, from spots that appear at random. "
-                    "Fishing needs the Super Rod, which Looker gives after Ghetsis. Trainers: the bosses only. "
+                    "Fishing needs the Super Rod, which Looker gives after Ghetsis. TMs are reusable. Trainers: the bosses only; item placements: the HMs, "
+                    "the Super Rod and the key items that gate specials (Black's zone headers do not name the overworld routes, so its maps' trainers and items are not placed). "
+                    "The move tutors are modelled. "
                     "Black City and White Forest's residents depend on Entralink and are not modelled."),
     "black_2_white_2": ("Seasons change every month; where a table differs by season it is given four times, one per season. "
                         "Rustling grass, dust clouds, rippling water and flying shadows are phenomena: their own tables, from spots that appear at random. "
                         "Hidden Grottoes are special encounters, one per grotto. Fishing needs the Super Rod, which Cedric Juniper gives after the Hall of Fame. "
-                        "Trainers: the bosses only. Mass outbreaks, the Pokémon World Tournament's other battles, Join Avenue and the Funfest Missions are not modelled."),
+                        "TMs are reusable. Every trainer a map places is listed with its party and natures; every item ball, hidden item, gift and Poké Mart of the ROM's field data is "
+                        "placed (hidden items give their map coordinates; a badge mart's stock grows with your badges). Mass outbreaks, the Pokémon World Tournament's other battles, "
+                        "Join Avenue and the Funfest Missions are not modelled."),
 }
 
 

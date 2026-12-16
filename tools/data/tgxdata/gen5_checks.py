@@ -190,4 +190,66 @@ def spot_checks(game, D, check):
     fact("HM03 Surf is given in-story, behind a badge", any(p["item"] == "hm03" and any(r.startswith("badge:") for r in p["requires"]) for p in pl))
     locs = {l["id"]: l for l in D["locs"]}
     fact("Victory Road needs all eight badges", f"badge:{badges[-1]}" in locs["victory_road"]["requires"])
+
+    # Move tutors (Bulbapedia, "Move Tutor", Generation V).
+    tutors = D["tutors"]
+    by_place = lambda place: [t for t in tutors if t["location"] == place]  # noqa: E731
+    fact("Draco Meteor is a free tutor move in Opelucid City",
+         any(t["move"] == "draco_meteor" and t["location"] == "opelucid_city" and "cost" not in t for t in tutors))
+    fact("Relic Song and Secret Sword need an event Pokémon",
+         all("flag:event" in t["requires"] for t in tutors if t["move"] in ("relic_song", "secret_sword")))
+    if bw:
+        fact("Black and White have nine free tutor moves and no shard tutors: three pledges, three starter finishers, Draco Meteor, Relic Song, Secret Sword",
+             len(tutors) == 9 and not any("cost" in t for t in tutors)
+             and {t["move"] for t in by_place("route_13")} == {"frenzy_plant", "blast_burn", "hydro_cannon"}
+             and {t["move"] for t in by_place("driftveil_city")} == {"grass_pledge", "fire_pledge", "water_pledge"})
+    elif not challenge:
+        fact("Shard tutors: Driftveil 15 moves for Red Shards, Lentimas 17 for Blue, Humilau 13 for Yellow, Nacrene 15 for Green",
+             {p: (len([t for t in by_place(p) if "cost" in t]), {next(iter(t["cost"]["shards"])) for t in by_place(p) if "cost" in t})
+              for p in ("driftveil_city", "lentimas_town", "humilau_city", "nacrene_city")}
+             == {"driftveil_city": (15, {"red"}), "lentimas_town": (17, {"blue"}), "humilau_city": (13, {"yellow"}),
+                 "nacrene_city": (15, {"green"})})
+        fact("Shard prices: Covet 2 Red Shards, Heat Wave 10 Yellow, Sleep Talk 12 Green, Dark Pulse 10 Blue",
+             {(t["location"], t["move"]): t["cost"]["shards"] for t in tutors if "cost" in t and (t["location"], t["move"]) in {
+                 ("driftveil_city", "covet"), ("humilau_city", "heat_wave"), ("nacrene_city", "sleep_talk"), ("lentimas_town", "dark_pulse")}}
+             == {("driftveil_city", "covet"): {"red": 2}, ("humilau_city", "heat_wave"): {"yellow": 10},
+                 ("nacrene_city", "sleep_talk"): {"green": 12}, ("lentimas_town", "dark_pulse"): {"blue": 10}})
+        fact("The Pokémon World Tournament's tutor teaches the pledge moves and the three starter finishers for free",
+             {t["move"] for t in by_place("pokemon_world_tournament")} == {"grass_pledge", "fire_pledge", "water_pledge", "frenzy_plant", "blast_burn", "hydro_cannon"})
+        field_b2(game, D, fact, locs)
     return c
+
+
+def field_b2(game, D, fact, locs):
+    """Black 2 and White 2's trainers and item placements, from pokebw2's field data and Bulbapedia's route and city pages."""
+    P, T = D["placements"], D["trainers"]
+    at = lambda place, method, item: [p for p in P if p["location"] == place and p["method"] == method and p["item"] == item]  # noqa: E731
+    fact("Route 1: a hidden Ultra Ball and Protein, and Full Restore and Prism Scale lying about (Bulbapedia, Route 1)",
+         at("route_1", "hidden", "ultra_ball") and at("route_1", "hidden", "protein")
+         and at("route_1", "item_ball", "full_restore") and at("route_1", "item_ball", "prism_scale"))
+    fact("Route 2: Calcium, Full Heal and Repeat Ball lying about, a hidden PP Max, and the Dawn Stone a Lady gives (Bulbapedia, Route 2)",
+         all(at("route_2", "item_ball", i) for i in ("calcium", "full_heal", "repeat_ball")) and at("route_2", "hidden", "pp_max")
+         and at("route_2", "gift", "dawn_stone"))
+    fact("Hidden items carry their map coordinates", all(len(p["coords"]) == 2 for p in P if p["method"] == "hidden" and "coords" in p)
+         and sum(p["method"] == "hidden" for p in P) > 150)
+    fact("Nimbasa's TM shop sells TM16, TM73 and TM74 at $10,000 or $30,000 (Bulbapedia, Nimbasa City)",
+         {(p["item"], p["price"]) for p in P if p["method"] == "mart" and p["location"] == "nimbasa_city" and p["item"] in ("tm16", "tm73", "tm74")}
+         == {("tm16", 30000), ("tm73", 10000), ("tm74", 10000)})
+    fact("Shopping Mall Nine is a place of its own and sells TM15 and TM68 at $90,000 (Bulbapedia, Shopping Mall Nine)",
+         "shopping_mall_nine" in locs and {(p["item"], p["price"]) for p in P if p["method"] == "mart" and p["location"] == "shopping_mall_nine"
+                                           and p["item"] in ("tm15", "tm68")} == {("tm15", 90000), ("tm68", 90000)})
+    fact("Driftveil's Poké Mart sells Hyper Potions at $1,200 and its vendors Energy Root and Revival Herb (Bulbapedia, Driftveil City)",
+         {(p["item"], p["price"]) for p in P if p["method"] == "mart" and p["location"] == "driftveil_city"
+          and p["item"] in ("hyper_potion", "energy_root", "revival_herb")} == {("hyper_potion", 1200), ("energy_root", 800), ("revival_herb", 2800)})
+    fact("Black City is Black 2's and White Forest White 2's",
+         ("black_city" in locs) == (game == "black_2") and ("white_forest" in locs) == (game == "white_2"))
+    fact("The Lunar Wing is in the Strange House (its script is the house's)", at("strange_house", "gift", "lunar_wing"))
+    fact("Fisherman Andrew on Route 4 has a Psyduck and a Basculin at Lv16 (pokebw2, fisherman_andrew.json)",
+         [(m["species"], m["level"]) for m in T["fisherman_andrew"]["party"]] == [("psyduck", 16), ("basculin", 16)]
+         and T["fisherman_andrew"]["location"] == "route_4" and not T["fisherman_andrew"]["is_boss"])
+    fact("Every placed trainer has natures, and the personality bug is reproduced: Grimsley's Scrafty, Krookodile and Bisharp come out female "
+         "(the decompilation's own comment)",
+         all(m["nature"] for t in T.values() if "pokebw2" in t["source"] for m in t["party"])
+         and [m["gender"] for m in T["elite_four_grimsley"]["party"]] == ["female"] * 4)
+    fact("More than 450 plain trainers, each at a place of the game", sum(not t["is_boss"] for t in T.values()) > 450
+         and all(t["location"] in locs for t in T.values()))

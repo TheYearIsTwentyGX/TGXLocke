@@ -93,6 +93,7 @@ class Gen5ScreenshotTest {
     private fun route(dark: Boolean) = shoot("gen5-route-black-2", "black_2", dark) { RouteTab(it, vm, PaddingValues(), actions) }
     private fun bosses(dark: Boolean) = shoot("gen5-bosses-black-2-challenge", "black_2_challenge", dark) { BossesTab(it, PaddingValues(), actions) }
     private fun route6(dark: Boolean) = shoot("gen5-location-route-6", "black", dark) { LocationContent(it, "route_6", {}, noop) }
+    private fun cave(dark: Boolean) = shoot("gen5-location-wellspring-cave-black-2", "black_2", dark) { LocationContent(it, "wellspring_cave", {}, noop) }
     private fun snivy(dark: Boolean) = shoot("gen5-species-snivy", "black", dark) { SpeciesContent(it, "snivy", null, {}, noop) }
 
     @Test fun routeLight() = route(false)
@@ -101,6 +102,8 @@ class Gen5ScreenshotTest {
     @Test fun bossesDark() = bosses(true)
     @Test fun route6Light() = route6(false)
     @Test fun route6Dark() = route6(true)
+    @Test fun caveLight() = cave(false)
+    @Test fun caveDark() = cave(true)
     @Test fun snivyLight() = snivy(false)
     @Test fun snivyDark() = snivy(true)
 }

@@ -5,26 +5,17 @@ an events file (its NPCs, with trainers and item balls named by their scripts, a
 spots) and a script file (gifts and shops). The ROM's own tables say what a ball holds
 (``global_item_ball.s``, ``global_hidden_item.s``) and what each Poké Mart sells (``shops.json``).
 
-Black and White (pokeblack's archives): the same record layouts, read straight from the cartridge's
-files. ``a/0/1/2`` holds the zone headers, ``a/1/2/5`` the zones' events, ``a/0/5/7`` the scripts, and
-``a/0/0/2`` the text (place, class and trainer names). A ball's item comes from the script archive's
-item-ball entry, which is parsed with the command numbers Black 2's decompilation documents
-(``tools/script/field_commands.json``) after checking that Black uses the same ones.
-
 Trainer natures (Black 2 and White 2): ``TrainerUtil_LoadParty`` in ``src/pml/pml_trainer_tool.c``
 seeds a 64-bit linear congruential generator (``MATH_Rand32``, in ``lib/nitro/include/nitro/math.h``)
 with ``difficulty + level + species + trainerId``, steps it ``trainerClass`` times for a 16-bit value
 ``r``, and builds the personality value ``(r << 8) + pidBase``. ``pidBase`` is 0x78 for a female
 trainer class and 0x88 for a male one, then changed by a Pokémon that asks for a sex or an ability
 (and, by a bug the decompilation documents and keeps, never reset for the next Pokémon). The nature is
-``(pid >> 8) % 25`` (``TrainerUtil_SetupPkm``). Black and White's decompilation does not cover this
-routine yet; its trainer archives have the same record layout, so the same inputs are used there and
-the data says so. Standard library only.
+``(pid >> 8) % 25`` (``TrainerUtil_SetupPkm``). Black and White have no decompilation of this routine
+and no table of their trainer classes' sexes, so their trainers' natures stay null. Standard library only.
 """
 
-import json
 import re
-import struct
 from collections import OrderedDict
 
 # ------------------------------------------------------------------ natures
@@ -225,91 +216,3 @@ class BW2Field:
                     if a and b:
                         out.append((z, int(a.group(1)), int(b.group(1))))
         return out
-
-
-# ------------------------------------------------------------------ Black and White (pokeblack archives)
-
-BG_REC = struct.Struct("<HHHH12s")
-NPC_REC = struct.Struct("<12HI8s")
-WARP_REC = struct.Struct("<HHBBH12s")
-TRIGGER_REC = struct.Struct("<5H10sH")
-ZONE_HEADER = struct.Struct("<BBHHHHH4HHHHHHHHHiii")
-
-
-def narc_members(data):
-    off = struct.unpack_from("<H", data, 12)[0]
-    blocks = {}
-    for _ in range(struct.unpack_from("<H", data, 14)[0]):
-        blocks[data[off:off + 4]] = off
-        off += struct.unpack_from("<I", data, off + 4)[0]
-    btaf, gmif = blocks[b"BTAF"], blocks[b"GMIF"]
-    n = struct.unpack_from("<H", data, btaf + 8)[0]
-    return [data[gmif + 8 + s:gmif + 8 + e] for s, e in (struct.unpack_from("<II", data, btaf + 12 + 8 * i) for i in range(n))]
-
-
-def _decrypt(chars):
-    chars = list(chars)
-    if not chars:
-        return chars
-    key = chars[-1] ^ 0xFFFF
-    for i in reversed(range(len(chars))):
-        chars[i] ^= key
-        key = ((key >> 3) | (key << 13)) & 0xFFFF
-    return chars
-
-
-def _decompress(chars):
-    if not chars or chars[0] != 0xF100:
-        return chars
-    bits = count = 0
-    out = []
-    for w in chars[1:]:
-        bits |= w << count
-        count += 16
-        while count >= 9:
-            c = bits & 0x1FF
-            if c == 0x1FF:
-                return out
-            out.append(c)
-            bits >>= 9
-            count -= 9
-    return out
-
-
-def text_lines(data):
-    """The messages of one file of a text archive (the game's own: encrypted, some packed)."""
-    n_lines = struct.unpack_from("<H", data, 2)[0]
-    section = struct.unpack_from("<I", data, 12)[0]
-    out = []
-    for i in range(n_lines):
-        off, length, _ = struct.unpack_from("<IHH", data, section + 4 + 8 * i)
-        chars = _decompress(_decrypt(struct.unpack_from(f"<{length}H", data, section + off)))
-        s = ""
-        for c in chars:
-            if c == 0xFFFF:
-                break
-            s += "\n" if c == 0xFFFE else ("" if c >= 0xF000 else chr(c))
-        out.append(s)
-    return out
-
-
-def events_of(data):
-    """One zone's events: ``{bg: [(script, condition, x, y, z)], npc: [{...}]}``."""
-    offset = struct.unpack_from("<I", data)[0]
-    counts = data[4:8]
-    pos = 8
-    out = {"bg": [], "npc": []}
-    for _ in range(counts[0]):
-        script, cond, _d, _rail, u = BG_REC.unpack_from(data, pos)
-        x, y, z = struct.unpack_from("<iii", u)
-        out["bg"].append((script, cond, x, y, z))
-        pos += BG_REC.size
-    for _ in range(counts[1]):
-        uid, model, _mv, kind, flag, script, direction, p0, p1, p2, _w, _h, _rail, u = NPC_REC.unpack_from(data, pos)
-        x, z, _y = struct.unpack_from("<HHi", u)
-        out["npc"].append({"id": uid, "type": kind, "script": script, "x": x, "z": z})
-        pos += NPC_REC.size
-    pos += WARP_REC.size * counts[2] + TRIGGER_REC.size * counts[3]
-    if pos != 4 + offset:
-        raise ValueError("the zone's entities do not end where its header says")
-    return out

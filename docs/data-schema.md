@@ -300,7 +300,7 @@ The record carries either `species` or `species_options[]`. Each `type` adds som
 
 `items[]` has these fields:
 
-- `id`, `num`, `name`, `price` (in ¥; 0 means it can't be sold), `description`
+- `id`, `num`, `name`, `price` (in ¥; 0 means it can't be sold; Gen 5's is the full ¥ price, ten times what the ROM stores), `description`
 - `pocket`: `items`, `key_items`, `poke_balls`, `tm_case` or `berry_pouch`. Hoenn's TM/HM pocket and berry pocket map to `tm_case` and `berry_pouch` too.
 - `key_item` (bool)
 - `machine?`: `{kind, number, move}`, on TMs and HMs
@@ -553,7 +553,12 @@ The four Gen 5 games (`black`, `white`, `black_2`, `white_2`, nuzlocke.app keys 
 - **Challenge Mode.** An overlay with `hack: {base, mode: true}` and `trainers` and `bosses` patches. Each gym leader, Elite Four member and Iris gets the ROM's Challenge record (`<trainer>_2`, or `_3` where `_2` is a rematch: the extra Pokémon and held items) at nuzlocke.data's Challenge levels, which sit 1 to 4 levels above the record, rising through the game as Bulbapedia describes. Other bosses keep their Normal teams, and their notes say so. Easy Mode is not in any source and is not modelled.
 - **Checks.** `tgxdata/gen5_checks.py` (about 35 per game), and pokemondb.net's `/moves/5` pages for 45 species per tab (Black/White and Black 2/White 2): all identical. `BlackWhiteTest` covers the rules, a run per starter and player, rivals and Striaton by starter, caps in both modes, seasons and phenomena, Hidden Abilities, grottoes, exclusives, the Gen 5 damage formula and the nzsav keys.
 
-**Not modelled:** trainers other than the bosses; items other than HMs, the Super Rod and the key items that gate specials; tutors (B2W2's shard tutors); Black City, White Forest, the Pokémon World Tournament beyond its story battles, Join Avenue, Funfest Missions, mass outbreaks, the Dream World and Unova Link (Key System); BW's other Fossils (Twist Mountain, after the National Dex); Easy Mode; trainer Pokémon natures (not stored in the trainer data).
+- **Trainers (Black 2 and White 2).** Every trainer a zone's NPCs or scripts battle, 484 plain trainers a game besides the bosses, from pokebw2's `res/field/events` and `res/trainers/data`. Boss-class records (rematches, N, Cynthia, the Shadow Triad) and the unreferenced N's Castle zones are left out. Natures are computed as `TrainerUtil_LoadParty` does (`gen5_field.py`: the 64-bit LCG seeded by `difficulty + level + species + trainerId`, stepped `trainerClass` times), including the documented bug that a Pokémon asking for a sex or ability changes the base for the ones after it (Grimsley's Scrafty, Krookodile and Bisharp come out female). The sex a two-sex species rolls comes from the same value. Bosses and the Challenge Mode records get natures the same way (Challenge draws from the record's level, before the boost); Pokémon World Tournament teams, which only nuzlocke.data gives, have none.
+- **Items (Black 2 and White 2).** Item balls (`global_item_ball.s`), hidden items (`global_hidden_item.s`, with `coords`), NPC gifts (a script's `WorkSet 0x8000, <item>` before `ItemGet`, hinted with the script's label) and Poké Marts (`shops.json`; a badge mart's stock grows with the player's badges, in six tiers, which each record's hint gives) at their place. `price` is in ¥ (the ROM keeps a tenth of it). Gates, link buildings and a few zones fold into the place they open onto (`FIELD_PLACES`); Shopping Mall Nine, Black City (Black 2) and White Forest (White 2) are places of their own. Battle Point shops, Join Avenue and Entralink items are not placed. Gen 5 TMs are reusable, so a TM placement is a place to get it again, not a one-off.
+- **Tutors.** Black and White: the nine free tutor moves (the pledges in Driftveil, the three starter finishers on Route 13, Draco Meteor in Opelucid, Relic Song and Secret Sword, which need an event Pokémon). Black 2 and White 2: Draco Meteor, the Pokémon World Tournament's pledges and finishers, Relic Song, and the four shard tutors (Driftveil, Lentimas, Humilau, Nacrene: 60 moves, `cost: {shards: {<colour>: n}}`). From Bulbapedia's Move Tutor article, checked against the species' tutor lists.
+- **Redux.** The Redux overlays replace `trainers` with their own list and keep only the curated item placements (the ROM's field data is Black 2's, and Redux moves items), so none of these records leak in.
+
+**Not modelled:** Black and White's trainers by place, item balls, hidden items and marts (Black's zone headers carry no place name for the overworld routes, and warps and fly coordinates did not resolve them reliably, so the data is left out rather than guessed), and their trainer natures; items other than HMs, the Super Rod and key items in Black and White; Battle Point shops; Join Avenue, the Funfest Missions, mass outbreaks, the Dream World and Unova Link (Key System); BW's other Fossils (Twist Mountain, after the National Dex); Secret Sword's Black 2 and White 2 tutor (it is taught at the Pledge Grove, which is not a place here); Easy Mode.
 
 ## X, Y, Omega Ruby and Alpha Sapphire
 
@@ -616,7 +621,7 @@ Every change is additive; nothing a v1 file says changes meaning.
 - `special_encounters.json`: the `bug_contest` type and its `pool[]`; Gen 2 trades carry `dvs{}` and `gender`.
 - `trainers.json`: Gen 2 party members carry `dvs{atk,def,spe,spc}`.
 - `encounters.json`: the `tree:<kind>` condition (Headbutt trees).
-- `tutors.json`: `cost` may be `{coins}`.
+- `tutors.json`: `cost` may be `{coins}` or `{shards: {colour: n}}`.
 - `game.json`: `rival_paths{}`; boss variants gain `rival_path`, an option id from it (Yellow).
 - `encounters.json`: the `safari` method (Gen 1's Safari Zone).
 - `item_locations.json`: `hint` (a gift's condition, e.g. Oak's aides).
