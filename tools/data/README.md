@@ -56,6 +56,7 @@ python3 -I tools/data/build_radred.py       # offline; cross-checks, then rewrit
 Run & Bun is built with the Emerald hacks (`build.py`, `build_hacks.py`) from a tree `tgxdata/runbun.py` synthesizes: rh-hideout's pokeemerald-expansion 1.3.0 with dekzeh/runandbundex's data files in place. Its documents, sheets, damage calculators and nuzlocke.data lists are pinned as `run_and_bun`. To rebuild only it:
 
 ```sh
+python3 -I tools/data/fetch.py              # once, if not already: it caches the Emerald Imperium tree whose Legends: Arceus art Run & Bun borrows
 python3 -I tools/data/tgxdata/runbun.py     # once; needs network. Docs, sheets (pinned by their cells), the dex files, both calculators, nuzlocke.data
 python3 -I tools/data/build_runbun.py       # offline; rewrites data/games/run_and_bun only
 ```
@@ -80,6 +81,15 @@ Unbound is built from its engine's source: Skeli's CFRU and DPE (Unbound branche
 python3 -I tools/data/tgxdata/unbound.py    # once; needs network. Source files, sheets as CSV, pastes, nuzlocke.data (sha-checked)
 python3 -I tools/data/build_unbound.py      # offline; cross-checks, then rewrites data/games/unbound, unbound_difficult and unbound_insane only
 ```
+
+**Is `data/` what the builders write?** One command rebuilds everything into a temp directory, in the order above, and diffs it against `data/`:
+
+```sh
+python3 -I tools/data/check.py            # offline; exits 0 when byte-identical, 1 when files differ, 2 when a builder fails
+python3 -I tools/data/check.py --fetch    # fetch every pinned source into .cache first (network; resumable; a few thousand files)
+```
+
+It runs `build.py` (the Gen 1–3 bases, the Emerald hacks and Run & Bun, which `build.py` builds too), then `build_platinum.py`, `build_gen1.py`, `build_hgss.py`, `build_gen5.py`, `build_redux.py`, `build_renegade.py`, `build_radred.py`, `build_unbound.py` and `build_kaizo.py`, each from an empty `data/` (only `data/registry.json`, which is hand-maintained, is copied in). The repo is never written to. Run it after changing any builder, curated table or `data/` file; a hand edit of generated data is a diff here, and the fix is to change the builder. Allow several minutes.
 
 `build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
 

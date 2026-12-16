@@ -1186,7 +1186,7 @@ def _order_trainer(t):
 
 def _order_boss(b):
     keys = ["id", "name", "kind", "location", "area", "order", "badge", "gym", "optional", "postgame", "rematch", "nzsav",
-            "level_cap", "enforced_level_cap", "notes", "variants"]
+            "level_cap", "enforced_level_cap", "alternate_teams", "notes", "variants"]
     return OrderedDict((k, b[k]) for k in keys if k in b)
 
 
