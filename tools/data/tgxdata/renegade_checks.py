@@ -120,6 +120,8 @@ def spot_checks(game, D, check):
     fact("Fairy replaces ??? (Type Changes.txt:9): Dragon can't touch it, it beats Dragon, Steel and Poison resist it",
          "fairy" in ch and "mystery" not in ch and ch["dragon"]["fairy"] == 0 and ch["fairy"]["dragon"] == 2
          and ch["fairy"]["steel"] == 0.5 and ch["fairy"]["poison"] == 0.5 and ch["fairy"]["fire"] == 0.5)
+    fact("No other chart change (Type Changes.txt:9-12 name none): Steel still resists Ghost and Dark",
+         ch["ghost"]["steel"] == 0.5 and ch["dark"]["steel"] == 0.5)
     fact("Clefairy, Togekiss, Mawile and Gardevoir are Fairy as in Gen 6 (Type Changes.txt:10)",
          sp["clefairy"]["types"] == ["fairy"] and sp["togekiss"]["types"] == ["fairy", "flying"]
          and sp["mawile"]["types"] == ["steel", "fairy"] and sp["gardevoir"]["types"] == ["psychic", "fairy"])

@@ -418,6 +418,17 @@ Two ROM hacks of Emerald, each with a difficulty variant: `emerald_imperium` (an
 - **Difficulty.** Imperium Easy lowers boss trainers' Pokémon by 2 levels. Inclement's boss levels follow the player's highest level (`level_scaling`), shown at the cap.
 - **Bosses.** Explicit lists per hack: Imperium's second rival Dawn, its Elite Four rooms that draw one of two teams (two variants with `player_starter: null`), Cynthia in Drake's room and the Steven & Wallace double; Inclement's Space Center and Meteor Falls multi battles. Inclement's bosses carry the `nzsav` ids of nuzlocke.app's `incem` list; its split rival ids (`r1b`, `r1m`) both import as `r1`.
 
+## Renegade Platinum
+
+Drayano's hack of Platinum, as `renegade_platinum` with its Classic patch as `renegade_platinum_classic`. Both are built from the hack's v1.3.0 documentation (pinned and sha-checked in `tools/data/sources.lock.json`), not from source: `tgxdata/renegade.py` parses the documents, `renegade_curated.py` maps their place and trainer names onto Platinum's, and `renegade_build.py` writes the overlays. `docs/multi-gen.md` lists what is inferred and what is not modelled.
+
+- **Rules.** Gen 4 (the `platinum` version group) with Fairy in place of `mystery`. The chart is Gen 4's plus Fairy's Gen 6 matchups; `mechanics.type_chart` says `gen6_plus`.
+- **Species.** Base stats, types and wild held items as in Ultra Sun and Ultra Moon, then the docs' changes. `egg_cycles` is 0. Classic keeps the Ultra Sun values where the docs mark a change (Complete).
+- **Moves.** Every move's numbers as in Ultra Sun; eleven moves replaced by new ones (Moonblast for Lunar Dance, Scald for Brine, …), remapped everywhere they were referenced.
+- **Encounters.** Every place's tables from `Wild Pokemon.txt`, with `time:` conditions, `radar` tables and fixed rod levels (10, 25, 50). All 493 species can be caught, received or evolved.
+- **Trainers and bosses.** Every documented team, plus the battles the hack adds (Lucas or Dawn four times, keyed by player and starter; Cheryl, Mira, Aaron, Riley, Marley, Darach, Dahlia and Buck, optional; Saturn on Route 212; Mars and Jupiter at Stark Mountain). The Elite Four and Cynthia each draw one of four teams: four variants with `player_starter: null`. `level_cap` is the party's highest level. Bosses carry nuzlocke.app's `renplat` ids; `e1b` and `cc` import as the member, and `l1` as the `d1` boss.
+- **Items.** TM locations from the docs (every TM is a gift or a pickup, price 0), Poké Balls at $50, $150 and $300, the new key items (orbs, wings, GS Ball) and the evolution items. The shard tutors are free on Route 212.
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.

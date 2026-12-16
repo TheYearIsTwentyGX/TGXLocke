@@ -246,6 +246,20 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 
 **Built from a hack's source:** Emerald Imperium and Inclement Emerald (`data/games/emerald_imperium`, `inclement_emerald` and their variants). `hack_build.py` builds each as a whole game, then `overlay_hacks` diffs it against Emerald (a variant against its hack) and writes the smallest patch that reproduces it: `remove` and `upsert` when that is under half the file, else `replace`. Both hacks regenerate nearly every file (1,000+ species, a new move and ability list, their own tables), so their patches are mostly `replace` and the overlay is about the size of a whole game. It is still an overlay rather than a full game because it inherits what the hacks keep from Emerald (badges, field moves, story flags, players, encounter methods, natures), the difficulty variants patch only `trainers` and `bosses`, and the hacks list under Emerald's version group with their base named. `EmeraldHacksTest` covers a run with every starter and player, lockout, the split and Fairy in the calculator, and natures and abilities. The New run picker shows ROM hacks in their own group, each card subtitled with its base ("Emerald hack").
 
+**Built from a hack's documentation:** Renegade Platinum (`data/games/renegade_platinum`, and `renegade_platinum_classic` over it). The hack has no public source, so `tools/data/tgxdata/renegade_build.py` starts from the built Platinum data and applies Drayano's v1.3.0 documents to it: the docs' baseline (Ultra Sun's base stats, types, held items and move numbers) comes from PokeAPI, then each document's changes on top. The result is diffed into an overlay on Platinum like the Emerald hacks. See "Renegade Platinum" in `docs/data-schema.md` for what it models.
+
+- **Rules.** The `platinum` version group (Gen 4 damage, per-move split, Smogon DPP sets less those using a replaced move). `mechanics.type_chart` is `gen6_plus` for the label, but the chart in `types.json` is Gen 4's plus Fairy's Gen 6 matchups: the docs add Fairy and name no other change, so Steel still resists Ghost and Dark.
+- **Classic.** Drayano's Classic patch drops the changes marked (Complete). It is a variant over Renegade Platinum that patches only `species` and `learnsets`.
+- **Checks.** `tgxdata/renegade_checks.py` (34 checks for Complete, 3 for Classic), each citing the doc line it reads; nuzlocke.app's `renplat` route and league lists are the second source (48 of its 57 places list exactly our species; the rest differ in layout only). `RenegadePlatinumTest` covers a run per starter and player, Lucas or Dawn's team, story order, the four League teams, lockout, damage under the chart, Classic, evolutions and the nzsav import. The pokemondb learnset cross-check does not apply: pokemondb has no Renegade Platinum learnsets.
+
+**Renegade Platinum's known gaps:**
+- Steel's Ghost and Dark resistances are inferred from the docs' silence, not stated.
+- Trainers without a detailed set in `Trainer Pokemon.txt` (the Elite Four and Cynthia among them) get the Gen 4 default moves (the last four level-up moves), IV 0 and their species' first ability; the real values are not documented. Natures the docs give as "?" are null.
+- The Poké Radar table is the docs' radar species plus the morning table scaled to the remaining share. Platinum's swarm, daily and dual-slot tables are dropped where the docs give a place's table, since the docs list none.
+- Rematch teams, the Battle Frontier, Game Corner held-item prizes and Rotom's forms are not modelled. Mt. Coronet 7F (in the docs) has no area in pokeplatinum.
+- nuzlocke.app's `cyr3` (Cyrus's scripted Palkia and Dialga) has no boss.
+- `Pokemon Changes.txt` lists Volbeat's and Illumise's new stats as a second "Old" line; the build reads it as "New" and says so. Route 203's and Route 230's rod rates sum to 95 and 105; they are scaled to 100.
+
 **Design only:**
 - converters from documentation spreadsheets, for hacks without source;
 - ability and move effects beyond the ids the calculator already knows;

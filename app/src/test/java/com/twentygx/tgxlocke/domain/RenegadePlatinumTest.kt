@@ -122,6 +122,9 @@ class RenegadePlatinumTest {
         assertTrue((hit("infernape", "togekiss", "fire_punch") as DamageOutcome.Calculated).physical)
         assertFalse((hit("gengar", "clefable", "shadow_ball") as DamageOutcome.Calculated).physical)
         assertEquals(MoveCategory.PHYSICAL, rp.game.mechanics.categoryOf(rp.move("play_rough")!!))
+        // Only Fairy is new to the chart: Steel still resists Ghost and Dark, as in Gen 4.
+        assertEquals(0.5, rp.effectiveness(PokemonType.GHOST, listOf(PokemonType.STEEL)), 0.0)
+        assertEquals(0.5, rp.effectiveness(PokemonType.DARK, listOf(PokemonType.STEEL)), 0.0)
         // Clefairy is Fairy in both versions, so Poison hits it for 2.
         for (d in listOf(rp, classic)) {
             assertEquals(listOf(PokemonType.FAIRY), d.species("clefairy")!!.types)

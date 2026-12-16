@@ -11,7 +11,8 @@ What each document changes:
   types, happiness, catch rates and EV yields; extra TM, HM and tutor compatibility. The doc's
   baseline ("base stats, types and wild held items match Ultra Sun and Ultra Moon") is read
   from PokeAPI at its pinned commit, as is TM compatibility for the six changed TMs.
-- Type Changes.txt: Fairy replaces the ??? type; the chart is the Gen 6+ chart.
+- Type Changes.txt: Fairy replaces the ??? type, with Gen 6's Fairy matchups; the docs name no other
+  chart change, so the rest stays Gen 4's (Steel still resists Ghost and Dark).
 - Move Changes.txt: every move's numbers as in Ultra Sun and Ultra Moon (PokeAPI), the eleven
   replaced moves, and the custom modifications.
 - Evolution Changes.txt: trade evolutions become item or level evolutions, and the rest.
@@ -124,9 +125,11 @@ class Build:
                 types.append(OrderedDict(id="fairy", name="FAIRY", num=t["num"]))
             else:
                 types.append(t)
-        chart = typechart.chart("gen6_plus")
+        # Type Changes.txt:9 adds Fairy in place of ??? and states no other chart change, so the rest stays Gen 4's
+        # (Steel still resists Ghost and Dark); Fairy's own matchups are Gen 6's.
+        g6, g4 = typechart.chart("gen6_plus"), typechart.chart("gen2_5")
         order = [t["id"] for t in types]
-        chart = OrderedDict((a, OrderedDict((d, float(chart[a][d])) for d in order)) for a in order)
+        chart = OrderedDict((a, OrderedDict((d, float((g6 if "fairy" in (a, d) else g4)[a][d])) for d in order)) for a in order)
         body = OrderedDict((k, v) for k, v in base.items() if k not in ("schema_version", "kind", "game", "types", "chart"))
         body["era"] = "gen6_plus"
         body["types"] = types
