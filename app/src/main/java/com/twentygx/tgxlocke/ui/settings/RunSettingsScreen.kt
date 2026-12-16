@@ -42,6 +42,7 @@ import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
 import com.twentygx.tgxlocke.ui.components.ToggleRow
 import com.twentygx.tgxlocke.ui.runs.PlayerPicker
+import com.twentygx.tgxlocke.ui.runs.RivalPathPicker
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
 import com.twentygx.tgxlocke.ui.sheets.DiscardDialog
 import com.twentygx.tgxlocke.ui.sheets.EndAttemptSheet
@@ -110,13 +111,25 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             )
         }
 
+        s.data.game.rivalPaths?.let { paths ->
+            GroupHeading(paths.name)
+            RivalPathPicker(
+                paths = paths,
+                selected = run.rivalPath ?: paths.options.first().id,
+                onSelect = { id -> vm.edit { r, now -> RunEdits.setRivalPath(r, id, s.data, now) } },
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+        }
+
         GroupHeading("Starter")
-        Text(
-            "Your starter decides which team your rival uses.",
-            style = MaterialTheme.typography.bodySmall,
-            color = c.inkMuted,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
+        if (s.data.game.rivalPaths == null) {
+            Text(
+                "Your starter decides which team your rival uses.",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.inkMuted,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+        }
         StarterPicker(
             data = s.data,
             selected = run.encounter(RouteBuilder.STARTER_KEY)?.speciesId,

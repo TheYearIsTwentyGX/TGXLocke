@@ -88,6 +88,8 @@ data class Run(
     val starter: String? = null,
     /** The player character ([PlayerCharacter.id], `brendan`) in games that have them; it picks rival variants. Null: the game's first. */
     val player: String? = null,
+    /** The rival's path ([RivalPath.id], `jolteon`) in games that have them; it picks rival variants. Null: the game's first. */
+    val rivalPath: String? = null,
     val attempts: Int = 1,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,

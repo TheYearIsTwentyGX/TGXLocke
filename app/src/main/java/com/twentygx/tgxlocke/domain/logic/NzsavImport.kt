@@ -47,6 +47,7 @@ object NzsavImport {
 
     /** nuzlocke.app game keys this importer understands, to our game ids. */
     val games: Map<String, GameId> = mapOf(
+        "red" to GameId("red"), "blue" to GameId("blue"), "yel" to GameId("yellow"),
         "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"),
         "fr" to GameId("firered"), "lg" to GameId("leafgreen"),
         "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),

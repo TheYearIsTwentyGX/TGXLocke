@@ -21,7 +21,7 @@ object LevelCaps {
         val scope = run.ruleset.levelCaps
         if (scope == LevelCapScope.OFF) return null
         val boss = progression(data).firstOrNull { !it.optional && scope.includes(it.group) && it.id !in run.victories } ?: return null
-        return LevelCap(boss, boss.levelCap(run.starter, run.player))
+        return LevelCap(boss, boss.levelCap(run))
     }
 
     fun check(level: Int?, cap: LevelCap?): CapCheck = when {

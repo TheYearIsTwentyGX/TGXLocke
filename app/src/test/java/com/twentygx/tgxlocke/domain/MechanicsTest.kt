@@ -41,7 +41,7 @@ class MechanicsTest {
         val fr = games.first { it.id == GameId("firered") }
         assertEquals(GameStatus.COMPLETE, fr.status)
         assertTrue(!fr.isPreview && fr.supported)
-        assertEquals(GameStatus.COMING_SOON, games.first { it.id == GameId("red") }.status)
+        assertEquals(GameStatus.COMING_SOON, games.first { it.id == GameId("diamond") }.status)
     }
 
     @Test

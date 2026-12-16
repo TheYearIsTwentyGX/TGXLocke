@@ -238,6 +238,13 @@ object RunEdits {
         return Edit.Ok(run.copy(player = playerId, updatedAt = now))
     }
 
+    /** Picks the rival's path, which switches which rival teams the run sees (Yellow: the rival's Eevee evolution). */
+    fun setRivalPath(run: Run, pathId: String, data: GameData, now: Long): Edit {
+        val paths = data.game.rivalPaths ?: return Edit.Rejected("${data.game.name} has no rival paths.")
+        if (paths.options.none { it.id == pathId }) return Edit.Rejected("${data.game.name} has no rival path called $pathId.")
+        return Edit.Ok(run.copy(rivalPath = pathId, updatedAt = now))
+    }
+
     fun newAttempt(run: Run, now: Long): Run = run.copy(attempts = run.attempts + 1, updatedAt = now)
 
     fun create(
@@ -249,11 +256,14 @@ object RunEdits {
         data: GameData,
         now: Long,
         playerId: String? = null,
+        rivalPathId: String? = null,
     ): Run {
         val player = playerId?.takeIf { p -> data.game.players.any { it.id == p } } ?: data.game.players.firstOrNull()?.id
+        val paths = data.game.rivalPaths?.options.orEmpty()
+        val rivalPath = rivalPathId?.takeIf { p -> paths.any { it.id == p } } ?: paths.firstOrNull()?.id
         val run = Run(
             id = id, name = name.trim().ifEmpty { "${data.game.name} Nuzlocke" }, gameId = gameId, ruleset = ruleset,
-            player = player, createdAt = now, updatedAt = now,
+            player = player, rivalPath = rivalPath, createdAt = now, updatedAt = now,
         )
         val started = if (starterSpeciesId == null) run else (setStarter(run, starterSpeciesId, data, now) as? Edit.Ok)?.run ?: run
         return started.copy(journal = listOf(Journal.started(started, data, now)))

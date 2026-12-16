@@ -325,7 +325,7 @@ internal fun BaseStatsBlock(species: Species, mechanics: Mechanics) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Gen 1 has one Special stat: the contract sets spa and spd equal to it.
             val rows = if (mechanics.statModel == StatModel.GEN1_SPECIAL) {
-                listOf("HP" to stats.hp, Stat.ATK.short to stats.atk, Stat.DEF.short to stats.def, "Spc" to stats.spa, Stat.SPE.short to stats.spe)
+                listOf("HP" to stats.hp, Stat.ATK.short to stats.atk, Stat.DEF.short to stats.def, mechanics.statShort(Stat.SPA) to stats.spa, Stat.SPE.short to stats.spe)
             } else {
                 listOf("HP" to stats.hp) + Stat.entries.map { it.short to it.of(stats) }
             }

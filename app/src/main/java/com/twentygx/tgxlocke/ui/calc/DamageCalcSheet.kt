@@ -72,7 +72,7 @@ private fun fighters(s: RunState, boss: Boss?): List<Fighter> {
     val mine = TeamAnalysis.members(s.run, s.data, includeBox = true).map {
         Fighter("m:${it.slotKey}", it.species, it.name, true, it, null, it.moves)
     }
-    val theirs = boss?.teamFor(s.run.starter, s.run.player)?.party.orEmpty().mapIndexedNotNull { i, mon ->
+    val theirs = boss?.teamFor(s.run)?.party.orEmpty().mapIndexedNotNull { i, mon ->
         val species = s.data.species(mon.speciesId) ?: return@mapIndexedNotNull null
         Fighter("b:$i", species, "${species.name} (boss)", false, null, mon, mon.moveIds.mapNotNull(s.data::move))
     }
@@ -115,7 +115,7 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
 
     val attacker = all.firstOrNull { it.key == attackerKey }
     val defender = all.firstOrNull { it.key == defenderKey }
-    val fallback = boss?.levelCap(state.run.starter, state.run.player) ?: 50
+    val fallback = boss?.levelCap(state.run) ?: 50
 
     run {
         Column(
@@ -254,7 +254,7 @@ private fun Result(outcome: DamageOutcome?, move: Move?, mechanics: Mechanics) {
                 }
                 Text(facts.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
                 Text(
-                    "Attack ${outcome.attackStat} against ${outcome.defenseStat} ${if (outcome.physical) Stat.DEF.label else Stat.SPD.label}. " +
+                    "Attack ${outcome.attackStat} against ${outcome.defenseStat} ${mechanics.statLabel(if (outcome.physical) Stat.DEF else Stat.SPD)}. " +
                         splitLine(move, outcome.physical, mechanics),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkMuted,
@@ -351,8 +351,8 @@ private fun SideInputs(side: Side, f: Fighter, owner: String, offense: Boolean, 
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { f.species.types.forEach { TypeChip(it) } }
         val statName = when {
             move == null -> "stat"
-            offense -> if (mechanics.isPhysical(move)) Stat.ATK.short else Stat.SPA.short
-            else -> if (mechanics.isPhysical(move)) Stat.DEF.short else Stat.SPD.short
+            offense -> mechanics.statShort(if (mechanics.isPhysical(move)) Stat.ATK else Stat.SPA)
+            else -> mechanics.statShort(if (mechanics.isPhysical(move)) Stat.DEF else Stat.SPD)
         }
         Text("$owner ${mechanics.ivLabel}", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
         PillSegments(ivChoices(mechanics), side.iv, { "$it" }, { side.iv = it }, Modifier.fillMaxWidth())
