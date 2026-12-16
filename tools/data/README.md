@@ -53,6 +53,13 @@ python3 -I tools/data/tgxdata/runbun.py     # once; needs network. Docs, sheets 
 python3 -I tools/data/build_runbun.py       # offline; rewrites data/games/run_and_bun only
 ```
 
+Unbound is built from its engine's source: Skeli's CFRU and DPE (Unbound branches), the Unbound Pokédex's ROM reads, the 2.1.1.1 trainer sheets and Location Guide, the 2.0.3.2 pastes and nuzlocke.data, all pinned as `unbound`. Run it after `build.py` and the Emerald hacks:
+
+```sh
+python3 -I tools/data/tgxdata/unbound.py    # once; needs network. Source files, sheets as CSV, pastes, nuzlocke.data (sha-checked)
+python3 -I tools/data/build_unbound.py      # offline; cross-checks, then rewrites data/games/unbound, unbound_difficult and unbound_insane only
+```
+
 `build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
 
 To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.lock.json`, then run fetch, build and validate, and review the diff in `data/`.
@@ -113,6 +120,12 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/runbun_build.py` | Builds Run & Bun over the synthesized tree (a `HackBuild` with the docs' trainers, bosses, items and specials), cross-checking the wild tables against the sheet and every set against both calculators |
 | `tgxdata/runbun_checks.py` | Run & Bun spot checks for `validate.py`, each citing its source, plus nuzlocke.app's `emrunbun` lists |
 | `build_runbun.py` | Builds `data/games/run_and_bun` |
+| `tgxdata/unbound.py` | Unbound's sources: pinned and sha-checked reads of CFRU, DPE, the dex, the sheets, the pastes and nuzlocke.data, and `fetch()` |
+| `tgxdata/unbound_curated.py` | Hand-written Unbound knowledge: maps onto places, gates, bosses in story order with their sheet sections and nuzlocke.app ids, caps, specials, TM and HM places |
+| `tgxdata/unbound_xcheck.py` | Unbound's cross-checks: wild tables against the Location Guide, boss teams against the pastes and nuzlocke.app |
+| `tgxdata/unbound_build.py` | Builds Unbound and its Difficult and Insane variants over FireRed, then diffs each into an overlay |
+| `tgxdata/unbound_checks.py` | Unbound spot checks for `validate.py`, each citing its source |
+| `build_unbound.py` | Builds `data/games/unbound`, `unbound_difficult` and `unbound_insane` |
 | `build_gen1.py` | Builds `data/games/{red,blue,yellow}` and `data/shared/gen1` (types, moves, machines, Smogon RBY sets, sprites) |
 | `build_platinum.py` | Builds `data/games/platinum` and `data/shared/platinum` (types, moves, machines, abilities, natures, Smogon DPP sets, sprites) |
 | `tests/` | stdlib unittest: `python3 -I -m unittest discover -s tools/data/tests -t tools/data`. `golden/` holds the pinned PokeAPI type charts and the damage-formula goldens (`damage_reference.py`, a port of @smogon/calc's mechanics) |

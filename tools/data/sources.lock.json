@@ -447,5 +447,586 @@
         "leagues/emrunbun.txt": "6183b0c325250078a92dccb7d170852a604778ab7cb55f0e4cb45bbf1984ebea"
       }
     }
+  },
+  "unbound": {
+    "version": "2.1.1.1",
+    "hack_url": "https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/",
+    "author": "Skeli (Pokémon Unbound); engine data from Skeli789's Complete Fire Red Upgrade and Dynamic Pokémon Expansion; documentation by the Unbound community",
+    "dpe": {
+      "repo": "Skeli789/Dynamic-Pokemon-Expansion",
+      "url": "https://github.com/Skeli789/Dynamic-Pokemon-Expansion/tree/Unbound",
+      "commit": "fe058e0e3ac23cf968cf950de43332135bc1549d",
+      "note": "Branch Unbound, 'Changes for 2.1.1' merged 2022-11-08. WTFPL (LICENSE).",
+      "files": {
+        "include/species.h": "46a140dd639a0ff93396c0767abbcba9db4b2c76e5e69f829bd580889584376b",
+        "src/Base_Stats.c": "b1f9811e59fb26f876c8ddc222b3f52c83d48e3625d76037d3ed61107ac456cd",
+        "src/Learnsets.c": "674e86a4b5e1ac8c22beb04ff0982c080c0f3cd564fb9034f83f83f7804870b2",
+        "src/Egg_Moves.c": "63b69cfbae89cd9d4f61e797bc59d7e61a2b4f6866bf93c2b16d0a5e97d7c3fe",
+        "src/Evolution Table.c": "1c7c6bcd652439dbe1539b4df476bdd09c8dfceda01f209649b743eabc545094",
+        "src/TM_Tutor_Tables.c": "c590fba8eec38777ebbeee667d0e1b3ecd0ebda6e4136d3d936e5f12328772f3",
+        "strings/Pokemon_Name_Table.string": "ecbcbb1a598efc0f1c5fe6f924dfc8356f2e9add3ce796ff8072a8a778099806",
+        "src/Species_To_Pokdex_Table.c": "25f8303c16313a5df3cac290ec3bb7689bea56750884a303389dd496c7dbbc3d",
+        "src/Front_Pic_Table.c": "3bf3e98dfedd681455c8f915099a1bdd1fcf9ddda5a71cf167274a1749f13f5f",
+        "src/Icon_Table.c": "f1ef50d33e0b5e8431c80fbb80e1a493934e40a218090c4c6eb5c27a8622c5a3",
+        "src/Icon_Palette_Table.c": "ae87ec6f697eb0abeccb7cf8b9b4fe7c532dd11f19cf9405e8fd7d2f74248f0d",
+        "include/pokedex.h": "11f1422e9e84764dd647abdb0631f4c5513e3ee5117c9bb179d8dbb0f1124e2a",
+        "include/evolution.h": "cf5ba20412c15826a45a5007e963efb1e57745cdecabb91bfed00111613c5414",
+        "include/base_stats.h": "579e15678703bf7ccabf9ed4a1884d3dfe76adfc0db0d77eaa0a296b3c4cde1a"
+      },
+      "tm_compatibility": [
+        "1 - Focus Punch.txt",
+        "2 - Dragon Claw.txt",
+        "3 - Water Pulse.txt",
+        "4 - Calm Mind.txt",
+        "5 - Roar.txt",
+        "6 - Toxic.txt",
+        "7 - Hail.txt",
+        "8 - Bulk Up.txt",
+        "9 - Bullet Seed.txt",
+        "10 - Hidden Power.txt",
+        "11 - Sunny Day.txt",
+        "12 - Taunt.txt",
+        "13 - Ice Beam.txt",
+        "14 - Blizzard.txt",
+        "15 - Hyper Beam.txt",
+        "16 - Light Screen.txt",
+        "17 - Protect.txt",
+        "18 - Rain Dance.txt",
+        "19 - Giga Drain.txt",
+        "20 - Safeguard.txt",
+        "21 - Frustration.txt",
+        "22 - Solarbeam.txt",
+        "23 - Iron Tail.txt",
+        "24 - Thunderbolt.txt",
+        "25 - Thunder.txt",
+        "26 - Earthquake.txt",
+        "27 - Return.txt",
+        "28 - Dig.txt",
+        "29 - Psychic.txt",
+        "30 - Shadow Ball.txt",
+        "31 - Brick Break.txt",
+        "32 - Double Team.txt",
+        "33 - Reflect.txt",
+        "34 - Shock Wave.txt",
+        "35 - Flamethrower.txt",
+        "36 - Sludge Bomb.txt",
+        "37 - Sandstorm.txt",
+        "38 - Fire Blast.txt",
+        "39 - Rock Tomb.txt",
+        "40 - Aerial Ace.txt",
+        "41 - Torment.txt",
+        "42 - Facade.txt",
+        "43 - Secret Power.txt",
+        "44 - Rest.txt",
+        "45 - Attract.txt",
+        "46 - Thief.txt",
+        "47 - Steel Wing.txt",
+        "48 - Skill Swap.txt",
+        "49 - Leech Fang.txt",
+        "50 - Overheat.txt",
+        "51 - Roost.txt",
+        "52 - Focus Blast.txt",
+        "53 - Energy Ball.txt",
+        "54 - False Swipe.txt",
+        "55 - Brine.txt",
+        "56 - Hone Claws.txt",
+        "57 - Charge Beam.txt",
+        "58 - Endure.txt",
+        "59 - Dragon Pulse.txt",
+        "60 - Drain Punch.txt",
+        "61 - Will-o-Wisp.txt",
+        "62 - Silver Wind.txt",
+        "63 - Venoshock.txt",
+        "64 - Explosion.txt",
+        "65 - Shadow Claw.txt",
+        "66 - Payback.txt",
+        "67 - Recycle.txt",
+        "68 - Giga Impact.txt",
+        "69 - Rock Polish.txt",
+        "70 - Flash.txt",
+        "71 - Stone Edge.txt",
+        "72 - Avalanche.txt",
+        "73 - Thunder Wave.txt",
+        "74 - Gyro Ball.txt",
+        "75 - Swords Dance.txt",
+        "76 - Stealth Rock.txt",
+        "77 - Flame Charge.txt",
+        "78 - Low Sweep.txt",
+        "79 - Dark Pulse.txt",
+        "80 - Rock Slide.txt",
+        "81 - X-Scissor.txt",
+        "82 - Sleep Talk.txt",
+        "83 - Scald.txt",
+        "84 - Poison Jab.txt",
+        "85 - Dream Eater.txt",
+        "86 - Grass Knot.txt",
+        "87 - Swagger.txt",
+        "88 - Pluck.txt",
+        "89 - U-Turn.txt",
+        "90 - Substitute.txt",
+        "91 - Flash Cannon.txt",
+        "92 - Volt Switch.txt",
+        "93 - Dragon Tail.txt",
+        "94 - Incinerate.txt",
+        "95 - Struggle Bug.txt",
+        "96 - Bulldoze.txt",
+        "97 - Frost Breath.txt",
+        "98 - Work Up.txt",
+        "99 - Wild Charge.txt",
+        "100 - Infestation.txt",
+        "101 - Power-Up Punch.txt",
+        "102 - Dazzling Gleam.txt",
+        "103 - Sludge Wave.txt",
+        "104 - Psyshock.txt",
+        "105 - Brutal Swing.txt",
+        "106 - Smart Strike.txt",
+        "107 - Acrobatics.txt",
+        "108 - Snarl.txt",
+        "109 - Defog.txt",
+        "110 - Draining Kiss.txt",
+        "111 - Smack Down.txt",
+        "112 - Round.txt",
+        "113 - Echoed Voice.txt",
+        "114 - Natural Gift.txt",
+        "115 - Quash.txt",
+        "116 - Trick Room.txt",
+        "117 - Fling.txt",
+        "118 - Aurora Veil.txt",
+        "119 - Sky Drop.txt",
+        "120 - Nature Power.txt",
+        "121 - Cut.txt",
+        "122 - Fly.txt",
+        "123 - Surf.txt",
+        "124 - Strength.txt",
+        "125 - Dive.txt",
+        "126 - Rock Smash.txt",
+        "127 - Waterfall.txt",
+        "128 - Rock Climb.txt"
+      ],
+      "tutor_compatibility": [
+        "1 - Fire Punch.txt",
+        "2 - Ice Punch.txt",
+        "3 - Thunder Punch.txt",
+        "4 - Snore.txt",
+        "5 - Heal Bell.txt",
+        "6 - Electroweb.txt",
+        "7 - Low Kick.txt",
+        "8 - Uproar.txt",
+        "9 - Bind.txt",
+        "10 - Helping Hand.txt",
+        "11 - Block.txt",
+        "12 - Worry Seed.txt",
+        "13 - Covet.txt",
+        "14 - Bug Bite.txt",
+        "15 - Snatch.txt",
+        "16 - Spite.txt",
+        "17 - After You.txt",
+        "18 - Synthesis.txt",
+        "19 - Signal Beam.txt",
+        "20 - Gravity.txt",
+        "21 - Iron Defense.txt",
+        "22 - Telekinesis.txt",
+        "23 - Magnet Rise.txt",
+        "24 - Bounce.txt",
+        "25 - Role Play.txt",
+        "26 - Iron Head.txt",
+        "27 - Aqua Tail.txt",
+        "28 - Pain Split.txt",
+        "29 - Tailwind.txt",
+        "30 - Endeavor.txt",
+        "31 - Icy Wind.txt",
+        "32 - Zen Headbutt.txt",
+        "33 - Seed Bomb.txt",
+        "34 - Laser Focus.txt",
+        "35 - Trick.txt",
+        "36 - Drill Run.txt",
+        "37 - Magic Coat.txt",
+        "38 - Magic Room.txt",
+        "39 - Wonder Room.txt",
+        "40 - Liquidation.txt",
+        "41 - Gastro Acid.txt",
+        "42 - Foul Play.txt",
+        "43 - Super Fang.txt",
+        "44 - Outrage.txt",
+        "45 - Sky Attack.txt",
+        "46 - Throat Chop.txt",
+        "47 - Stomping Tantrum.txt",
+        "48 - Earth Power.txt",
+        "49 - Gunk Shot.txt",
+        "50 - Dual Chop.txt",
+        "51 - Heat Wave.txt",
+        "52 - Hyper Voice.txt",
+        "53 - Superpower.txt",
+        "54 - Knock Off.txt",
+        "55 - Psych Up.txt",
+        "56 - Vacuum Wave.txt",
+        "57 - Last Resort.txt",
+        "58 - Confide.txt",
+        "59 - Grass Pledge.txt",
+        "60 - Fire Pledge.txt",
+        "61 - Water Pledge.txt",
+        "62 - Frenzy Plant.txt",
+        "63 - Blast Burn.txt",
+        "64 - Hydro Cannon.txt",
+        "65 - Focus Energy.txt",
+        "66 - Cosmic Power.txt",
+        "67 - Baton Pass.txt",
+        "68 - Encore.txt",
+        "69 - Screech.txt",
+        "70 - Fake Tears.txt",
+        "71 - Scary Face.txt",
+        "72 - Venom Drench.txt",
+        "73 - Spikes.txt",
+        "74 - Toxic Spikes.txt",
+        "75 - Dragon Dance.txt",
+        "76 - Agility.txt",
+        "77 - Nasty Plot.txt",
+        "78 - Grassy Terrain.txt",
+        "79 - Misty Terrain.txt",
+        "80 - Electric Terrain.txt",
+        "81 - Psychic Terrain.txt",
+        "82 - Whirlpool.txt",
+        "83 - Fire Spin.txt",
+        "84 - Sand Tomb.txt",
+        "85 - Pin Missile.txt",
+        "86 - Icicle Spear.txt",
+        "87 - Tail Slap.txt",
+        "88 - Rock Blast.txt",
+        "89 - Thunder Fang.txt",
+        "90 - Ice Fang.txt",
+        "91 - Fire Fang.txt",
+        "92 - Body Slam.txt",
+        "93 - Body Press.txt",
+        "94 - Heat Crash.txt",
+        "95 - Heavy Slam.txt",
+        "96 - Reversal.txt",
+        "97 - Electro Ball.txt",
+        "98 - Stored Power.txt",
+        "99 - Breaking Swipe.txt",
+        "100 - Razor Shell.txt",
+        "101 - Hex.txt",
+        "102 - Weather Ball.txt",
+        "103 - Air Slash.txt",
+        "104 - Aura Sphere.txt",
+        "105 - Blaze Kick.txt",
+        "106 - Bug Buzz.txt",
+        "107 - Cross Poison.txt",
+        "108 - Crunch.txt",
+        "109 - Darkest Lariat.txt",
+        "110 - High Horsepower.txt",
+        "111 - Leaf Blade.txt",
+        "112 - Muddy Water.txt",
+        "113 - Mystical Fire.txt",
+        "114 - Phantom Force.txt",
+        "115 - Play Rough.txt",
+        "116 - Pollen Puff.txt",
+        "117 - Power Gem.txt",
+        "118 - Psychic Fangs.txt",
+        "119 - Psycho Cut.txt",
+        "120 - Brave Bird.txt",
+        "121 - Close Combat.txt",
+        "122 - Flare Blitz.txt",
+        "123 - Hurricane.txt",
+        "124 - Hydro Pump.txt",
+        "125 - Leaf Storm.txt",
+        "126 - Megahorn.txt",
+        "127 - Power Whip.txt",
+        "128 - Solar Blade.txt",
+        "129 - Expanding Force.txt",
+        "130 - Steel Roller.txt",
+        "131 - Scale Shot.txt",
+        "132 - Meteor Beam.txt",
+        "133 - Misty Explosion.txt",
+        "134 - Grassy Glide.txt",
+        "135 - Rising Voltage.txt",
+        "136 - Terrain Pulse.txt",
+        "137 - Skitter Smack.txt",
+        "138 - Burning Jealousy.txt",
+        "139 - Lash Out.txt",
+        "140 - Poltergeist.txt",
+        "141 - Corrosive Gas.txt",
+        "142 - Coaching.txt",
+        "143 - Flip Turn.txt",
+        "144 - Triple Axel.txt",
+        "145 - Dual Wingbeat.txt",
+        "146 - Scorching Sands.txt"
+      ]
+    },
+    "cfru": {
+      "repo": "Skeli789/Complete-Fire-Red-Upgrade",
+      "url": "https://github.com/Skeli789/Complete-Fire-Red-Upgrade",
+      "commit": "f61fed27d7a8410425106f3be92cc6b0048560e7",
+      "note": "master at 'Hooray! Bug Fixes' (2022-11-08), the 2.1.1 release day. Unbound's own tables sit under #ifdef UNBOUND. No licence.",
+      "files": {
+        "src/Tables/battle_moves.c": "17be8b6e42fe45edb4c7a5265177e2be4d6fa14928d40252229188fe5775f78e",
+        "strings/attack_name_table.string": "faaa1a0e145d6729b2bc525c125be65821675745c6e93cfb43b0798a16d65d05",
+        "strings/attack_descriptions.string": "7997fd6eb483b201957c981c683d4726e57d0707341663e843b2b3413d0a035c",
+        "include/constants/moves.h": "94f69fe59f8e435af9bc7e429f3b45242696188c1e69310a45f1a9362388fe12",
+        "include/constants/abilities.h": "abfbd36eba3927eb8fd09ab2646685ecdf2cd9960f2891709e719336828bc87e",
+        "strings/ability_name_table.string": "650b66a3f0021a78ad81c71d613fedeabf37bd16e1e8c1a47b42b6d8cb01693b",
+        "strings/ability_descriptions.string": "b303b682c4bc33ae549a7a0d3c04a959b02f64b2f8022b33e6d440a2b8e227b2",
+        "assembly/data/move_tables.json": "e878db533e7b441802cd9e3178a7d3567b2aaa3ceb9ba9e4831cb6e6a6d156fe",
+        "src/Tables/raid_encounters.h": "d7a6da6691c54da6b7844dd20f522d749ab6b94050ec9218351e333f527bd31b",
+        "include/constants/items.h": "2e13116e07f94c32caacafc64f07b6becb2cfdc15b26a9fe9dab0ecc91e8b34c",
+        "src/Tables/type_tables.h": "87770d16b837458a764a366b0dd7fd1e271d8141d2f85bc384a396208914756d",
+        "include/constants/tutors.h": "9ce093e6a2c7c103138a7a0cb7dc0e11327c1afb54277cbdb1cbc9df6d7bb5aa",
+        "include/constants/tmshms.h": "16a61d4ac7641a8eedcb7283fc4e69dc48d0b7399f6e71ee229d1fa72746c28e",
+        "src/Tables/wild_encounter_tables.c": "45f63ba4a9114d998b52546424ac96f1d8336a9de79ff954956b4aa78edc8c3a",
+        "src/config.h": "d64de8bbc0d5254d51e15fb18c36669eabaaa8655bbd0a7ff56d3856d3f0a704",
+        "src/wild_encounter.c": "2435592ce801088d51d78db45b3f36adb0097a5ec9ed89c3279511334fbf3651",
+        "strings/type_names.string": "202c0f0c0ad2240da9436aac88cd6517dfa89e522fb09456d54cce352c337f4b",
+        "src/ability_util.c": "ee7dda579ef692b5610666e0691ca945a99307532d24b554a697e9b07d9c8c21"
+      }
+    },
+    "dex": {
+      "repo": "ydarissep/Unbound-Pokedex",
+      "url": "https://github.com/ydarissep/Unbound-Pokedex",
+      "commit": "a250c4d8d1bdc9539e03bdd0fca30977064ac536",
+      "note": "The Unbound Pokédex (ydarissep.github.io/Unbound-Pokedex). encounters.json: Unbound's wild tables read from the ROM. No licence.",
+      "files": {
+        "src/locations/encounters.json": "30fd4c4c795ed69196a388f68b7895141f472ec2fc492a47bcaafdca84afd76b",
+        "src/abilities/duplicate_abilities.json": "f5104ced79718e5c29fd06a5145ef5dbe7e739a080370ebd97073cb479192a2a",
+        "src/typeChart.json": "0ff315459616cc41956f1ad80c24786ac732b9439ec472424969455e34b8d30d",
+        "src/moves/tutor_flags.json": "874d5d214ada780b11514a034052257166be27b2be24c4b6fd763f70fba1b909"
+      }
+    },
+    "nuzlocke_data": {
+      "repo": "domtronn/nuzlocke.data",
+      "url": "https://github.com/domtronn/nuzlocke.data",
+      "commit": "baf5df5a00b5f0772a9e5c9867ec9fe6b2891278",
+      "note": "nuzlocke.app's data; unbound = Difficult, unbound_exp = Expert. No licence.",
+      "files": {
+        "routes/unbound.txt": "84f01d2ef6ec61980abab8fb589ffe7ff67ef9540bf623f8c593505b8b43b7b4",
+        "routes/unbound_exp.txt": "0219dfdb65ec7c07869ebb654123c0e05f9e6e16769f31d16b5db842bb7e826b",
+        "leagues/unbound.txt": "5679d4b8aa01f4c44ddb2a60ab0b8e0ef846c1fc0a5e7b7d91ac0c0f925c9946",
+        "patches/unbound.txt": "cf929c414041a2bb4a60d71fd77f36715c55cbbce222b8fbad86a0d9bc442cdb"
+      }
+    },
+    "sheets": {
+      "trainer_doc": {
+        "id": "1Ha06sD9mKw5yXXT2icVZjVQapcArU5C5gLEvA-hkq9o",
+        "title": "Pokémon Unbound 2.1.1.1 Trainers Documentation",
+        "url": "https://docs.google.com/spreadsheets/d/1Ha06sD9mKw5yXXT2icVZjVQapcArU5C5gLEvA-hkq9o",
+        "tabs": {
+          "Intro": [
+            "220234150",
+            "06842a485c24f6428060841ebdfdf403cdbe9e46d26aac68db35c250cacde720"
+          ],
+          "LEVEL CAPS": [
+            "736517781",
+            "fbce562f30af6936c16f0133c9eaa1045cef5cbc1f0b154c9fc14dcd94e7b415"
+          ]
+        }
+      },
+      "bosses_insane": {
+        "id": "1pLTQKQkWTnSkev4_kcjHbY0AkBujbTUDybxXFNZ_aVY",
+        "title": "Bosses (Insane Difficulty), Unbound 2.1.1.1",
+        "url": "https://docs.google.com/spreadsheets/d/1pLTQKQkWTnSkev4_kcjHbY0AkBujbTUDybxXFNZ_aVY",
+        "tabs": {
+          "Gym Leaders": [
+            "707456878",
+            "511e2b3bdcb942b0b3c5bc300c60e733d29fe3fb26156e9463b434cc26ef3962"
+          ],
+          "Pokemon League": [
+            "702503872",
+            "6b5a09721decd0b00ebb4286a718cb5f24f1ff5df49b604853928094818143c9"
+          ],
+          "Rival": [
+            "1758032880",
+            "9f3602e3fd283f19183082c43c141667b46de8db34dfddfa34cc3f2bd5fa3774"
+          ],
+          "Team Shadow Bosses": [
+            "1997196398",
+            "657a3399b168e901234bc61c08a34d9588ab8b163974a4210368998f7a6633f2"
+          ],
+          "Team Light Of Ruin Bosses": [
+            "2114438586",
+            "e600dde829b5ca714e531bc1715f3efa67fe36124675eaca2aeae29e7f1cb70f"
+          ],
+          "Boss Wild Battles": [
+            "1514980203",
+            "6ef1b88db078ff55e96510dc9c15d82fa10167099cfb05e1ceef4b4d78cd4bd0"
+          ],
+          "Mega Trainers": [
+            "312677232",
+            "071f9313361feff44400eadb24afb1361fb3833ccb81752144c2115749f3e22f"
+          ],
+          "Other Bosses": [
+            "1839373825",
+            "f8a4d50c1761030376d89fb5b3d6edd2a99f0e33b19a990e26a3de8603f8f07b"
+          ],
+          "Title Defense": [
+            "1995163242",
+            "66fdd47d55d7523325853506a0031ccf8d84116ce704178b359c76622f08fe40"
+          ],
+          "Battleground": [
+            "1634703118",
+            "7d57f060303eade19f3198ad7d19b02f16458f53235bce0b277090c7925eda4a"
+          ]
+        }
+      },
+      "bosses_expert": {
+        "id": "1yl1AXKfarFb8_8-iF8We9zmLB135kxJ82yOGQDoMHOs",
+        "title": "Bosses (Expert Difficulty), Unbound 2.1.1.1",
+        "url": "https://docs.google.com/spreadsheets/d/1yl1AXKfarFb8_8-iF8We9zmLB135kxJ82yOGQDoMHOs",
+        "tabs": {
+          "Gym Leaders": [
+            "707456878",
+            "13b44df0add87a7df702ee55cfe419f51c5b5f718ea415da048d1bfef3933479"
+          ],
+          "Pokemon League": [
+            "702503872",
+            "12dea5cd7b764d7e72afd06dee0d363a05fdb9abf07e1365c2b3d491370817fd"
+          ],
+          "Rival": [
+            "1758032880",
+            "c88e4d7b2ced0917a9f7720d5428051c9e011caf2d548763cce255fee36c138e"
+          ],
+          "Team Shadow Bosses": [
+            "1997196398",
+            "0633a015fbb92a7273fe8315262ed17385e4720e44ac8e71adcf6f04015f1909"
+          ],
+          "Team Light Of Ruin Bosses": [
+            "2114438586",
+            "4955a36aa956981473703ac211eb16597960081ec7ddbbcef2f6c86aab405e8d"
+          ],
+          "Boss Wild Battles": [
+            "1514980203",
+            "028fa9df0f5e1086aa92164af9beaae882f4bf6d25fd6f051a362f3ee0380331"
+          ],
+          "Mega Trainers": [
+            "312677232",
+            "e398e8fcff7d3d4a155c661026c8d0cead15a2246c76ec6454ecc2551cbf039d"
+          ],
+          "Other Bosses": [
+            "1839373825",
+            "8a8584bedea6866a138c006a249488161841d7123600865ae9904f51366cc8b0"
+          ],
+          "Title Defense": [
+            "25139047",
+            "4f998c5d9afefb3b38ab32128e97fdb4052780e830ce4cddc2f644d292295265"
+          ],
+          "Battleground": [
+            "796626871",
+            "d310f9a009b847e76b971f4acc5a2fe05185e9b24c94ebf16d68185f8d950b18"
+          ]
+        }
+      },
+      "bosses_difficult": {
+        "id": "1_HF-bxEfamTW8S3q7tLjHWWPjo9E1QLS5dtMIhJHoeY",
+        "title": "Bosses (Difficult Difficulty), Unbound 2.1.1.1",
+        "url": "https://docs.google.com/spreadsheets/d/1_HF-bxEfamTW8S3q7tLjHWWPjo9E1QLS5dtMIhJHoeY",
+        "tabs": {
+          "Gym Leaders": [
+            "707456878",
+            "59a0175d6a792a2061ce55837252a9e0116540afe1031338fc06cc83c6efb223"
+          ],
+          "Pokemon League": [
+            "702503872",
+            "3531ea8b078b18c08621776b84eead9032741a3a0f739896b070d67bb1e761f1"
+          ],
+          "Rival": [
+            "1758032880",
+            "7678db7918ebbba613bf5427b44d19b29e55f1e6b48ddad647f026cd2e6b3733"
+          ],
+          "Team Shadow Bosses": [
+            "1997196398",
+            "1aa024a7427b49594092baa279c93dd2260c3f47020d90ee7420af88561b17c3"
+          ],
+          "Team Light Of Ruin Bosses": [
+            "2114438586",
+            "70187210663b9e271ecbe07ea11117ec8cb21025f3774a19b881c1a4894d1851"
+          ],
+          "Boss Wild Battles": [
+            "1514980203",
+            "7ca7b42390f40dd6d38811d2e96f1ab10bf32a191070069229ea1c0d5d3e8b67"
+          ],
+          "Mega Trainers": [
+            "312677232",
+            "9bb1df8c92fe86529fc77e862688cd2ba32386963da6fe83a05e32b7e6b79d43"
+          ],
+          "Other Bosses": [
+            "1839373825",
+            "1a64ee7f915e93f53fb1131cf9fe4740363aecb732aeb3e6b0897acbef854a9d"
+          ],
+          "Title Defense": [
+            "1629275060",
+            "f39a3dc41ef068dc2524aeaca0ec5b4b394c0d5a0f5ea4d20ec56cff6e1bff38"
+          ],
+          "Battleground": [
+            "1901963591",
+            "857184ab94dbcb7fe1ffab2550208505b54e06bd6651d7246f8ca2a0d043136a"
+          ]
+        }
+      },
+      "locations": {
+        "id": "1PyGm-yrit5Ow6cns2tBA9VEMwLVMzn3YhDRipABjLUM",
+        "title": "Pokémon Unbound Location Guide v2.1.1.1",
+        "url": "https://docs.google.com/spreadsheets/d/1PyGm-yrit5Ow6cns2tBA9VEMwLVMzn3YhDRipABjLUM",
+        "tabs": {
+          "Grass & Cave Encounters": [
+            "897380238",
+            "90f80cef9fea0cfc2b4ca78b600b05808b17e201551f4254970c7c5885807a6a"
+          ],
+          "Surfing, Fishing, Rock Smash": [
+            "115905588",
+            "3b9f2ef28b9a8c8cc8b140d3dafa34ccd6c9a0007f3f4abc7e76ee2cb12bb4d9"
+          ],
+          "Gift & Static Encounters": [
+            "686506153",
+            "a0cbeabc8911a4cd1fedf0621797f932694f133ff293cdc88682a82cf990df02"
+          ],
+          "Legend/Mythical & Ultra Beasts": [
+            "1189571582",
+            "4956c95459b047b2e0cbe90489be07d4c931d7cf3df360757bb219a2ec7b4125"
+          ],
+          "In-game trades & Game Corner": [
+            "55717469",
+            "4692033efdc8f7a83787d34c39e1a9303db748354ed358f09a1c2680ed6b9ca2"
+          ],
+          "Swarm Schedule": [
+            "1831781264",
+            "4fe43e08a84313ac9c01eb84207f0143c8cf98a64921e858bc4316caed24d3da"
+          ],
+          "Wild Held Items": [
+            "1193759761",
+            "dc6f7d533b708ab8f0ab7144d7e5e92d83502254ac8ba195c74d6021a3a06ef8"
+          ],
+          "TM & HM": [
+            "2040147333",
+            "dfec89d566a8081f6d56bc6cf60e5a1e517b45d37d9f670290680532d28937e1"
+          ],
+          "Megastone": [
+            "1702864226",
+            "fa73096c8d227e60acffd9b04d0081655d4054ffd644cc085da0b30544ec7849"
+          ],
+          "Z-Crystal": [
+            "29117963",
+            "5fb8588ad5f05454fa40f8eec3f10275e68be059f95f09b2bcaccc0961203357"
+          ]
+        }
+      }
+    },
+    "pastes": {
+      "note": "Showdown imports for 2.0.3.2, linked from the trainer documentation's intro. Cross-check only.",
+      "files": {
+        "insane": [
+          "iyN9Ls90",
+          "c0c3eaec66874e9c84700fe79a823e38829bf38b52b2d78fac47fa62e5da1d5f"
+        ],
+        "expert": [
+          "vdh9AHwe",
+          "cbd7ce1c4a9984c0b69b00acfbd36d1ed69fba87416d516b6d995c4815909b00"
+        ],
+        "difficult": [
+          "v2kwdsux",
+          "ca0a237a4acea0a50936fee402a5336417c0ae60d2b630542d0332120c31f62f"
+        ],
+        "all": [
+          "dRj8YnX0",
+          "ddf7862e8565d0b0e20fb877ec94edf0d67fe762410f73f48f7d7266a2fdd98f"
+        ]
+      }
+    }
   }
 }
