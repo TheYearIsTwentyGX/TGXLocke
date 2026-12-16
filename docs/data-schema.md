@@ -290,7 +290,7 @@ The record carries either `species` or `species_options[]`. Each `type` adds som
 | `roamer` | `location: null`, `roam_locations[]`, `roam_areas[]`, `condition: {player_starter}` | One per starter: Bulbasaur → Entei, Charmander → Suicune, Squirtle → Raikou. Lv50, released by `flag:sevii_quest_complete`. |
 | `trade` | `requested_species`, `nickname`, `ot_name`, `ot_id`, `held_item`, `ivs{hp,atk,def,spe,spa,spd}`, `ability`, `nature`; in Gen 2 `dvs{atk,def,spe,spc,hp}` and `gender` instead of `ivs`, `ability` and `nature` | Version-specific in-game trades |
 | `game_corner` | `cost: {coins}` | Celadon prize Pokémon, with version-specific species, levels and prices. Requires `item:coin_case`. |
-| `bug_contest` | `species_options`, `pool[]` (`{species, rate, min_level, max_level}`) | Gen 2's Bug-Catching Contest (National Park). `pool` is the contest's own wild table; its rates sum to 100. The app always gives it its own slot, apart from National Park's wild one. |
+| `bug_contest` | `species_options`, `pool[]` (`{species, rate, min_level, max_level}`) | The Bug-Catching Contest (National Park). `pool` is the contest's own wild table; its rates sum to 100. The app always gives it its own slot, apart from National Park's wild one. HGSS has four sets (one per day group), one record each with `choice_group: bug_contest`, so they share that slot. |
 
 `choice_group` links mutually exclusive options: only one per group can be obtained. The app should treat each record as its own potential encounter slot and apply the user's "gifts/statics are separate encounters" setting per `type`.
 

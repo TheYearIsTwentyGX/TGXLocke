@@ -1,6 +1,6 @@
 # tools/data: game data pipeline
 
-This pipeline generates `data/` (the bundled game data) from the pret decompilations: pokefirered (FireRed, LeafGreen), pokeemerald (Emerald), pokeruby (Ruby, Sapphire), pokegold (Gold, Silver), pokecrystal (Crystal) and pokeplatinum (Platinum). It uses only the Python 3 standard library, plus the system C preprocessor (`cpp`, from any GCC or Clang) for the Emerald hacks, whose pokeemerald-expansion sources lean on macros. No code from a hack is run.
+This pipeline generates `data/` (the bundled game data) from the pret decompilations: pokefirered (FireRed, LeafGreen), pokeemerald (Emerald), pokeruby (Ruby, Sapphire), pokegold (Gold, Silver), pokecrystal (Crystal), pokeplatinum (Platinum) and pokeheartgold (HeartGold, SoulSilver). It uses only the Python 3 standard library, plus the system C preprocessor (`cpp`, from any GCC or Clang) for the Emerald hacks, whose pokeemerald-expansion sources lean on macros. No code from a hack is run.
 
 ```sh
 python3 -I tools/data/fetch.py --pokemondb   # once; needs network. Caches into tools/data/.cache/ (gitignored)
@@ -10,7 +10,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 
 - `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`) and Renegade Platinum (`tgxdata/renegade_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`) and Renegade Platinum (`tgxdata/renegade_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -23,6 +23,13 @@ Red, Blue and Yellow have their own builder too. It reads the pokered and pokeye
 
 ```sh
 python3 -I tools/data/build_gen1.py         # offline; rewrites data/games/{red,blue,yellow} and data/shared/gen1 only
+```
+
+HeartGold and SoulSilver have their own builder, which reads pret/pokeheartgold the same way and reuses Platinum's moves, abilities, names and sprites, so run it after `build_platinum.py`:
+
+```sh
+python3 -I tools/data/tgxdata/hgss.py       # once; needs network. About 3,900 files at the pinned commit, cached under .cache/remote/
+python3 -I tools/data/build_hgss.py         # offline; rewrites data/games/{heartgold,soulsilver} and data/shared/heartgold_soulsilver only
 ```
 
 Renegade Platinum has no source tree: its builder applies Drayano's documentation (v1.3.0, pinned in `sources.lock.json` as `renegade_platinum`) to the built Platinum data, with Ultra Sun's numbers from PokeAPI as the docs' baseline, and writes both versions as overlays. Run it after `build_platinum.py`:
@@ -71,6 +78,10 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/platinum.py` | pokeplatinum: the files a build needs (`needed`), `fetch()`, and read access to the cache (`Source`) |
 | `tgxdata/platinum_curated.py` | Hand-written Platinum knowledge: places in story order with their gates, bosses, gifts and statics, item gifts |
 | `tgxdata/platinum_checks.py` | Platinum spot checks for `validate.py` |
+| `tgxdata/hgss.py` | pokeheartgold: the files a build needs, `fetch()`, and read access to the cache (`Source`: JSON, text, message banks, NARCs) |
+| `tgxdata/hgss_curated.py` | Hand-written HGSS knowledge: places in story order with their gates, bosses and rematches, specials, roamers, version-only gifts |
+| `tgxdata/hgss_checks.py` | HeartGold and SoulSilver spot checks for `validate.py` |
+| `build_hgss.py` | Builds `data/games/{heartgold,soulsilver}` and `data/shared/heartgold_soulsilver` |
 | `tgxdata/gen4_trainers.py` | The Gen 4 trainer personality (`TrainerData_BuildParty`): nature, ability and gender |
 | `tgxdata/renegade.py` | Renegade Platinum's docs: pinned and sha-checked reads, `fetch()`, a parser per document, and the name lookups that fail on an unknown name |
 | `tgxdata/renegade_curated.py` | Hand-written Renegade Platinum knowledge: doc places and trainer sections onto Platinum's areas, the added battles and their order, nuzlocke.app ids, the new moves and items, gifts and statics with their gates |

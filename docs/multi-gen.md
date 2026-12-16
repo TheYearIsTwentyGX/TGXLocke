@@ -153,6 +153,34 @@ python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/plati
 - The daily pools are spread evenly over the day's two slots, so their rates are rounded whole numbers.
 - The Underground isn't modelled.
 
+## HeartGold and SoulSilver
+
+`data/games/heartgold`, `data/games/soulsilver` and `data/shared/heartgold_soulsilver` come from pret/pokeheartgold, read file by file at the commit pinned in `sources.lock.json` (JSON where the decomp has it, plus NARCs for moves, learnsets, egg moves and NPC trades, and the map scripts and events).
+
+```sh
+python3 -I tools/data/tgxdata/hgss.py   # once: caches about 3,900 files (resumable, rate-limited)
+python3 -I tools/data/build_hgss.py     # offline; run after build_platinum.py. Rewrites both games and shared/heartgold_soulsilver
+```
+
+- **Mechanics:** the `heartgold_soulsilver` version group: Gen 4 (per-move split, Gen 4 damage, no badge boosts), Smogon DPP sets, the Route 34 Day-Care, and the encounter conditions `time`, `swarm` and `radio`. Moves, abilities and species names reuse Platinum's; the build checks every move against HGSS's own move data.
+- **Wild tables:** morning, day and night land tables; the radio's Hoenn and Sinnoh Sound, which replace land slots 2–5 (`radio:hoenn_sound`, `radio:sinnoh_sound`); swarms from `sSwarmMapLUT` (land, surf or fishing: the fish swarm takes slots of each rod's table); the night fishing slot; Rock Smash; Headbutt trees as a common table and a `tree:rare` one (and `tree:secret` where a map has them). Radio and swarms need `flag:national_dex`, which Oak gives at Olivine's port after the Hall of Fame.
+- **Safari Zone:** the twelve areas' base tables (each slot 10%), as areas of one place. Placed objects and Baoba's layout changes are not modelled; `game.json` notes say so.
+- **Bug-Catching Contest:** the four sets of `mushi_encount.csv` (the first any day, the other three after the National Dex), one `bug_contest` special each, sharing `choice_group: bug_contest`, so they are one slot. The contest map's placeholder wild table is dropped.
+- **Places:** MAPSECs in story order with their gates, curated in `tgxdata/hgss_curated.py`. Gates are badges, HMs, the Squirtbottle, Executive Proton at the Slowpoke Well (`boss:proton_slowpoke_well`), the Clear or Tidal Bell, the wings, `flag:champion` for Kanto, Red for the Embedded Tower and Cerulean Cave, and all 16 badges for Mt. Silver.
+- **Specials:** starters, the Togepi egg, Eevee, Shuckle, Tentacool, Tyrogue, Dratini, the Kanto and Hoenn starters, Lapras, Sudowoodo, the Red Gyarados, the Rocket HQ Electrodes, Ho-Oh and Lugia (Lv45 for the cover mascot, Lv70 for the other), Suicune, the Kanto birds, Snorlax, Mewtwo, Kyogre (HeartGold, Blue Orb) or Groudon (SoulSilver, Red Orb) and Rayquaza; roamers (Raikou and Entei on 16 Johto routes, Latias or Latios on Kanto's 25 after the Lost Item); the NPC trades from `files/a/1/1/2`; both Game Corners; fossils by version. Celebi, the Spiky-eared Pichu, Primo's eggs, Arceus's Sinjoh gift and the Enigma Stone's Latios or Latias are `event_only`. The Pokéwalker is not modelled.
+- **Bosses:** 16 leaders, the rival seven times (keyed by the player's starter; the variant comes from his ace), Elder Li, Eusine and the Kimono Girls, the Rocket executives (Ariana at the HQ is the multi battle with Lance), the Elite Four, Lance and Red, plus the leaders' and League's rematches as optional postgame bosses. `players` lists Ethan and Lyra; no boss differs by player.
+- **Trainers:** every trainer, with natures, abilities and genders from the Gen 4 personality (`tgxdata/gen4_trainers.py`), including HGSS's per-trainer gender and ability overrides.
+- **Items:** item balls, hidden items, scripted gifts (the version's bell and wings, the orb from Mr. Pokémon after Red), marts by badge count and special marts, and Game Corner prizes.
+- **Tutors:** the Frontier Access tutor's moves with their BP cost, Headbutt in Ilex Forest, and Blackthorn's Draco Meteor and ultimate moves (`special_tutor`).
+- **Import:** nuzlocke.app's keys are `hg` and `ss`.
+- **Checks:** `tgxdata/hgss_checks.py` (34 spot checks per game), the pokemondb HeartGold/SoulSilver learnset cross-check (54 species, all identical), and `HeartGoldSoulSilverTest` (route per starter and player, rival variants, caps, radio and swarm tables, the contest slot, version differences, gates, lockout, the Gen 4 damage calc, nzsav keys).
+
+### Known gaps
+
+- Safari Zone object bonuses and area layouts, and the Pokéwalker, are not modelled.
+- Kenya (the Spearow loan) and the Olivine Gym's Steelix swap are not encounters here. The Skull and Armor Fossils (only by trading) are left out.
+- Rematch teams are one per leader; the phone-call variations are not read.
+
 ## ROM hacks: the overlay
 
 A hack is a folder under `data/games/<id>/` whose `game.json` names a base:

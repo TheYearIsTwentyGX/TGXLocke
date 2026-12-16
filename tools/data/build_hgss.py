@@ -695,7 +695,7 @@ class Game:
         for e in self.s.json("files/arc/safari_enc.json")["encounters"]:
             kind = e["area"].replace("SAFARI_ZONE_AREA_", "").lower()
             aid = f"safari_zone_{kind}"
-            loc["areas"].append(OrderedDict(id=aid, name=f"Safari Zone ({kind.replace('_', ' ').capitalize()})", map=None,
+            loc["areas"].append(OrderedDict(id=aid, name=kind.replace('_', ' ').capitalize(), map=None,
                                             has_wild_encounters=True))
             methods = []
             for key, meth in (("land", "land"), ("surf", "surf"), ("oldrod", "old_rod"), ("goodrod", "good_rod"), ("superrod", "super_rod")):

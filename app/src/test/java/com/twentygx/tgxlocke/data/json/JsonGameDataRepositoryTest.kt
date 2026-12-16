@@ -50,7 +50,7 @@ class JsonGameDataRepositoryTest {
             listOf(
                 "red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen",
                 "emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict", "platinum",
-                "renegade_platinum", "renegade_platinum_classic",
+                "renegade_platinum", "renegade_platinum_classic", "heartgold", "soulsilver",
             ),
             games.map { it.id.value },
         )
@@ -60,6 +60,7 @@ class JsonGameDataRepositoryTest {
         assertEquals("LeafGreen", byId.getValue("firered").counterpartName)
         assertEquals("FireRed", byId.getValue("leafgreen").counterpartName)
         assertEquals("Sapphire", byId.getValue("ruby").counterpartName)
+        assertEquals("SoulSilver", byId.getValue("heartgold").counterpartName)
         assertEquals("Ruby", byId.getValue("sapphire").counterpartName)
         assertNull(byId.getValue("emerald").counterpart)
         assertEquals("Silver", byId.getValue("gold").counterpartName)
