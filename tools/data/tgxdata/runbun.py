@@ -44,15 +44,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOCK = HERE.parent / "sources.lock.json"
-CACHE = HERE.parent / ".cache"
-DOCS = CACHE / "run_and_bun"
 UA = "Mozilla/5.0 (compatible; tgxlocke-data-pipeline/1.0)"
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
     from tgxdata.remote import PinnedRepo  # noqa: E402
+    from tgxdata.cachedir import CACHE  # noqa: E402
 else:
     from .remote import PinnedRepo
+    from .cachedir import CACHE
+DOCS = CACHE / "run_and_bun"
 
 # dekzeh/runandbundex path -> where the file sits in a pokeemerald-expansion 1.3.0 tree.
 DEX_FILES = OrderedDict([

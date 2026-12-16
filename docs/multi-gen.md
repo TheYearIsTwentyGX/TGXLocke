@@ -220,7 +220,7 @@ python3 -I tools/data/build_hgss.py     # offline; run after build_platinum.py. 
 `data/games/{x,y,omega_ruby,alpha_sapphire}` and `data/shared/{x_y,omega_ruby_alpha_sapphire,gen6}` come from PokeAPI's static mirror (pinned), Bulbapedia (each page pinned by revision and sha256 in `tools/data/gen6_bulbapedia.lock.json`; CC BY-NC-SA, facts only) and nuzlocke.data's leagues. There is no decompilation to read.
 
 ```sh
-python3 -I tools/data/tgxdata/gen6.py   # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under .cache/remote/
+python3 -I tools/data/tgxdata/gen6.py   # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under the source cache's remote/
 python3 -I tools/data/build_gen6.py     # offline; run after build_gen5.py (it starts from Black 2's species and moves)
 ```
 

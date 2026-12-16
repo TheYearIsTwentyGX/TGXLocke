@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the raw sources into tools/data/.cache/ (gitignored).
+"""Download the raw sources into the shared source cache (tgxdata/cachedir.py: ~/.cache/tgxlocke/data, or $TGX_DATA_CACHE).
 
     python3 tools/data/fetch.py              # decomp tarballs and Smogon ADV/GSC sets (pinned in sources.lock.json)
     python3 tools/data/fetch.py --pokemondb  # also the pokemondb.net pages validate.py cross-checks
@@ -17,7 +17,8 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CACHE = HERE / ".cache"
+sys.path.insert(0, str(HERE))
+from tgxdata.cachedir import CACHE  # noqa: E402
 UA = "Mozilla/5.0 (compatible; tgxlocke-data-pipeline/1.0)"
 
 # Species whose learnsets validate.py compares with pokemondb.net (every Gen 3 game's tab).

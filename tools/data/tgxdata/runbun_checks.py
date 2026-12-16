@@ -10,7 +10,7 @@ Each check cites the source it reads, all pinned as ``run_and_bun`` in sources.l
 - nuzlocke.app's community lists, domtronn/nuzlocke.data routes/emrunbun.txt and leagues/emrunbun.txt at commit
   baf5df5a00b5f0772a9e5c9867ec9fe6b2891278 (2023-04-19). Quoted below as that file spells them.
 
-Measured when this file was written (see .cache/run_and_bun/build_report.json):
+Measured when this file was written (see <cache>/run_and_bun/build_report.json):
 - 95 of the sheet's 96 wild tables equal the wild file; Route 119's surf table differs (noted on that table).
 - 1621 of the doc's 1851 trainer Pokémon align with dekzeh/calc, 1623 with the fork. 88 trainers have a Pokémon the
   calculators lack (optional water routes, Route 134, the Abandoned Ship, Gabby & Ty, May's first battle); they say so.

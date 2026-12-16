@@ -1,7 +1,7 @@
 """Sun, Moon, Ultra Sun and Ultra Moon: the pinned sources build_gen7.py reads.
 
 There is no decompilation of a 3DS game, so the data comes from several pinned sources, each
-fetched once into ``.cache/remote/`` and read offline after:
+fetched once into ``<cache>/remote/`` and read offline after:
 
 - **kwsch/PKHeX** (GPL-3.0 for its code; only its data files are read), pinned to a commit. Its
   resources are dumps of the games' own tables: the personal tables of Sun and Moon and of Ultra
@@ -209,7 +209,7 @@ class Bulbapedia:
 
     ``gen7_bulbapedia.lock.json`` maps each title to ``[revid, sha256]``. ``fetch(titles)``
     pins titles not yet in the lock to their current revision (50 a request, through the
-    MediaWiki API), and caches every pinned revision under ``.cache/remote/bulbapedia/``."""
+    MediaWiki API), and caches every pinned revision under ``<cache>/remote/bulbapedia/``."""
 
     def __init__(self, offline=True):
         self.offline = offline

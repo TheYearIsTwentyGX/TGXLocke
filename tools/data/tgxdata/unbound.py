@@ -2,7 +2,7 @@
 
 Unbound (Skeli, v2.1.1.1, a FireRed ROM hack on the Complete Fire Red Upgrade engine with the
 Dynamic Pokémon Expansion) has a closed game but an open engine. Every source is pinned in
-``sources.lock.json`` (``unbound``) and cached under ``tools/data/.cache/remote/``:
+``sources.lock.json`` (``unbound``) and cached under ``<cache>/remote/`` (cachedir.py):
 
 - ``dpe``: Skeli789/Dynamic-Pokemon-Expansion, branch ``Unbound``, at "Changes for 2.1.1"
   (2022-11-08). Unbound's own species data: base stats, types, abilities, learnsets, egg moves,
@@ -40,13 +40,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOCK = HERE.parent / "sources.lock.json"
-CACHE = HERE.parent / ".cache" / "remote"
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
-    from tgxdata.remote import PinnedRepo, UA  # noqa: E402
+    from tgxdata.remote import CACHE, PinnedRepo, UA  # noqa: E402
 else:
-    from .remote import PinnedRepo, UA
+    from .remote import CACHE, PinnedRepo, UA
 
 
 def lock():

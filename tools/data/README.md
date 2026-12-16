@@ -3,10 +3,12 @@
 This pipeline generates `data/` (the bundled game data) from the pret decompilations: pokefirered (FireRed, LeafGreen), pokeemerald (Emerald), pokeruby (Ruby, Sapphire), pokegold (Gold, Silver), pokecrystal (Crystal), pokeplatinum (Platinum) and pokeheartgold (HeartGold, SoulSilver); Gen 5 comes from pokebw2 (the Black 2 and White 2 decompilation), Black's trainer archives and PokeAPI. It uses only the Python 3 standard library, plus the system C preprocessor (`cpp`, from any GCC or Clang) for the Emerald hacks, whose pokeemerald-expansion sources lean on macros. No code from a hack is run.
 
 ```sh
-python3 -I tools/data/fetch.py --pokemondb   # once; needs network. Caches into tools/data/.cache/ (gitignored)
+python3 -I tools/data/fetch.py --pokemondb   # once; needs network. Caches into the shared source cache (see below)
 python3 -I tools/data/build.py               # offline and deterministic; rewrites data/shared and data/games
 python3 -I tools/data/validate.py            # integrity checks, spot checks, pokemondb.net learnset cross-check
 ```
+
+**The source cache** is shared by every checkout and worktree: `~/.cache/tgxlocke/data` by default, or wherever `TGX_DATA_CACHE` points (`TGX_DATA_CACHE=tools/data/.cache` keeps a per-checkout cache, which `.gitignore` still covers). Every source is pinned by commit and sha256 in `sources.lock.json` (and Bulbapedia pages by revision in the `*_bulbapedia.lock.json` files), so a file cached once is the same file for every branch, and a new worktree needs no download. `tgxdata/cachedir.py` resolves the path; every fetcher and builder reads it, and `check.py` passes it to the builders it runs. A full fetch is about 1.5 GB. Fetch what your builder needs while developing (its fetcher below), and run `check.py --fetch` before opening a PR.
 
 - `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
@@ -15,7 +17,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
 ```sh
-python3 -I tools/data/tgxdata/platinum.py   # once; needs network. About 4,100 files at the pinned commit, cached under .cache/remote/
+python3 -I tools/data/tgxdata/platinum.py   # once; needs network. About 4,100 files at the pinned commit, cached under the source cache's remote/
 python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/platinum and data/shared/platinum only
 ```
 
@@ -28,35 +30,35 @@ python3 -I tools/data/build_gen1.py         # offline; rewrites data/games/{red,
 HeartGold and SoulSilver have their own builder, which reads pret/pokeheartgold the same way and reuses Platinum's moves, abilities, names and sprites, so run it after `build_platinum.py`:
 
 ```sh
-python3 -I tools/data/tgxdata/hgss.py       # once; needs network. About 3,900 files at the pinned commit, cached under .cache/remote/
+python3 -I tools/data/tgxdata/hgss.py       # once; needs network. About 3,900 files at the pinned commit, cached under the source cache's remote/
 python3 -I tools/data/build_hgss.py         # offline; rewrites data/games/{heartgold,soulsilver} and data/shared/heartgold_soulsilver only
 ```
 
 Black, White, Black 2 and White 2 have their own builder, which reads pokebw2 (the B2W2 decompilation), Black's trainer archives, PokeAPI and nuzlocke.data, and writes Black 2 and White 2's Challenge Mode as overlays:
 
 ```sh
-python3 -I tools/data/tgxdata/gen5.py       # once; needs network. About 6,500 files (pokebw2 lists its folders through GitHub's contents API), cached under .cache/remote/
+python3 -I tools/data/tgxdata/gen5.py       # once; needs network. About 6,500 files (pokebw2 lists its folders through GitHub's contents API), cached under the source cache's remote/
 python3 -I tools/data/build_gen5.py         # offline; rewrites data/games/{black,white,black_2,white_2,black_2_challenge,white_2_challenge} and data/shared/gen5 only
 ```
 
 Diamond and Pearl have no usable decompilation (pret/pokediamond keeps its data in binary archives), so their builder derives from the *built* Platinum data (species, abilities, natures, types, the item catalogue, sprites and the map's areas, all copied) and reads what differs from pinned public sources: PokeAPI (wild tables with their time, swarm, Poké Radar and GBA-slot conditions; the `diamond-pearl` learnsets, machines and each move's `past_values`), Bulbapedia (item lists, honey trees, boss parties; every page pinned by revision id and sha256 in `dp_bulbapedia.lock.json`) and nuzlocke.data's `leagues/dp.txt`. Every build compares each place's wild species in PokeAPI with Bulbapedia's catch tables (`tgxdata/dp_xcheck.py`) and stops on a difference it does not explain. Run it after `build_platinum.py`:
 
 ```sh
-python3 -I tools/data/tgxdata/dp.py         # once; needs network. PokeAPI files and Bulbapedia pages, cached under .cache/remote/
+python3 -I tools/data/tgxdata/dp.py         # once; needs network. PokeAPI files and Bulbapedia pages, cached under the source cache's remote/
 python3 -I tools/data/build_dp.py           # offline; rewrites data/games/{diamond,pearl} and data/shared/diamond_pearl only
 ```
 
 X, Y, Omega Ruby and Alpha Sapphire have no decompilation: their builder reads PokeAPI, Bulbapedia (pages pinned by revision in `gen6_bulbapedia.lock.json`) and nuzlocke.data, and starts from the built Gen 5 data. Run it after `build_gen5.py`:
 
 ```sh
-python3 -I tools/data/tgxdata/gen6.py       # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under .cache/remote/
+python3 -I tools/data/tgxdata/gen6.py       # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under the source cache's remote/
 python3 -I tools/data/build_gen6.py         # offline; rewrites data/games/{x,y,omega_ruby,alpha_sapphire} and data/shared/{x_y,omega_ruby_alpha_sapphire,gen6} only
 ```
 
 Sun, Moon, Ultra Sun and Ultra Moon have no decompilation either: their builder reads PKHeX's dumps of the games' tables (pinned commit), Bulbapedia (pages pinned by revision in `gen7_bulbapedia.lock.json`), PokeAPI, nuzlocke.data, and for the Ultra games the Project Pokémon trainer dump and SciresM's encounter dumps (pinned by sha256 in `sources.lock.json`). It does not read any other built game:
 
 ```sh
-python3 -I tools/data/tgxdata/gen7.py       # once; needs network. PKHeX resources, Bulbapedia pages, the dumps, sprites and Smogon's gen7 sets, cached under .cache/remote/
+python3 -I tools/data/tgxdata/gen7.py       # once; needs network. PKHeX resources, Bulbapedia pages, the dumps, sprites and Smogon's gen7 sets, cached under the source cache's remote/
 python3 -I tools/data/build_gen7.py         # offline; rewrites data/games/{sun,moon,ultra_sun,ultra_moon} and data/shared/{sun_moon,ultra_sun_ultra_moon,gen7} only
 ```
 
@@ -74,7 +76,7 @@ It prints its cross-checks: learnsets (PKHeX against PokeAPI), TMs, every wild t
 Renegade Platinum has no source tree: its builder applies Drayano's documentation (v1.3.0, pinned in `sources.lock.json` as `renegade_platinum`) to the built Platinum data, with Ultra Sun's numbers from PokeAPI as the docs' baseline, and writes both versions as overlays. Run it after `build_platinum.py`:
 
 ```sh
-python3 -I tools/data/tgxdata/renegade.py   # once; needs network. The 11 docs (sha-checked) and the PokeAPI files, cached under .cache/remote/
+python3 -I tools/data/tgxdata/renegade.py   # once; needs network. The 11 docs (sha-checked) and the PokeAPI files, cached under the source cache's remote/
 python3 -I tools/data/build_renegade.py     # offline; rewrites data/games/renegade_platinum and renegade_platinum_classic only
 ```
 
@@ -96,7 +98,7 @@ python3 -I tools/data/build_runbun.py       # offline; rewrites data/games/run_a
 Blaze Black 2 and Volt White 2 Redux are built the same way: the builder applies Drayano's documentation (v1.4.1, pinned in `sources.lock.json` as `bbvw2_redux`) to the built Black 2 and White 2 data, with Sword and Shield's numbers from PokeAPI as the docs' baseline, and writes both versions and their Challenge Modes as overlays. Run it after `build_gen5.py`:
 
 ```sh
-python3 -I tools/data/tgxdata/redux.py      # once; needs network. The 12 docs and nuzlocke.app's lists (sha-checked) and the PokeAPI files, cached under .cache/remote/
+python3 -I tools/data/tgxdata/redux.py      # once; needs network. The 12 docs and nuzlocke.app's lists (sha-checked) and the PokeAPI files, cached under the source cache's remote/
 python3 -I tools/data/build_redux.py        # offline; rewrites data/games/{blaze_black_2,volt_white_2}_redux[_challenge] only
 ```
 
@@ -118,7 +120,7 @@ python3 -I tools/data/build_unbound.py      # offline; cross-checks, then rewrit
 
 ```sh
 python3 -I tools/data/check.py            # offline; exits 0 when byte-identical, 1 when files differ, 2 when a builder fails
-python3 -I tools/data/check.py --fetch    # fetch every pinned source into .cache first (network; resumable; a few thousand files)
+python3 -I tools/data/check.py --fetch    # fetch every pinned source into the source cache first (network; resumable; a few thousand files)
 ```
 
 It runs `build.py` (the Gen 1–3 bases, the Emerald hacks and Run & Bun, which `build.py` builds too), then `build_platinum.py`, `build_dp.py`, `build_gen1.py`, `build_hgss.py`, `build_gen5.py`, `build_redux.py`, `build_gen6.py`, `build_gen7.py`, `build_bdsp.py`, `build_renegade.py`, `build_radred.py`, `build_unbound.py` and `build_kaizo.py`, each from an empty `data/` (only `data/registry.json`, which is hand-maintained, is copied in). The repo is never written to. Run it after changing any builder, curated table or `data/` file; a hand edit of generated data is a diff here, and the fix is to change the builder. Allow several minutes.
@@ -156,7 +158,7 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `build_hacks.py` | Rebuilds only the Emerald hacks over an already built `data/` (the quick loop while working on one); `build.py` builds them too |
 | `tgxdata/sprite_store.py` | Content-addressed sprite store, one per generation |
 | `tgxdata/overlay.py` | ROM-hack overlays: merge patch and patch-file ops, mirroring the app's `OverlayResolver` (`docs/multi-gen.md`) |
-| `tgxdata/remote.py` | Pinned GitHub file fetcher: raw files at a commit, rate-limited, cached under `.cache/remote/`, 404s remembered |
+| `tgxdata/remote.py` | Pinned GitHub file fetcher: raw files at a commit, rate-limited, cached under the source cache's `remote/`, 404s remembered |
 | `tgxdata/pokeapi.py` | PokeAPI over its static mirror (PokeAPI/api-data at the commit in `sources.lock.json`): resources, indexes, per-generation type charts |
 | `tgxdata/typechart.py` | The Gen 1, Gen 2–5 and Gen 6+ type charts, checked against PokeAPI by `tests/test_typechart.py` |
 | `tgxdata/platinum.py` | pokeplatinum: the files a build needs (`needed`), `fetch()`, and read access to the cache (`Source`) |

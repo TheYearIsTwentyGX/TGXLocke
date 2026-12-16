@@ -1,7 +1,7 @@
 """Diamond and Pearl: the pinned sources build_dp.py reads.
 
 Diamond and Pearl have no usable decompilation (pret/pokediamond keeps its data in binary NARCs), so
-the data comes from pinned public sources, each fetched once into ``.cache/remote/`` and read offline
+the data comes from pinned public sources, each fetched once into ``<cache>/remote/`` and read offline
 after. Everything the games share with Platinum (species stats and types, move text, abilities,
 natures, the 1,160-item catalogue's names, sprites, the map's areas and their ids) is read from the
 *built* Platinum data (``data/games/platinum``), which ``build_platinum.py`` writes from pokeplatinum.
@@ -109,7 +109,7 @@ class Bulbapedia:
 
     ``dp_bulbapedia.lock.json`` maps each title to ``[revid, sha256]``. ``fetch(titles)`` pins titles
     not yet in the lock to their current revision (50 a request, through the MediaWiki API), and
-    caches every pinned revision under ``.cache/remote/bulbapedia/``."""
+    caches every pinned revision under ``<cache>/remote/bulbapedia/``."""
 
     def __init__(self, offline=True):
         self.offline = offline

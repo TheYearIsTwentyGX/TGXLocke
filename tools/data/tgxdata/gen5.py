@@ -1,7 +1,7 @@
 """Black, White, Black 2 and White 2: the pinned sources build_gen5.py reads.
 
 There is no pret decomp of Generation 5, so the data comes from several pinned sources, each
-fetched once into ``.cache/remote/`` (rate-limited by ``remote.PinnedRepo``) and read offline after:
+fetched once into ``<cache>/remote/`` (rate-limited by ``remote.PinnedRepo``) and read offline after:
 
 - **fuddlesworth/pokebw2**, a byte-matching decomp of Black 2 and White 2 (GPL-3.0 for its code).
   Its ``res/`` tree holds the ROM's data as JSON, and its build checks that the archives it packs

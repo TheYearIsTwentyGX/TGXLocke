@@ -40,7 +40,7 @@ from tgxdata import gen7_checks  # noqa: E402
 from tgxdata import bdsp_checks  # noqa: E402
 from tgxdata import redux_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
-CACHE = HERE / ".cache"
+from tgxdata.cachedir import CACHE  # noqa: E402
 
 errors = []
 notes = []
