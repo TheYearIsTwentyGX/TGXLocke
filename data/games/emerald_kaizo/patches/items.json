@@ -1,0 +1,19 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"items",
+"upsert":{
+"poke_ball":{"price":10},
+"premier_ball":{"price":10},
+"ether":{"price":3000},
+"max_ether":{"price":7000},
+"elixir":{"price":7800},
+"max_elixir":{"price":9990},
+"rare_candy":{"price":1},
+"moon_stone":{"price":2100},
+"tm08":{"description":"Damage is equal to user's level.","machine":{"move":"seismic_toss"}},
+"tm32":{"description":"Deals damage and does recoil.","machine":{"move":"draco_meteor"}},
+"tm49":{"machine":{"move":"hidden_power_fighting"}},
+"tm50":{"description":"Enables full-power attack, but does recoil."}
+}
+}

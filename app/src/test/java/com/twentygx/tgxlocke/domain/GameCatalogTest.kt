@@ -89,7 +89,7 @@ class GameCatalogTest {
         val hacks = groups.single { it.hacks }
         assertEquals("ROM hacks", hacks.title)
         assertEquals(setOf("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict",
-            "run_and_bun", "radical_red", "radical_red_hardcore", "unbound", "unbound_difficult", "unbound_insane",
+            "run_and_bun", "emerald_kaizo", "radical_red", "radical_red_hardcore", "unbound", "unbound_difficult", "unbound_insane",
             "renegade_platinum", "renegade_platinum_classic"), hacks.games.map { it.id.value }.toSet())
         // Unbound is a preview: listed, not playable.
         assertEquals(setOf("unbound", "unbound_difficult", "unbound_insane"), hacks.games.filterNot { it.supported }.map { it.id.value }.toSet())
@@ -144,7 +144,8 @@ class GameCatalogTest {
                 "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
                 "bl" to GameId("black"), "wh" to GameId("white"), "bl2" to GameId("black_2"), "wh2" to GameId("white_2"),
                 "incem" to GameId("inclement_emerald"), "emrunbun" to GameId("run_and_bun"), "radred" to GameId("radical_red"),
-                "radred_hard" to GameId("radical_red_hardcore"), "renplat" to GameId("renegade_platinum"),
+                "emkaizo" to GameId("emerald_kaizo"), "radred_hard" to GameId("radical_red_hardcore"),
+                "renplat" to GameId("renegade_platinum"),
             ),
             keys,
         )

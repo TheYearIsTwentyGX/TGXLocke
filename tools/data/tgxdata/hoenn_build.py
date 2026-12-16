@@ -41,6 +41,10 @@ def pick(value, game):
 
 
 class HoennGameBuild:
+    # Curated gifts and statics, matched by map and species; a hack built from a recompiled tree adds its own.
+    GIFTS = C.GIFTS
+    STATICS = C.STATICS
+
     def __init__(self, B, game, root, lock, emerald_decomp):
         self.B = B
         self.game = game
@@ -296,7 +300,7 @@ class HoennGameBuild:
         team = C.TEAM[g]
         for ev in self.events["givemon"] + self.events["egg"]:
             sp = species_id(ev["species"]) if ev["species"].startswith("SPECIES_") else ev["species"]
-            cur = next((c for c in C.GIFTS if c["map"] == ev["map"] and c["species"] == sp), None)
+            cur = next((c for c in self.GIFTS if c["map"] == ev["map"] and c["species"] == sp), None)
             if not cur:
                 raise SystemExit(f"{g}: uncurated gift {sp} ({ev['label']}) on {ev['map']}")
             rec = OrderedDict(id=cur["id"], type=cur["type"], name=cur["name"], location=self.loc_of(ev["map"]), area=self.area_of(ev["map"]),
@@ -317,7 +321,7 @@ class HoennGameBuild:
             if key in seen_labels:
                 continue  # pokeruby: both hideout map sets run the same Electrode script
             seen_labels.add(key)
-            cands = [c for c in C.STATICS if c["map"] == ev["map"] and c["species"] == ev["species"]]
+            cands = [c for c in self.STATICS if c["map"] == ev["map"] and c["species"] == ev["species"]]
             cur = next((c for c in cands if c.get("label") and re.search(c["label"], ev["label"])), None) or \
                 next((c for c in cands if not c.get("label")), None)
             if not cur:

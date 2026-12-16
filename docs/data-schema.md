@@ -478,6 +478,26 @@ dekzeh's hack of Emerald (v1.07), as `run_and_bun`, nuzlocke.app key `emrunbun`.
 
 **Assumed or not modelled** (each noted in the data): where the Super Rod is given (Emerald's Old Rod fisherman in Dewford); the starter's level (5, as in Emerald); levels for fossils, roamers and Game Corner Pokémon, and trades' nicknames and IVs (no document gives them); gates inferred from the documents' order; the 1.3.0 item catalogue; the Champion's cap of 99 against Lv100 aces, as the document says.
 
+## Emerald Kaizo
+
+SinisterHoodedFigure's hack of Emerald (v1.1), as `emerald_kaizo`, nuzlocke.app key `emkaizo`. Every source is pinned in `tools/data/sources.lock.json` under `emerald_kaizo` (tarballs and files by sha256). `tgxdata/kaizo.py` reads:
+
+| Source | Used for |
+|---|---|
+| CreamElDudJafar/Pokemon-Emerald-Kaizo, a recompilation in pret's pokeemerald layout, read with `EMERALD` and `UPDATE1_1` defined (its community quality-of-life and bug-fix switches off) | Authoritative for everything: species, learnsets, evolutions, moves, machines, wild tables, trainers, map scripts, gifts, statics, trades and items |
+| Isotarge/emerald-kaizo-db (MIT): a dump of the 1.0 ROM, and its copy of the hack's encounter sheet | The 1.0 build (the tree without `UPDATE1_1`) against the ROM, field by field; the wild tables against the sheet |
+| willhoop/kaizodex v1.1.1 (MIT): trainers.json, changes.json | Every 1.1 trainer's species, levels, items, moves and natures; the documented move, TM, stat, ability and evolution changes |
+| domtronn/nuzlocke.data `leagues/emkaizo.txt`, `routes/emkaizo.txt` | nuzlocke.app's boss ids (`nzsav`) and a further list of boss teams and route species |
+
+- **Rules.** Emerald's: the type decides physical or special, the Gen 2–5 chart without Fairy, Gen 3 damage, natures, abilities and badge boosts.
+- **Moves.** 27 slots hold other moves: Drill Run, Earth Power, Gunk Shot, Head Smash, Wild Charge, X-Scissors, Draco Meteor, Force Palm, Shadow Sneak, Air Slash, Flash Cannon, Ice Shard, Hidden Power per type (`hidden_power_psychic`) and Weather Ball for Water and Fire (`weather_ball_water`), with their own ids. 1.0 had Hidden Power (Fighting) in Future Sight's slot; 1.1 has both, with Hidden Power (Fighting) in Snatch's slot, so TM49 teaches it. TM08 is Seismic Toss and TM32 Draco Meteor. Smogon's ADV sets that use a replaced move are dropped.
+- **Species.** The hack's stats, types and abilities (a second ability equal to the first is listed once), Deoxys with its Attack Forme stats, and its level evolutions for Kadabra, Machoke, Haunter and the other trade evolutions.
+- **Encounters.** Every table of the tree, read as Emerald's. The hack links Cave of Origin's three unused Ruby and Sapphire floors again (1F → B1F → B2F → B3F → Emerald's B1F, named B4F here), so they are areas with tables. Eight tables differ from the hack's encounter sheet; each keeps the game's table and says what the sheet has in its method's `notes`.
+- **Trainers and bosses.** All 527 trainers with their exact sets and natures. 46 bosses: Emerald's, Wallace in the Sootopolis Gym before Juan (both the eighth gym), Steven as Champion, Courtney and Matt where the hack moves them, Maxie in Terra Cave and Archie in Marine Cave (postgame), and the added battles as `mini_boss`: Red on Route 104, Route 113 and Victory Road and in the Trick House, the Trick House's two trios (puzzle 6 at seven badges, puzzle 8 after the Champion), Vito on Victory Road, and SHF, the 1.1 superboss in Meteor Falls. Rivals are keyed by `player_starter` and `player`. Bosses carry nuzlocke.app's `emkaizo` ids; its Brendan ids (`b0`–`b3`) import as the rival boss, which carries May's (`r0`–`r3`).
+- **Specials.** Celebi and Mewtwo at 100 in the Aqua Hideout, Entei, Raikou and Suicune at 100 in New Mauville, and the copies that share their flags (Safari Zone, Desert Underpass, Magma Hideout, Battle Frontier); Jirachi from Steven in place of Beldum, after the Champion; trades for Moltres, Zapdos and Articuno.
+
+**Not modelled, or from one source:** the community quality-of-life, aesthetics and bug-fix patches (switches in the recompilation, off here); SHF's team (in no source but the game's data); TM49's move (Kaizo Dex's change list still says Snatch); the eight wild tables where the sheet disagrees with the game.
+
 ## Unbound
 
 Skeli's hack of FireRed (v2.1.1.1, region Borrius), as `unbound` (Expert, nuzlocke.app key `unbound_exp`), `unbound_difficult` (key `unbound`) and `unbound_insane` (no key). The variants patch only `trainers` and `bosses` over `unbound`; Vanilla has no 2.1.1.1 trainer document and is not modelled. All three are `preview`: see "Not verified" below. Every source is pinned in `tools/data/sources.lock.json` under `unbound` (files by sha256, Google Sheets by the sha256 of their CSV). The hack's documents carry no licence, so the data is facts extraction with credit in `hack.credits` and `game.json.sources`. `tgxdata/unbound.py` reads:

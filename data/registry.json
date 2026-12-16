@@ -19,6 +19,7 @@
   {"id":"inclement_emerald","name":"Inclement Emerald","generation":3,"region":"hoenn","accent":"tide","nzsav":"incem"},
   {"id":"inclement_emerald_strict","name":"Inclement Emerald (Strict)","generation":3,"region":"hoenn","accent":"tide"},
   {"id":"run_and_bun","name":"Run & Bun","generation":3,"region":"hoenn","accent":"ochre","nzsav":"emrunbun"},
+  {"id":"emerald_kaizo","name":"Emerald Kaizo","generation":3,"region":"hoenn","accent":"berry","nzsav":"emkaizo"},
   {"id":"radical_red","name":"Radical Red","generation":3,"region":"kanto","accent":"berry","nzsav":"radred"},
   {"id":"radical_red_hardcore","name":"Radical Red (Hardcore)","generation":3,"region":"kanto","accent":"berry","nzsav":"radred_hard"},
   {"id":"unbound","name":"Unbound (Expert)","generation":3,"region":"borrius","accent":"slate","nzsav":"unbound_exp"},

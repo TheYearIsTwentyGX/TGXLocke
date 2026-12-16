@@ -10,7 +10,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 
 - `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`), Radical Red (`tgxdata/radred_checks.py`), Run & Bun (`tgxdata/runbun_checks.py`) and the Gen 5 games (`tgxdata/gen5_checks.py`, with the `/moves/5` cross-check). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`), Radical Red (`tgxdata/radred_checks.py`), Run & Bun (`tgxdata/runbun_checks.py`), Emerald Kaizo (`tgxdata/kaizo_checks.py`) and the Gen 5 games (`tgxdata/gen5_checks.py`, with the `/moves/5` cross-check). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -58,6 +58,13 @@ Run & Bun is built with the Emerald hacks (`build.py`, `build_hacks.py`) from a 
 ```sh
 python3 -I tools/data/tgxdata/runbun.py     # once; needs network. Docs, sheets (pinned by their cells), the dex files, both calculators, nuzlocke.data
 python3 -I tools/data/build_runbun.py       # offline; rewrites data/games/run_and_bun only
+```
+
+Emerald Kaizo is a binary hack, but a recompilation of 1.1 in pret's pokeemerald layout is public (CreamElDudJafar/Pokemon-Emerald-Kaizo). Its builder reads it with Emerald's Hoenn readers under `UPDATE1_1`, builds 1.0 too, cross-checks both against the 1.0 ROM dump, Kaizo Dex and nuzlocke.data, and diffs 1.1 into an overlay on Emerald. All sources are pinned as `emerald_kaizo`. Run it after `build.py`:
+
+```sh
+python3 -I tools/data/tgxdata/kaizo.py      # once; needs network. The recompilation and ROM dump tarballs, Kaizo Dex and nuzlocke.data files (sha-checked)
+python3 -I tools/data/build_kaizo.py        # offline; cross-checks, then rewrites data/games/emerald_kaizo only
 ```
 
 Unbound is built from its engine's source: Skeli's CFRU and DPE (Unbound branches), the Unbound Pokédex's ROM reads, the 2.1.1.1 trainer sheets and Location Guide, the 2.0.3.2 pastes and nuzlocke.data, all pinned as `unbound`. Run it after `build.py` and the Emerald hacks:
@@ -131,6 +138,12 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/runbun_build.py` | Builds Run & Bun over the synthesized tree (a `HackBuild` with the docs' trainers, bosses, items and specials), cross-checking the wild tables against the sheet and every set against both calculators |
 | `tgxdata/runbun_checks.py` | Run & Bun spot checks for `validate.py`, each citing its source, plus nuzlocke.app's `emrunbun` lists |
 | `build_runbun.py` | Builds `data/games/run_and_bun` |
+| `tgxdata/kaizo.py` | Emerald Kaizo's sources: pinned and sha-checked reads of the recompilation, the ROM dump, Kaizo Dex and nuzlocke.data, and `fetch()` |
+| `tgxdata/kaizo_curated.py` | Hand-written Emerald Kaizo knowledge: bosses with nuzlocke.app ids and timeline places, the hack's gifts and statics, Cave of Origin's linked floors, the tables where the encounter sheet disagrees |
+| `tgxdata/kaizo_xcheck.py` | Emerald Kaizo's cross-checks: the 1.0 build against the ROM dump (species, moves, learnsets, trainers), wild tables against the encounter sheet, 1.1 trainers against Kaizo Dex, bosses and routes against nuzlocke.app; every difference explained or the build fails |
+| `tgxdata/kaizo_build.py` | Builds Emerald Kaizo from the recompilation (a `HoennGameBuild`), then diffs it into an overlay on Emerald |
+| `tgxdata/kaizo_checks.py` | Emerald Kaizo spot checks for `validate.py`, each citing its source |
+| `build_kaizo.py` | Builds `data/games/emerald_kaizo` |
 | `tgxdata/unbound.py` | Unbound's sources: pinned and sha-checked reads of CFRU, DPE, the dex, the sheets, the pastes and nuzlocke.data, and `fetch()` |
 | `tgxdata/unbound_curated.py` | Hand-written Unbound knowledge: maps onto places, gates, bosses in story order with their sheet sections and nuzlocke.app ids, caps, specials, TM and HM places |
 | `tgxdata/unbound_xcheck.py` | Unbound's cross-checks: wild tables against the Location Guide, boss teams against the pastes and nuzlocke.app |
