@@ -329,11 +329,11 @@ internal fun ItemRow(data: GameData, place: ItemLocation, got: Boolean, onSetObt
     }
 }
 
-/** "Item ball", "Mart, ¥3,000", "Game Corner, 3,500 coins", "Hidden, needs the Itemfinder", with the data's hint after it. */
+/** "Item ball", "Mart, ¥3,000", "Game Corner, 3,500 coins", "Hidden, needs an item finder", with the data's hint after it. */
 internal fun sourceText(data: GameData, place: ItemLocation): String {
     val how = when (place.method) {
         ItemMethod.ITEM_BALL -> "Item ball"
-        ItemMethod.HIDDEN -> "Hidden item, found with the Itemfinder"
+        ItemMethod.HIDDEN -> "Hidden item, found with an item finder"
         ItemMethod.GIFT -> "Gift"
         ItemMethod.MART -> "Mart" + (place.price?.let { ", ¥%,d".format(it) } ?: "")
         ItemMethod.GAME_CORNER -> "Game Corner" + (place.price?.let { ", %,d coins".format(it) } ?: "")

@@ -114,6 +114,46 @@ def bw2_paths(r):
     return paths
 
 
+# The field: where every trainer, ball, hidden item, gift and shop is. Zone headers name a place and
+# the zone's scripts file; events list the zone's NPCs (trainers, item balls) and hidden-item spots;
+# the scripts hold gifts and shops. Read in two steps, as the zone list says which files exist.
+BW2_FIELD_FILES = ["generated/zones.txt", "generated/places.txt", "generated/script_text_banks.txt", "generated/field_scripts.txt",
+                   "res/field/shops/shops.json", "res/field/item_collectors/item_collectors.json"]
+BW2_GLOBAL_SCRIPTS = ["item_ball", "hidden_item", "move_tutor", "shop", "item_get", "item_collector", "fossil_revival", "dropped_item",
+                      "dream_world_items", "trainer", "npc_wild_battle", "move_reminder", "daycare"]
+
+
+def zone_names(r):
+    """Every zone's file stem, in the zone list's order."""
+    out = []
+    for line in r.read_text("generated/zones.txt").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line.startswith("ZONE_"):
+            out.append(line.split("=")[0].strip()[5:].lower())
+    return out
+
+
+def bw2_field_paths(r):
+    """The files of the first step: zone headers, events and places (the zones' scripts follow, ``bw2_script_paths``)."""
+    paths = list(BW2_FIELD_FILES)
+    for z in zone_names(r):
+        paths += [f"res/field/zones/{z}.json", f"res/field/events/{z}.json"]
+    paths += [f"res/field/places/{n}" for n in listdir(r, "res/field/places") if n.endswith(".json") and "schema" not in n]
+    paths += [f"res/field/scripts/global_{g}.s" for g in BW2_GLOBAL_SCRIPTS]
+    paths += [f"res/trainers/classes/{n}" for n in listdir(r, "res/trainers/classes") if n.endswith(".json") and "schema" not in n]
+    paths += ["generated/trainer_classes.txt", "generated/trainers.txt", "src/pml/pml_trainer_tool.c"]
+    return paths
+
+
+def bw2_script_paths(r):
+    """Each zone's own script file, from its header."""
+    paths = []
+    for z in zone_names(r):
+        h = r.json(f"res/field/zones/{z}.json")
+        paths.append(f"res/field/scripts/{h['scripts'].removeprefix('SCRIPTS_').lower()}.s")
+    return sorted(set(paths))
+
+
 # ------------------------------------------------------------------ pokeblack
 
 BLACK_TRDATA, BLACK_TRPOKE = "files/a/0/9/2", "files/a/0/9/3"
@@ -244,6 +284,16 @@ def smogon(offline=True):
     return json.loads(data)
 
 
+def fetch_field(verbose=True):
+    """Caches the field sources (Black 2 and White 2's zones, events, scripts and shops)."""
+    r = PinnedRepo(lock()["pokebw2"]["repo"], lock()["pokebw2"]["commit"], rate=12.0)
+    r.get_many(bw2_field_paths(r))
+    scripts = bw2_script_paths(r)
+    n = r.get_many(scripts)
+    if verbose:
+        print(f"pokebw2 field: {len(scripts)} script files ({n} fetched)", file=sys.stderr)
+
+
 def fetch(verbose=True):
     """Caches every file a build needs (about 5,000 small files; resumable)."""
     r = bw2(offline=False)
@@ -266,4 +316,8 @@ def fetch(verbose=True):
 
 
 if __name__ == "__main__":
-    fetch()
+    if sys.argv[1:] == ["field"]:
+        fetch_field()
+    else:
+        fetch()
+        fetch_field()

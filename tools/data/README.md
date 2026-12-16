@@ -151,7 +151,8 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/hgss_checks.py` | HeartGold and SoulSilver spot checks for `validate.py` |
 | `build_hgss.py` | Builds `data/games/{heartgold,soulsilver}` and `data/shared/heartgold_soulsilver` |
 | `tgxdata/gen5.py` | Gen 5 sources: pokebw2 (files and cached folder listings), Black's trainer archives (NARC reader), nuzlocke.data's leagues, PokeAPI, Smogon's gen5 sets; `fetch()` |
-| `tgxdata/gen5_curated.py` | Hand-written Gen 5 knowledge: places in story order with their gates, bosses, HM places, specials, grottoes' places |
+| `tgxdata/gen5_curated.py` | Hand-written Gen 5 knowledge: places in story order with their gates, bosses, HM places, specials, grottoes' places, field-zone folds, extra places and the tutor tables |
+| `tgxdata/gen5_field.py` | Black 2 and White 2's field data: trainer placement, item balls, hidden items, gifts and shops from the zones' events and scripts, and the trainer personality (nature) algorithm |
 | `tgxdata/gen5_checks.py` | Black, White, Black 2, White 2 and Challenge Mode spot checks for `validate.py` |
 | `build_gen5.py` | Builds the four Gen 5 games, the Challenge Mode overlays and `data/shared/gen5` |
 | `tgxdata/gen6.py` | Gen 6 sources: PokeAPI, Bulbapedia pages (pinned by revision), nuzlocke.data's leagues, PokeAPI's sprites, Smogon's gen6 sets; `fetch()` |

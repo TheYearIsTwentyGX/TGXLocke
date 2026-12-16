@@ -21,9 +21,11 @@ import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.GameStatus
+import com.twentygx.tgxlocke.domain.model.ItemMethod
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.PokemonType
+import com.twentygx.tgxlocke.domain.model.Requirement
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.Run
 import com.twentygx.tgxlocke.domain.model.SpecialType
@@ -32,6 +34,8 @@ import com.twentygx.tgxlocke.domain.model.TypeChartEra
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -142,6 +146,45 @@ class BlackWhiteTest {
         assertEquals(63, challenge.boss("iris")!!.levelCap(null))
         // The wild is the same.
         assertEquals(black2.locations.map { it.id }, challenge.locations.map { it.id })
+    }
+
+    @Test
+    fun `Black 2 and White 2 place every trainer, item and mart, and the tutors teach their moves`() {
+        for (d in listOf(black2, white2)) {
+            val plain = d.trainers.filter { !it.isBoss }
+            assertTrue("${d.game.id}: ${plain.size} plain trainers", plain.size > 450)
+            assertTrue(plain.all { d.location(it.locationId) != null && it.partySize in 1..6 })
+            // Route 4's Fisherman Andrew: a Psyduck and a Basculin at Lv16, found on the place's own screen.
+            val route4 = LocationReference.trainers(d.location("route_4")!!, d)
+            assertEquals(16, route4.first { it.id == "fisherman_andrew" }.maxLevel)
+            assertTrue(route4.size > 15)
+            // Every kind of placement, with Gen 5's price and coordinates.
+            val placed = d.itemLocations
+            assertTrue(placed.count { it.method == ItemMethod.ITEM_BALL } > 350)
+            assertTrue(placed.count { it.method == ItemMethod.HIDDEN } > 150)
+            assertEquals(1200, placed.first { it.itemId == "hyper_potion" && it.locationId == "driftveil_city" }.price)
+            assertEquals(90000, placed.first { it.itemId == "tm15" && it.locationId == "shopping_mall_nine" }.price)
+            assertTrue(placed.any { it.itemId == "lunar_wing" && it.locationId == "strange_house" })
+            // The shard tutors: 60 moves over four towns, each with its price in the notes.
+            val shard = d.tutors.filter { it.notes?.contains("Shards") == true }
+            assertEquals(60, shard.size)
+            assertEquals(setOf("driftveil_city", "lentimas_town", "humilau_city", "nacrene_city"), shard.map { it.locationId }.toSet())
+            assertEquals("10 Yellow Shards.", shard.first { it.moveId == "heat_wave" }.notes)
+            assertTrue(d.tutors.any { it.moveId == "draco_meteor" && it.locationId == "opelucid_city" && !it.oneTime })
+        }
+        assertNotNull(black2.location("black_city"))
+        assertNull(black2.location("white_forest"))
+        assertNotNull(white2.location("white_forest"))
+        assertNull(white2.location("black_city"))
+    }
+
+    @Test
+    fun `Black and White keep their nine free tutor moves, and the event ones need an event Pokemon`() {
+        for (d in listOf(black, white)) {
+            assertEquals(9, d.tutors.size)
+            assertEquals(setOf("frenzy_plant", "blast_burn", "hydro_cannon"), d.tutors.filter { it.locationId == "route_13" }.map { it.moveId }.toSet())
+            assertTrue(d.tutors.filter { it.moveId in setOf("relic_song", "secret_sword") }.all { Requirement("flag:event") in it.requires })
+        }
     }
 
     @Test
