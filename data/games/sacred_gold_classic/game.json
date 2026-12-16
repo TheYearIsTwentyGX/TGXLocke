@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"sacred_gold_classic",
+"id":"sacred_gold_classic",
+"name":"Pokémon Sacred Gold (Classic)",
+"status":"preview",
+"hack":{"base":"sacred_gold","notes":"The Classic patch: every change but those made directly to Pokémon (stats, types, abilities, TM compatibility, level-up moves; Patching Guide.txt). Evolutions change in both."},
+"patches":{"species":"patches/species.json","learnsets":"patches/learnsets.json"}
+}

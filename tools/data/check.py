@@ -17,6 +17,7 @@ touch the repo, and it runs them from an empty data/ in the order each one needs
     build_dp.py       Diamond, Pearl (derived from the built Platinum data, so it runs right after it)
     build_gen1.py     Red, Blue, Yellow
     build_hgss.py     HeartGold, SoulSilver
+    build_sgss.py     Sacred Gold, Storm Silver and their Classic variants (over HeartGold and SoulSilver, so right after them)
     build_gen5.py     Black, White, Black 2, White 2 and the Challenge Mode overlays
     build_redux.py    Blaze Black 2 and Volt White 2 Redux, with Challenge Mode (over Black 2 and White 2)
     build_gen6.py     X, Y, Omega Ruby, Alpha Sapphire (reuses Black 2's species records and Generation V's sprites)
@@ -50,11 +51,11 @@ sys.path.insert(0, str(HERE))
 from tgxdata.cachedir import CACHE, ENV  # noqa: E402
 
 # Fetchers first (network), each run like its docstring says.
-FETCHERS = ["fetch.py", "tgxdata/platinum.py", "tgxdata/hgss.py", "tgxdata/gen5.py", "tgxdata/renegade.py",
+FETCHERS = ["fetch.py", "tgxdata/platinum.py", "tgxdata/hgss.py", "tgxdata/sgss.py", "tgxdata/gen5.py", "tgxdata/renegade.py",
             "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py", "tgxdata/kaizo.py", "tgxdata/redux.py", "tgxdata/gen6.py",
             "tgxdata/gen7.py", "tgxdata/dp.py", "tgxdata/bdsp.py", "tgxdata/gen8.py", "tgxdata/gen9.py"]
 # Builders, in dependency order.
-BUILDERS = ["build.py", "build_platinum.py", "build_dp.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py", "build_gen7.py",
+BUILDERS = ["build.py", "build_platinum.py", "build_dp.py", "build_gen1.py", "build_hgss.py", "build_sgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py", "build_gen7.py",
             "build_bdsp.py", "build_gen8.py", "build_gen9.py",
             "build_renegade.py", "build_radred.py", "build_unbound.py", "build_kaizo.py"]
 # Committed files no builder writes.

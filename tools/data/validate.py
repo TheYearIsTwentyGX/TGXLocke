@@ -35,6 +35,7 @@ from tgxdata import dp_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata import gen5_checks  # noqa: E402
+from tgxdata import sgss_checks  # noqa: E402
 from tgxdata import gen6_checks  # noqa: E402
 from tgxdata import gen7_checks  # noqa: E402
 from tgxdata import bdsp_checks  # noqa: E402
@@ -491,6 +492,8 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: hack_checks.spot_checks(g, D, check, land_species, all_wild))(g)
                   for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")},
                **{g: (lambda g: lambda D: renegade_checks.spot_checks(g, D, check))(g) for g in ("renegade_platinum", "renegade_platinum_classic")},
+               **{g: (lambda g: lambda D: sgss_checks.spot_checks(g, D, check))(g)
+                  for g in ("sacred_gold", "storm_silver", "sacred_gold_classic", "storm_silver_classic")},
                **{g: (lambda g: lambda D: radred_checks.spot_checks(g, D, check))(g) for g in ("radical_red", "radical_red_hardcore")},
                "run_and_bun": lambda D: runbun_checks.spot_checks("run_and_bun", D, check),
                "emerald_kaizo": lambda D: kaizo_checks.spot_checks("emerald_kaizo", D, check),
