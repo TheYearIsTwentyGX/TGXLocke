@@ -60,6 +60,13 @@ python3 -I tools/data/tgxdata/runbun.py     # once; needs network. Docs, sheets 
 python3 -I tools/data/build_runbun.py       # offline; rewrites data/games/run_and_bun only
 ```
 
+Blaze Black 2 and Volt White 2 Redux are built the same way: the builder applies Drayano's documentation (v1.4.1, pinned in `sources.lock.json` as `bbvw2_redux`) to the built Black 2 and White 2 data, with Sword and Shield's numbers from PokeAPI as the docs' baseline, and writes both versions and their Challenge Modes as overlays. Run it after `build_gen5.py`:
+
+```sh
+python3 -I tools/data/tgxdata/redux.py      # once; needs network. The 12 docs and nuzlocke.app's lists (sha-checked) and the PokeAPI files, cached under .cache/remote/
+python3 -I tools/data/build_redux.py        # offline; rewrites data/games/{blaze_black_2,volt_white_2}_redux[_challenge] only
+```
+
 Emerald Kaizo is a binary hack, but a recompilation of 1.1 in pret's pokeemerald layout is public (CreamElDudJafar/Pokemon-Emerald-Kaizo). Its builder reads it with Emerald's Hoenn readers under `UPDATE1_1`, builds 1.0 too, cross-checks both against the 1.0 ROM dump, Kaizo Dex and nuzlocke.data, and diffs 1.1 into an overlay on Emerald. All sources are pinned as `emerald_kaizo`. Run it after `build.py`:
 
 ```sh
@@ -127,6 +134,11 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/renegade_build.py` | Builds Renegade Platinum and its Classic variant over Platinum, then diffs each into an overlay |
 | `tgxdata/renegade_checks.py` | Renegade Platinum spot checks for `validate.py`, each citing a doc line, plus nuzlocke.app's `renplat` list as a second source |
 | `build_renegade.py` | Builds `data/games/renegade_platinum` and `renegade_platinum_classic` |
+| `tgxdata/redux.py` | Redux's docs: pinned and sha-checked reads, `fetch()`, a parser per document, and the name lookups that fail on an unknown name |
+| `tgxdata/redux_curated.py` | Hand-written Redux knowledge: doc places and trainer sections onto Black 2's areas, bosses with nuzlocke.app ids, mini-bosses and Challenge Mode's Lance, gifts, statics, trades and TM places |
+| `tgxdata/redux_build.py` | Builds both Redux versions and their Challenge Modes over Black 2 and White 2, then diffs each into an overlay |
+| `tgxdata/redux_checks.py` | Redux spot checks for `validate.py`, each citing a doc line, plus nuzlocke.app's `blazevolt2` lists as a second source |
+| `build_redux.py` | Builds `data/games/blaze_black_2_redux`, `volt_white_2_redux` and their `_challenge` variants |
 | `tgxdata/radred.py` | Radical Red's sources: pinned and sha-checked reads of the dex, the sheets, the ROM extraction, the wiki and nuzlocke.data, and `fetch()` |
 | `tgxdata/radred_curated.py` | Hand-written Radical Red knowledge: dex places onto FireRed's areas, milestones and their gates, bosses in the official order, starters by type, gifts, statics and trades with their notes |
 | `tgxdata/radred_xcheck.py` | Radical Red's cross-checks: wild tables against the sheet, learnsets against the wiki, boss teams against both trainer docs, species and caps against the ROM |

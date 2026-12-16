@@ -1118,5 +1118,36 @@
         "src/lib/data/games.json": "b013d8893c84c86aa3111029ad7ee94ccd425fe6a752da93c1820d3034c95fe0"
       }
     }
+  },
+  "bbvw2_redux": {
+    "repo": "zhenga8533/bbvw2-redux-wiki",
+    "url": "https://github.com/zhenga8533/bbvw2-redux-wiki",
+    "commit": "b2126e995d882a464e3e4d92d60509f9148cf233",
+    "path": "data/documentation",
+    "version": "1.4.1",
+    "released": "2023-06-24",
+    "author": "Drayano and AphexCubed (Blaze Black 2 and Volt White 2 Redux); documentation mirrored verbatim by zhenga8533's BBVW2 Redux Wiki",
+    "official": "The documentation ships with the Redux patch (thread and downloads linked from the wiki's index); each file's header reads 'Pokémon Blaze Black 2 and Volt White 2 Redux ... (v1.4.1)', and Changelog.txt's newest entry is v1.4.1 (24/06/23).",
+    "license": "none stated: facts extracted with credit, for this personal, non-commercial app",
+    "files": {
+      "Wild Area Changes.txt": "f0081bd5967d4f5d97005b0185a8126f7e0e7dacf09d7bc2c8cf025070850735",
+      "Pokemon Changes.txt": "86e0a6e9a90e754602cfea161317494efe4e6dc032fecbace3f50d32779d3a15",
+      "Trainer Changes.txt": "b5b1b52962ff7ac4b7c8a52d81a3604a7bf5bc6a79bf82d70722558e499aab82",
+      "Move Changes.txt": "89c211ce6df752b093b16002294ae8cce542612336c9d072e2b3c73c59ac19d3",
+      "Type Changes.txt": "7ad1cfaed40213907a3c9cadbee5d8b5b98a0cd7f8a8be09d891f2cccb4b2c35",
+      "Evolution Changes.txt": "1a9492801b4099379d3cbfc42ef543aef18f15cbf1966789b81a18ddbc2b57f7",
+      "Item Changes.txt": "8cd8e0ce304d0508d7772ceb5c9a0a9219a2ffb908d51bb7b04c01a46ccc322d",
+      "Trade Changes.txt": "9683efec2348e736bf9f4d1dfccf886b753180fa2579b9f364172c2dd920b3c2",
+      "Gift Pokemon.txt": "63d80a9fa91343e133d1bfec3be191e1647f1c8aefd872e8f4e3274d25d88a68",
+      "Legendary Locations.txt": "e7cf87a81a3367fb673c2a1491c4fc370fb6bacaadb0e89ba41e9c2b7066402d",
+      "Important and General Information.txt": "3bab790f4ac04558418a02bbb5ad1e511fe1d882b4a2c5aac31fbb4a64c8f016",
+      "Changelog.txt": "58fccd191d8da779471f60496d7e52a083c53dc4e9e409320ab761c9a775f2ee"
+    },
+    "nuzlocke_data_files": {
+      "routes/blazevolt2.txt": "a9fbeacd77bdb5d7c2d0a1e9dea7104615d8a1f9d9b10a10ef6639aadcabb854",
+      "routes/blazevolt2_c.txt": "96901ac2320c6e34a97aa6ae2cfdb5eaa233c8593178905126e660fef62fcdec",
+      "leagues/blazevolt2.txt": "68725b1c34e925cef9d8c9f7718fab664a0ab2044e4f21a4f072e124ff8c66f4"
+    },
+    "note": "nuzlocke_data_files are read from domtronn/nuzlocke.data at the commit pinned under nuzlocke_data: the second source for wild species and boss teams."
   }
 }
