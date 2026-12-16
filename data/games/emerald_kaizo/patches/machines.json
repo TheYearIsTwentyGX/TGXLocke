@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"machines",
+"upsert":{
+"tm08":{"move":"seismic_toss"},
+"tm32":{"move":"draco_meteor"},
+"tm49":{"move":"hidden_power_fighting"}
+}
+}

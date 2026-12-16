@@ -1057,5 +1057,66 @@
     "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen5.json",
     "sha256": "19d583aed9078ba5ad33bc7d1b6e40ed57d27a10ff00411e9cfa4a730c6ef015",
     "license": "MIT"
+  },
+  "emerald_kaizo": {
+    "version": "1.1",
+    "author": "SinisterHoodedFigure",
+    "official": "https://www.pokecommunity.com/threads/pokemon-emerald-kaizo.395830/ (the hack's thread; the patch is distributed there and on romhacking.net, hack 4291). Neither page could be read from the build machine (HTTP 403), so the version comes from the recompilation below, whose default build is 'Emerald Kaizo 1.1'.",
+    "license": "none stated for the hack: facts extracted with credit, for this personal, non-commercial app",
+    "decomp": {
+      "repo": "CreamElDudJafar/Pokemon-Emerald-Kaizo",
+      "url": "https://github.com/CreamElDudJafar/Pokemon-Emerald-Kaizo",
+      "commit": "967905dcb797e7c93a5930909704374e4ab9ad60",
+      "tarball": "https://codeload.github.com/CreamElDudJafar/Pokemon-Emerald-Kaizo/tar.gz/967905dcb797e7c93a5930909704374e4ab9ad60",
+      "sha256": "647dcaadcc8465f05a42fa90248ae87530f2f16d2b5a6f4bb9f8dfa77692aa08",
+      "dir": "Pokemon-Emerald-Kaizo-967905dcb797e7c93a5930909704374e4ab9ad60",
+      "defines": ["EMERALD", "UPDATE1_1"],
+      "license": "none stated (pret pokeemerald layout); only facts are read, none of its code",
+      "note": "A recompilation of Emerald Kaizo in pret's layout (anastarawneh's, cloned 2026-06-21). 1.0 and the 1.1 update sit side by side behind #ifdef UPDATE1_1; the community quality-of-life patches (QOL, PARTIAL_QOL, AESTHETICS, BUG_FIXES) are left undefined, so the build is the official 1.1. Its README says it is not a byte-for-byte rebuild but plays the same; the cross-check against the 1.0 ROM dump (tgxdata/kaizo_xcheck.py) tests that."
+    },
+    "rom_dump": {
+      "repo": "Isotarge/emerald-kaizo-db",
+      "url": "https://github.com/Isotarge/emerald-kaizo-db",
+      "commit": "bf5210c2fc71d5309f23bb3cdd4961a13cac53b2",
+      "tarball": "https://codeload.github.com/Isotarge/emerald-kaizo-db/tar.gz/bf5210c2fc71d5309f23bb3cdd4961a13cac53b2",
+      "sha256": "78c85a88c06d45849de09681a0ed79cc248d31fb58dfdfb8604fcc59e6e8073f",
+      "dir": "emerald-kaizo-db-bf5210c2fc71d5309f23bb3cdd4961a13cac53b2",
+      "license": "MIT",
+      "note": "Version 1.0 (Sidney leads with Sableye, Pursuit is 40 power). src/pkmn.json, moves.json and trainers.json are decoded from a ROM editor's dump of the ROM (encoders.py); encounters.csv (and src/encounters.json from it) is a spreadsheet of the wild tables, rates per species."
+    },
+    "kaizodex": {
+      "repo": "willhoop/kaizodex",
+      "url": "https://github.com/willhoop/kaizodex",
+      "tag": "v1.1.1",
+      "commit": "dd5ad0e2a0e5042e0f6eb3a37b6551c2704b1f13",
+      "license": "MIT",
+      "note": "Version 1.1 (Sidney leads with Tentacruel). 450 trainers with exact sets and natures, from anastarawneh's EK Dex and the EK resources folder.",
+      "files": {
+        "trainers.json": "133326a20490e033e2eae3463c83bcefa70943f74aa3a4ed2677e254b3bd3ce6",
+        "changes.json": "3395e7e2131a2de808a2bd46f20181211c936f91367aee73670865d570040e9d"
+      }
+    },
+    "nuzlocke_data": {
+      "repo": "domtronn/nuzlocke.data",
+      "url": "https://github.com/domtronn/nuzlocke.data",
+      "commit": "baf5df5a00b5f0772a9e5c9867ec9fe6b2891278",
+      "license": "none stated: facts with credit",
+      "note": "nuzlocke.app's emkaizo lists: route species, bosses with teams and nzsav ids, move and species patches.",
+      "files": {
+        "leagues/emkaizo.txt": "34599c27d8009c2c9845e7f2bd5e0f460eed08b8095334a16a096f7208635876",
+        "routes/emkaizo.txt": "e8af891088e3dc36ef117b7124552af81ec4667a0dbb210d088ef6ef3f2eff5d",
+        "patches/emkaizo.txt": "5867904dd977474bd42eb7d0dbb2916f5f39e5d3971dd571d086717e98d9665b"
+      }
+    },
+    "nuzlocke_app": {
+      "repo": "domtronn/nuzlocke.app",
+      "url": "https://github.com/domtronn/nuzlocke.app",
+      "commit": "dcf66704628f47940d562d461c6710ce9e6bbe85",
+      "license": "BSD-3-Clause",
+      "note": "games.json: the game key emkaizo, gen romhack, last updated 30 March 2023.",
+      "files": {
+        "src/lib/data/games.json": "b013d8893c84c86aa3111029ad7ee94ccd425fe6a752da93c1820d3034c95fe0"
+      }
+    }
   }
 }
