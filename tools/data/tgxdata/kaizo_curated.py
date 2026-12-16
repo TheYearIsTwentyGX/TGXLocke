@@ -106,14 +106,14 @@ def rival(stem):
     return [(st, player, f"TRAINER_{r}_{stem}_{st.upper()}") for player, r in PLAYER_RIVAL for st in STARTERS]
 
 
-ADDED = "A battle the hack adds, not a rival: filed with the rivals here, as the data has no other kind for it."
+ADDED = "A battle the hack adds."
 TRICK_HOUSE_6 = "Optional: the Trick House's sixth puzzle (seven badges) holds three level 100 trainers. Not a level cap."
 TRICK_HOUSE_8 = "Optional: the Trick House's last puzzle (after the Champion) holds three level 100 trainers."
 
 # (id, name, kind, location, trainer constant or [(starter, player, const)], extra)
 BOSSES = [
     ("rival_route_103", "Rival (Route 103)", "rival", "route_103", rival("ROUTE_103"), {}),
-    ("red_route_104", "Red (Route 104)", "rival", "route_104", "TRAINER_RED_ROUTE_104", {"notes": ADDED}),
+    ("red_route_104", "Red (Route 104)", "mini_boss", "route_104", "TRAINER_RED_ROUTE_104", {"notes": ADDED}),
     ("rival_rustboro", "Rival (Rustboro City)", "rival", "rustboro_city", rival("RUSTBORO"),
      {"optional": True, "notes": "Optional in nuzlocke.app's Emerald Kaizo list."}),
     ("roxanne", "Roxanne", "gym_leader", "rustboro_city", "TRAINER_ROXANNE_1", {"badge": "stone", "gym": 1}),
@@ -123,7 +123,7 @@ BOSSES = [
                                   "Will-O-Wisp). Not a level cap."}),
     ("rival_route_110", "Rival (Route 110)", "rival", "route_110", rival("ROUTE_110"), {}),
     ("wattson", "Wattson", "gym_leader", "mauville_city", "TRAINER_WATTSON_1", {"badge": "dynamo", "gym": 3}),
-    ("red_route_113", "Red (Route 113)", "rival", "route_113", "TRAINER_RED_ROUTE_113", {"notes": ADDED}),
+    ("red_route_113", "Red (Route 113)", "mini_boss", "route_113", "TRAINER_RED_ROUTE_113", {"notes": ADDED}),
     ("tabitha_mt_chimney", "Tabitha (Mt. Chimney)", "evil_team", "mt_chimney", "TRAINER_TABITHA_MT_CHIMNEY", {}),
     ("maxie_mt_chimney", "Maxie (Mt. Chimney)", "evil_team", "mt_chimney", "TRAINER_MAXIE_MT_CHIMNEY", {}),
     ("flannery", "Flannery", "gym_leader", "lavaridge_town", "TRAINER_FLANNERY_1", {"badge": "heat", "gym": 4}),
@@ -138,9 +138,9 @@ BOSSES = [
     ("maxie_magma_hideout", "Maxie (Magma Hideout)", "evil_team", "magma_hideout", "TRAINER_MAXIE_MAGMA_HIDEOUT", {}),
     ("matt_aqua_hideout", "Matt (Aqua Hideout)", "evil_team", "aqua_hideout", "TRAINER_MATT", {}),
     ("tate_and_liza", "Tate & Liza", "gym_leader", "mossdeep_city", "TRAINER_TATE_AND_LIZA_1", {"badge": "mind", "gym": 7}),
-    ("red_trick_house", "Red (Trick House)", "rival", "route_110", "TRAINER_RED_TRICK_HOUSE", {"optional": True, "notes": TRICK_HOUSE_6}),
-    ("brendan_trick_house", "Brendan (Trick House)", "rival", "route_110", "TRAINER_BRENDAN_TRICK_HOUSE", {"optional": True, "notes": TRICK_HOUSE_6}),
-    ("may_trick_house", "May (Trick House)", "rival", "route_110", "TRAINER_MAY_TRICK_HOUSE", {"optional": True, "notes": TRICK_HOUSE_6}),
+    ("red_trick_house", "Red (Trick House)", "mini_boss", "route_110", "TRAINER_RED_TRICK_HOUSE", {"optional": True, "notes": TRICK_HOUSE_6}),
+    ("brendan_trick_house", "Brendan (Trick House)", "mini_boss", "route_110", "TRAINER_BRENDAN_TRICK_HOUSE", {"optional": True, "notes": TRICK_HOUSE_6}),
+    ("may_trick_house", "May (Trick House)", "mini_boss", "route_110", "TRAINER_MAY_TRICK_HOUSE", {"optional": True, "notes": TRICK_HOUSE_6}),
     ("courtney_space_center", "Courtney (Space Center)", "evil_team", "mossdeep_city", "TRAINER_COURTNEY_SPACE_CENTER", {}),
     ("maxie_space_center", "Maxie (Space Center, with Tabitha)", "evil_team", "mossdeep_city", "TRAINER_MAXIE_MOSSDEEP", {}),
     ("tabitha_space_center", "Tabitha (Space Center, with Maxie)", "evil_team", "mossdeep_city", "TRAINER_TABITHA_MOSSDEEP", {}),
@@ -150,22 +150,22 @@ BOSSES = [
      {"gym": 8, "notes": "Kaizo: Wallace waits in the gym's basement, fought before Juan. No badge of his own."}),
     ("juan", "Juan", "gym_leader", "sootopolis_city", "TRAINER_JUAN_1", {"badge": "rain", "gym": 8}),
     ("wally_victory_road", "Wally (Victory Road)", "rival", "victory_road", "TRAINER_WALLY_VR_1", {}),
-    ("red_victory_road", "Red (Victory Road)", "rival", "victory_road", "TRAINER_RED_VICTORY_ROAD", {"optional": True, "notes": ADDED}),
-    ("vito_victory_road", "Vito (Victory Road)", "rival", "victory_road", "TRAINER_VITO", {"optional": True, "notes": ADDED}),
+    ("red_victory_road", "Red (Victory Road)", "mini_boss", "victory_road", "TRAINER_RED_VICTORY_ROAD", {"optional": True, "notes": ADDED}),
+    ("vito_victory_road", "Vito (Victory Road)", "mini_boss", "victory_road", "TRAINER_VITO", {"optional": True, "notes": ADDED}),
     ("sidney", "Sidney", "elite_four", "ever_grande_city", "TRAINER_SIDNEY", {}),
     ("phoebe", "Phoebe", "elite_four", "ever_grande_city", "TRAINER_PHOEBE", {}),
     ("glacia", "Glacia", "elite_four", "ever_grande_city", "TRAINER_GLACIA", {}),
     ("drake", "Drake", "elite_four", "ever_grande_city", "TRAINER_DRAKE", {}),
     ("champion", "Champion Steven", "champion", "ever_grande_city", "TRAINER_STEVEN_CHAMPION", {}),
-    ("steven_trick_house", "Steven (Trick House)", "rival", "route_110", "TRAINER_STEVEN_TRICK_HOUSE",
+    ("steven_trick_house", "Steven (Trick House)", "mini_boss", "route_110", "TRAINER_STEVEN_TRICK_HOUSE",
      {"optional": True, "postgame": True, "notes": TRICK_HOUSE_8}),
-    ("wallace_trick_house", "Wallace (Trick House)", "rival", "route_110", "TRAINER_WALLACE_TRICK_HOUSE",
+    ("wallace_trick_house", "Wallace (Trick House)", "mini_boss", "route_110", "TRAINER_WALLACE_TRICK_HOUSE",
      {"optional": True, "postgame": True, "notes": TRICK_HOUSE_8}),
-    ("vito_trick_house", "Vito (Trick House)", "rival", "route_110", "TRAINER_VITO_TRICK_HOUSE",
+    ("vito_trick_house", "Vito (Trick House)", "mini_boss", "route_110", "TRAINER_VITO_TRICK_HOUSE",
      {"optional": True, "postgame": True, "notes": TRICK_HOUSE_8}),
     ("maxie_terra_cave", "Maxie (Terra Cave)", "evil_team", "terra_cave", "TRAINER_MAXIE_TERRA_CAVE", {"optional": True, "postgame": True}),
     ("archie_marine_cave", "Archie (Marine Cave)", "evil_team", "marine_cave", "TRAINER_ARCHIE_MARINE_CAVE", {"optional": True, "postgame": True}),
-    ("shf_meteor_falls", "SHF (Meteor Falls)", "champion", "meteor_falls", "TRAINER_SHF",
+    ("shf_meteor_falls", "SHF (Meteor Falls)", "mini_boss", "meteor_falls", "TRAINER_SHF",
      {"optional": True, "postgame": True,
       "notes": "The hack's superboss, named for its author, in Steven's cave in Meteor Falls (where Emerald has Steven). "
                "Added in 1.1: its team is from the game's data alone, as no guide lists it yet."}),

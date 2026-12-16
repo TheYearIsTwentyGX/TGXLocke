@@ -54,7 +54,7 @@ object NzsavImport {
         "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
         "bl" to GameId("black"), "wh" to GameId("white"), "bl2" to GameId("black_2"), "wh2" to GameId("white_2"),
         "incem" to GameId("inclement_emerald"), "emrunbun" to GameId("run_and_bun"), "renplat" to GameId("renegade_platinum"),
-        "radred" to GameId("radical_red"), "radred_hard" to GameId("radical_red_hardcore"),
+        "radred" to GameId("radical_red"), "radred_hard" to GameId("radical_red_hardcore"), "emkaizo" to GameId("emerald_kaizo"),
     )
 
     /** True when [text] looks like a nuzlocke.app save rather than a TGXLocke export. */
@@ -255,6 +255,10 @@ object NzsavImport {
             }
             Regex("l(\\d+)").matchEntire(saveId)?.let { lucas ->
                 return data.bosses.firstOrNull { it.nzsav == "d${lucas.groupValues[1]}" }?.id
+            }
+            // A rival filed under each character (Emerald Kaizo's `b0` Brendan, `r0` May) is one boss, which carries the `r` id.
+            Regex("b(\\d+)").matchEntire(saveId)?.let { brendan ->
+                return data.bosses.firstOrNull { it.nzsav == "r${brendan.groupValues[1]}" }?.id
             }
             val byPlayer = Regex("(r\\d+)[bm]").matchEntire(saveId) ?: return null
             return data.bosses.firstOrNull { it.nzsav == byPlayer.groupValues[1] }?.id

@@ -9,7 +9,7 @@ smallest patch over Emerald, as for the other hacks (docs/multi-gen.md).
 What the hack changes, all read from the tree:
 
 - **Moves** (``src/data/battle_moves.h``, ``include/constants/moves.h``, the move name and
-  description tables): 40 move slots become other moves (Comet Punch becomes Weather Ball (Water),
+  description tables): 27 move slots become other moves (Comet Punch becomes Weather Ball (Water),
   Fissure becomes Earth Power, a Hidden Power per type), and others change numbers. The rules stay
   Gen 3's: the type decides physical or special, the chart and damage formula are Emerald's.
 - **Machines** (``include/constants/tms_hms.h``): three TMs teach other moves.

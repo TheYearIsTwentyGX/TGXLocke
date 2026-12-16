@@ -66,7 +66,9 @@ import java.io.File
  * one built from documentation (data/games/renegade_platinum): its own tables, Fairy, Lucas or Dawn. `radical-red-*`
  * renders a FireRed hack (data/games/radical_red): 27 starters, day and night tables, raids, Gen 9 species. `run-and-bun-*`
  * renders an Emerald hack built from its docs and calculator (data/games/run_and_bun): exact boss sets, caps, Gen 8 rules. `unbound-*`
- * renders a FireRed hack built from its engine source (data/games/unbound, a preview): day, night and swarm tables, Expert bosses. Skipped unless
+ * renders a FireRed hack built from its engine source (data/games/unbound, a preview): day, night and swarm tables, Expert bosses. `emerald-kaizo-*`
+ * renders an Emerald hack built from a recompilation (data/games/emerald_kaizo): its added fights as mini-bosses, a table that notes the
+ * hack's encounter sheet. Skipped unless
  * Gradle runs with -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -81,6 +83,7 @@ class MultiGenScreenshotTest {
     private val renegade by lazy { runBlocking { gameDataRepository.load(GameId("renegade_platinum")) } }
     private val radRed by lazy { runBlocking { gameDataRepository.load(GameId("radical_red")) } }
     private val runBun by lazy { runBlocking { gameDataRepository.load(GameId("run_and_bun")) } }
+    private val kaizo by lazy { runBlocking { gameDataRepository.load(GameId("emerald_kaizo")) } }
     private val unbound by lazy { runBlocking { gameDataRepository.load(GameId("unbound")) } }
     private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
     private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
@@ -218,6 +221,28 @@ class MultiGenScreenshotTest {
     private fun rbBosses(dark: Boolean) = rb("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
     private fun rbLocation(dark: Boolean) = rb("location-route-101", dark) { LocationContent(it, "route_101", {}, noop) }
     private fun rbHaunter(dark: Boolean) = rb("species-haunter", dark) { SpeciesContent(it, "haunter", null, {}, noop) }
+
+    /** An Emerald Kaizo run as Brendan with Mudkip: the rival beaten on Route 103, a Zigzagoon on Route 101. */
+    private fun kaizoState(): RunState {
+        val d = kaizo
+        var run = RunEdits.create("run-1", "Test", d.game.id, Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.EVERYTHING), "mudkip", d, 1, "brendan")
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(nickname = "Mudd", level = 7, nature = "relaxed", moves = listOf("tackle", "growl", "mud_slap")) }.ok()
+        val r101 = d.location("route_101")!!.areas.first().wild.first().speciesId
+        run = EncounterEdits.log(run, "route_101", r101, EncounterStatus.CAPTURED, 2, 3).ok()
+        run = EncounterEdits.update(run, "route_101", 3) { it.copy(nickname = "Dash", level = 6, nature = "jolly") }.ok()
+        run = RunEdits.beatBoss(run, "rival_route_103", 4)
+        val route = RouteBuilder.build(run, d)
+        return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
+    }
+    private fun ek(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) =
+        shoot("emerald-kaizo-$name", dark, kaizo, state = ::kaizoState, content = content)
+    private fun ekBosses(dark: Boolean) = ek("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
+    private fun ekLocation(dark: Boolean) = ek("location-route-122", dark) { LocationContent(it, "route_122", {}, noop) }
+
+    @Test fun kaizoBossesLight() = ekBosses(false)
+    @Test fun kaizoBossesDark() = ekBosses(true)
+    @Test fun kaizoLocationLight() = ekLocation(false)
+    @Test fun kaizoLocationDark() = ekLocation(true)
 
     /** An Unbound (Expert) run with Gible: the rival beaten on Frozen Heights, a Vanillite on Route 1. */
     private fun unboundState(): RunState {

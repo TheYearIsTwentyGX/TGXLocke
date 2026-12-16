@@ -99,6 +99,9 @@ class NewRunScreenshotTest {
     @Config(qualifiers = "w411dp-h2100dp-xxhdpi") @Test fun inclementDark() { enabled(); shoot(true, "inclement_emerald") }
     @Test fun runAndBunLight() { enabled(); shoot(false, "run_and_bun") }
     @Test fun runAndBunDark() { enabled(); shoot(true, "run_and_bun") }
+    // The last ROM hack card: a little taller than the default.
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi") @Test fun emeraldKaizoLight() { enabled(); shoot(false, "emerald_kaizo") }
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi") @Test fun emeraldKaizoDark() { enabled(); shoot(true, "emerald_kaizo") }
     // Taller still: 27 starters, nine rows.
     @Config(qualifiers = "w411dp-h2500dp-xxhdpi") @Test fun radicalRedLight() { enabled(); shoot(false, "radical_red") }
     @Config(qualifiers = "w411dp-h2500dp-xxhdpi") @Test fun radicalRedDark() { enabled(); shoot(true, "radical_red") }

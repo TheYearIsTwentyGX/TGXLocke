@@ -30,6 +30,7 @@ sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
 from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks, runbun_checks, unbound_checks  # noqa: E402
+from tgxdata import kaizo_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata import gen5_checks  # noqa: E402
@@ -448,6 +449,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: renegade_checks.spot_checks(g, D, check))(g) for g in ("renegade_platinum", "renegade_platinum_classic")},
                **{g: (lambda g: lambda D: radred_checks.spot_checks(g, D, check))(g) for g in ("radical_red", "radical_red_hardcore")},
                "run_and_bun": lambda D: runbun_checks.spot_checks("run_and_bun", D, check),
+               "emerald_kaizo": lambda D: kaizo_checks.spot_checks("emerald_kaizo", D, check),
                **{g: (lambda g: lambda D: unbound_checks.spot_checks(g, D, check))(g) for g in ("unbound", "unbound_difficult", "unbound_insane")},
                **{g: (lambda g: lambda D: gen5_checks.spot_checks(g, D, check))(g)
                   for g in ("black", "white", "black_2", "white_2", "black_2_challenge", "white_2_challenge")}}
