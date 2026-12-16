@@ -106,11 +106,18 @@ def fetch_smogon(lock, allow_mismatch, key="smogon_sets"):
             sys.exit(msg)
         print("warning:", msg)
 
+# Species whose Gen 5 learnsets validate.py compares with pokemondb.net's /moves/5 pages (Black/White and Black 2/White 2 tabs).
+POKEMONDB_SAMPLE_GEN5 = ["snivy", "tepig", "oshawott", "patrat", "lillipup", "purrloin", "pidove", "blitzle", "roggenrola", "woobat",
+                         "drilbur", "timburr", "tympole", "sewaddle", "venipede", "cottonee", "sandile", "darumaka", "dwebble", "scraggy",
+                         "zorua", "minccino", "gothita", "solosis", "ducklett", "vanillite", "deerling", "karrablast", "foongus", "joltik",
+                         "ferroseed", "klink", "litwick", "axew", "cubchoo", "mienfoo", "golett", "pawniard", "rufflet", "deino",
+                         "larvesta", "riolu", "eevee", "magikarp", "gible"]
+
 
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1]:
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5]:
         f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue

@@ -145,10 +145,14 @@ data class Breeding(val locationId: String?, val label: String, val requires: Li
 /** `complete` is playable; `preview` is built but unverified; `coming_soon` is a registry entry with no data yet. */
 enum class GameStatus { COMPLETE, PREVIEW, COMING_SOON }
 
-/** A ROM hack's provenance: its data is [base]'s plus patch files (docs/multi-gen.md). */
+/**
+ * A ROM hack's provenance: its data is [base]'s plus patch files (docs/multi-gen.md). [mode] marks
+ * an overlay that is one of the original game's own modes (Black 2's Challenge Mode), not a hack.
+ */
 data class HackInfo(
     val base: GameId,
     val version: String? = null,
     val url: String? = null,
     val credits: String? = null,
+    val mode: Boolean = false,
 )

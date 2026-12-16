@@ -1,0 +1,9 @@
+{
+"schema_version":2,
+"kind":"game",
+"id":"black_2_challenge",
+"name":"Pokémon Black 2 (Challenge Mode)",
+"status":"complete",
+"hack":{"base":"black_2","mode":true,"credits":"Challenge Mode, unlocked by the Key System (native to Black 2)."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}

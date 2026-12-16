@@ -103,9 +103,9 @@ private fun GameCard(game: Game, selected: Boolean, onClick: () -> Unit, modifie
     ) {
         Box(Modifier.width(8.dp).fillMaxHeight().background(accent))
         Column(Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(game.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(game.nameWithoutMode, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(
-                game.hackOfName?.let { "$it hack" } ?: game.region.replaceFirstChar(Char::uppercase),
+                game.modeName ?: game.hackOfName?.let { "$it hack" } ?: game.region.replaceFirstChar(Char::uppercase),
                 style = MaterialTheme.typography.labelMedium, color = c.inkMuted,
             )
         }
