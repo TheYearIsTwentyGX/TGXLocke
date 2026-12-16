@@ -120,6 +120,7 @@ class GameCatalogTest {
                 "red" to GameId("red"), "blue" to GameId("blue"), "yel" to GameId("yellow"),
                 "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen,
                 "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
+                "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
                 "incem" to GameId("inclement_emerald"), "renplat" to GameId("renegade_platinum"),
             ),
             keys,
