@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"radical_red_hardcore",
+"id":"radical_red_hardcore",
+"name":"Pokémon Radical Red (Hardcore)",
+"status":"complete",
+"hack":{"base":"radical_red","notes":"Hardcore mode: stronger boss teams, higher level caps for the early gyms, and trainer levels that follow your highest-level Pokémon without the Normal mode's 2-level allowance."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}

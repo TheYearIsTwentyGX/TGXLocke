@@ -126,5 +126,224 @@
     "commit": "cc6319b4efcdd98a80d9e13f38849f9e1150dacb",
     "license": "none stated (decompilation; data used for this personal, non-commercial app)",
     "note": "HeartGold and SoulSilver data: JSON (wild tables, species, evolutions, trainers, Headbutt, Safari, tutors, map events, text) plus the move, learnset and egg-move NARCs. Files are read raw at this commit, rate-limited and cached by tgxdata/remote.py; tgxdata/hgss.py lists them."
+  },
+  "radical_red": {
+    "version": "4.1",
+    "hack_url": "https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-v4-1.437688/",
+    "author": "soupercell (Radical Red); data from the official v4.1 documentation, the Radical Red Pokédex (dex.radicalred.net, JwowSquared) and mbro2010's ROM extraction",
+    "dex": {
+      "repo": "JwowSquared/Radical-Red-Pokedex",
+      "url": "https://github.com/JwowSquared/Radical-Red-Pokedex",
+      "commit": "488a0918194d567b5f7b02c396118d51fb9c81ce",
+      "path": "data.js",
+      "sha256": "04c9dc94b6a7e3d33f5dcb5e804487466e7a249f4d340cf19853d70f37596df9",
+      "site": "https://dex.radicalred.net",
+      "note": "data.js last changed in a1d933de (2024-04-15, 'release 1.2.2'); 4de9a25d (2024-04-07) moved it to RR 4.1. No licence."
+    },
+    "rom_extract": {
+      "repo": "mbro2010/RadicalRed",
+      "url": "https://github.com/mbro2010/RadicalRed",
+      "commit": "5d54b2af660d43231e7030d2a422789fd1df8139",
+      "rom": "Radical Red 4.1, header BPRE01, SHA-1 964f951a0fdaf209e4ea1344883ef0d557bb3a80 (NOTES.md)",
+      "files": {
+        "data/species.json": "632761cd0227da647402fc112d4984daa1e7832949b8085264c98f7cc1e9ae2e",
+        "data/moves.json": "55e8b05a60e87d377044f9e1425ef6353b51433b1cee373aefa5345172a3573d",
+        "data/abilities.json": "47d0d0772bf195800a18c0a259a139d14f7b9e5e2e9e90c7297732ca9317bece",
+        "data/natures.json": "b92312a32f782c3c445edf44af54897a46e4ed19ef9760c45bdbd038657cad9e",
+        "data/trainers.json": "8d91a9810e9c853cc11d137552a935d2b32c786d8a4f77abf3dc91ade1da19a8",
+        "data/level_caps.json": "c2d360117ac322dbbee63582cc7dd7d0510dfda21c9d2cd100b89fb8f688b435",
+        "data/restrictions.json": "5ea54e617da5a44614f6814a4e5d4f39bc96e0fb88226d1f328f9534d9bdb78a",
+        "data/hardcore_order.json": "0dc3517474c624c0919e56961c6b5621bd0f670fdfe46df6544f4e3317c175ba"
+      },
+      "note": "JSON extracted from the 4.1 ROM by the repository's own tools. No licence."
+    },
+    "sheets": {
+      "locations": {
+        "id": "15mUFUcN8250hRL7iUOJPX0s1rMcgVuJPuHANioL4o2o",
+        "title": "Pokémon Locations & Raid Dens v4.1 - Radical Red",
+        "tabs": {
+          "Grass & Caves": [
+            "0",
+            "b6fc791c774f95275fc0cc2e1cc01525dfdd040ffa3e396e355185ca26be8cc5"
+          ],
+          "Fishing & Surfing": [
+            "955089917",
+            "ae5ff3deef812f554d2019d84ed72eac2955b62527151a1660b9433fe0a9a957"
+          ],
+          "Safari Zone": [
+            "2109178889",
+            "a298aa394be2cfe4424c6125cba19df1b0dfe154f123392a1669fecf41c6aa92"
+          ],
+          "Statics & Special Pokemon": [
+            "241244610",
+            "111e8727d0be7f5ca56e3d20dd999939566de8e77a35cc044bc943dce505906d"
+          ],
+          "Egg Vendor & Game Corner": [
+            "806620788",
+            "9cd4e9cf291644385442413ca6ef5060ce682ccdd093e766798cc56559d845d9"
+          ],
+          "Trades": [
+            "952974556",
+            "acb6a94a6dd8668576e087b45766dccaf33d64e85cf565b369df931e789a57d9"
+          ],
+          "Gifts": [
+            "1585451773",
+            "130916efa0240064ac07e07774a7b56cbb1d19bcbdecf3948c6e042b44c5b6af"
+          ],
+          "Fossils": [
+            "1177205447",
+            "01a03e4a4231346cc40ff0272c1cb3810894e52cc89bf0360c6f3cea4b3b0278"
+          ],
+          "Raid Dens": [
+            "841196022",
+            "28ac4c5b6773609f9402c8baf6bf3eeec247b19b33954878e53542658e36d5ad"
+          ],
+          "Unobtainables": [
+            "962831839",
+            "23c2a80e5dabec271de26f7b75eb6def65343971765d225ff74bf6cdd3ea0322"
+          ],
+          "Mystery Gifts": [
+            "1403913857",
+            "9f847c59bd7e3aca5dcfd5c1f61d9f9b16e387697143525f1b13357887020e77"
+          ]
+        }
+      },
+      "bosses_default": {
+        "id": "1ES8L4OzeJ8rCuMWFNvrDaZKArqR7Vys2ytFxjx2pbwE",
+        "title": "Default Mode Bosses v4.1 (with EVs) - Radical Red",
+        "tabs": {
+          "Trainer Order": [
+            "306634858",
+            "9bad8d70255b5fe0574b5df1dd44efdaf8ad94c012d63c1d0c0914738ab14737"
+          ],
+          "Kanto Leaders": [
+            "1410111071",
+            "66ccd8566cd059df408c0223413a1a8f4f9c1ae44f86c2e568cf9ef6bb86f8b7"
+          ],
+          "Kanto Rematch": [
+            "2075653688",
+            "80d744e1a82535f3f6952333eb1979c022e76a93dfabb33b6ad194b2cec8c0a0"
+          ],
+          "Johto Leaders": [
+            "2145471124",
+            "24860ea735037efaff6f4d1fd4c9c9ff12eed046885afb2846956d80d21a231f"
+          ],
+          "Rivals": [
+            "1150799580",
+            "44d4c9ec3a97bb900a24db56126e4dcd4a20a6832e62e9107d2cc25a4332b0e2"
+          ],
+          "Team Rocket": [
+            "1998272076",
+            "07a07a1403dbe9565612dfe08dd605edfdd2a7b394f41268e2ea957451d5f19a"
+          ],
+          "Mini Bosses": [
+            "1752505021",
+            "0d2c3c0d1914e4436b45e9b6db40fe97b984fb6202ecab618c8fb06d1cbb708b"
+          ],
+          "Optional Bosses": [
+            "739017967",
+            "88b89e50a5a8145f325cb7c0d7672b34b2d88c795447052b38bdd05f7d986308"
+          ],
+          "Indigo League": [
+            "1411568458",
+            "614feb6d42e1d410c164b71293bb43d01ceb5186660304233ab7dc30fce0153d"
+          ],
+          "Postgame": [
+            "2140479091",
+            "a317bd2b4c5a824a8367f332473e94803f2d662c8bd6781d8098bcbc4991e69f"
+          ]
+        }
+      },
+      "bosses_hardcore": {
+        "id": "1jDbKFA30xo8csPHZNLtsmqs781bW_Xb9mKoPYyE6KK8",
+        "title": "Restricted/Hardcore Mode Info & Hardcore Bosses v4.1 - Radical Red",
+        "tabs": {
+          "Trainer Order": [
+            "306634858",
+            "d2b100dbd6df3aadd17b1d2e80a8e026f595ab556e20ae40be7768739d2c3292"
+          ],
+          "Kanto Leaders": [
+            "1410111071",
+            "5013deb60fa263801ef81236052fe8207e6d7331ae59006426e08bede58c73e0"
+          ],
+          "Kanto Rematch": [
+            "2075653688",
+            "f7bd002c9b0dc547bc4287813671863ad5c88f6c9291777552c3bc89f7bac005"
+          ],
+          "Johto Leaders": [
+            "2145471124",
+            "799f3d0e7ecd4ca1636e108d1811ddda8ead0db2b21b0787f269106e3b1154c4"
+          ],
+          "Rivals": [
+            "1150799580",
+            "7a5d0227ed29f46650d0dac6371845e6e671d2376a32390cc817d850a2b1beba"
+          ],
+          "Team Rocket": [
+            "1998272076",
+            "1bba67a03b85c6909dd40b5224563df3f2616cc992d052689128786e195eff2f"
+          ],
+          "Mini Bosses": [
+            "1752505021",
+            "874f239795e90348140b8f61ae83451d034f25ac5b821c1102fb1b45e1d80509"
+          ],
+          "Optional Bosses": [
+            "739017967",
+            "84260d247b96f0f0028b59bd1c5c347383e1a62ee7fd5d64f9fa91f14391a024"
+          ],
+          "Indigo League": [
+            "1411568458",
+            "56d19450ee951849e096d961e5a9dc512abdcb2421221b4190844c4d0cf8a6f0"
+          ],
+          "Postgame": [
+            "2140479091",
+            "696b341dfb89a92d2e2f37aca6942210bdb32e42dd9ae8c84e8c4ea3cf6100a8"
+          ]
+        }
+      },
+      "items": {
+        "id": "16vBrWJDrsw5QsZyiJjD8ACH7079ZCkQ5BaPtioJOPTk",
+        "title": "Item, TM, and Move Tutor Locations v4.1 - Radical Red",
+        "tabs": {
+          "TMs & HMs": [
+            "1578171509",
+            "1281b5f7409dceb09f9d850c72cd86ddbc1f82c36d83dcf3d4bf7f4d1b165793"
+          ],
+          "Move Tutors": [
+            "1535431929",
+            "45fd7eb603ad06f4b17a4d0d2a26dc7666c1bbde8ac8350be27bdfec3a056885"
+          ],
+          "Overworld Items": [
+            "686903232",
+            "8eaa8f6bcd8c805c046db63215db8f73a21c209ccf4ac8ed5daf8de1a438efae"
+          ]
+        }
+      }
+    },
+    "wiki": {
+      "repo": "LinHW-Work/radical-red-wiki",
+      "url": "https://github.com/LinHW-Work/radical-red-wiki",
+      "commit": "3a4fef494dc4f65072a36b49f458089f9905a070",
+      "path": "data/species",
+      "species_files": 1025,
+      "note": "Community wiki (Chinese) with 4.1 learnsets; used only to cross-check the dex's learnsets. No licence."
+    },
+    "engine_config": {
+      "repo": "Klendy/radical_red",
+      "url": "https://github.com/Klendy/radical_red",
+      "commit": "90fb94249294edacdef1487269e090f16e656bbc",
+      "path": "src/config.h",
+      "sha256": "0b774569811818900b90668fa412cb34b8c13bc34cba78c344b3c13c1cebb3bc",
+      "note": "A 2021 snapshot of Radical Red's Complete Fire Red Upgrade configuration: BADGE_BOOSTS and OLD_CRIT_DAMAGE are off, EV_CAP is 252. Older than 4.1; read for engine switches only."
+    },
+    "nuzlocke_data": {
+      "repo": "domtronn/nuzlocke.data",
+      "url": "https://github.com/domtronn/nuzlocke.data",
+      "commit": "baf5df5a00b5f0772a9e5c9867ec9fe6b2891278",
+      "files": {
+        "leagues/radred.txt": "f59a4618ed7fc02fce3437bc407a88ba72a6122175e8fa87690130c5b0818953",
+        "routes/radred.txt": "36a79130418d8caf97adffba88750389215a8ae75d25361c7c680145a1cff2a3"
+      },
+      "note": "nuzlocke.app's Radical Red lists (game keys radred and radred_hard, its games.json); used for boss ids only. They predate 4.0."
+    }
   }
 }

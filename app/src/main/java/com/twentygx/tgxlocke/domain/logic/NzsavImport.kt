@@ -53,6 +53,7 @@ object NzsavImport {
         "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
         "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
         "incem" to GameId("inclement_emerald"), "renplat" to GameId("renegade_platinum"),
+        "radred" to GameId("radical_red"), "radred_hard" to GameId("radical_red_hardcore"),
     )
 
     /** True when [text] looks like a nuzlocke.app save rather than a TGXLocke export. */

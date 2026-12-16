@@ -10,7 +10,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 
 - `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`) and Renegade Platinum (`tgxdata/renegade_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`) and Radical Red (`tgxdata/radred_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -37,6 +37,13 @@ Renegade Platinum has no source tree: its builder applies Drayano's documentatio
 ```sh
 python3 -I tools/data/tgxdata/renegade.py   # once; needs network. The 11 docs (sha-checked) and the PokeAPI files, cached under .cache/remote/
 python3 -I tools/data/build_renegade.py     # offline; rewrites data/games/renegade_platinum and renegade_platinum_classic only
+```
+
+Radical Red has no source tree either: its builder applies the Radical Red Pokédex (`data.js`) to the built FireRed data, with the expansion records from the Emerald hacks, and cross-checks it against the official v4.1 documents, a ROM extraction and a wiki (all pinned as `radical_red`). Run it after `build.py` and the Emerald hacks:
+
+```sh
+python3 -I tools/data/tgxdata/radred.py     # once; needs network. data.js, the sheets as CSV, the ROM JSON, the wiki and nuzlocke.data (sha-checked)
+python3 -I tools/data/build_radred.py       # offline; cross-checks, then rewrites data/games/radical_red and radical_red_hardcore only
 ```
 
 `build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
@@ -88,6 +95,12 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/renegade_build.py` | Builds Renegade Platinum and its Classic variant over Platinum, then diffs each into an overlay |
 | `tgxdata/renegade_checks.py` | Renegade Platinum spot checks for `validate.py`, each citing a doc line, plus nuzlocke.app's `renplat` list as a second source |
 | `build_renegade.py` | Builds `data/games/renegade_platinum` and `renegade_platinum_classic` |
+| `tgxdata/radred.py` | Radical Red's sources: pinned and sha-checked reads of the dex, the sheets, the ROM extraction, the wiki and nuzlocke.data, and `fetch()` |
+| `tgxdata/radred_curated.py` | Hand-written Radical Red knowledge: dex places onto FireRed's areas, milestones and their gates, bosses in the official order, starters by type, gifts, statics and trades with their notes |
+| `tgxdata/radred_xcheck.py` | Radical Red's cross-checks: wild tables against the sheet, learnsets against the wiki, boss teams against both trainer docs, species and caps against the ROM |
+| `tgxdata/radred_build.py` | Builds Radical Red and its Hardcore mode over FireRed, then diffs each into an overlay |
+| `tgxdata/radred_checks.py` | Radical Red spot checks for `validate.py`, each citing a line of the official documents |
+| `build_radred.py` | Builds `data/games/radical_red` and `radical_red_hardcore` |
 | `build_gen1.py` | Builds `data/games/{red,blue,yellow}` and `data/shared/gen1` (types, moves, machines, Smogon RBY sets, sprites) |
 | `build_platinum.py` | Builds `data/games/platinum` and `data/shared/platinum` (types, moves, machines, abilities, natures, Smogon DPP sets, sprites) |
 | `tests/` | stdlib unittest: `python3 -I -m unittest discover -s tools/data/tests -t tools/data`. `golden/` holds the pinned PokeAPI type charts and the damage-formula goldens (`damage_reference.py`, a port of @smogon/calc's mechanics) |
