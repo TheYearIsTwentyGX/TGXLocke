@@ -215,7 +215,7 @@ fun LocationContent(
 private fun String.isMachine(data: GameData) = this in data.machines
 
 private fun subtitle(location: Location, data: GameData): String {
-    val kind = location.kind.name.lowercase().replaceFirstChar { it.uppercase() }
+    val kind = location.kind.name.lowercase().replace("_", " ").replaceFirstChar { it.uppercase() }
     val region = when (location.region) {
         "sevii_1_3" -> "Sevii Islands 1 to 3"
         "sevii_4_7" -> "Sevii Islands 4 to 7"

@@ -94,6 +94,7 @@ An unknown method still loads, with a prettified label. The known methods are:
 - X and Y's ambushes: `ceiling`, `rustling_bush`, `dirt`, `sky`, `trash_can`
 - Alola: `fishing_rod` (the one rod), `rustling_tree`, `sand_cloud`, `water_splashes`, `berry_pile`, `chase`
 - `overworld`, `symbol`, `wanderer`
+- Sword and Shield: `overworld_flying`, `overworld_ground`, `overworld_water`, `wanderer_water`, `berry_tree`; `max_raid` is opt-in (`EncounterMethod.isRaidDen`, counted only when the ruleset's `maxRaidDens` is on)
 - `safari`, `bug_contest`
 - `raid`, `max_raid`, `tera_raid`
 - `gift_egg`, `trade`
@@ -108,7 +109,8 @@ Conditions describe circumstances, which you can choose or wait for. `requires[]
 |---|---|
 | `time:morning`, `time:day`, `time:dusk`, `time:night` | time of day (dusk from Gen 7) |
 | `season:spring` … `season:winter` | Gen 5 seasons |
-| `weather:<id>` | overworld weather (Gen 8+) |
+| `weather:<id>` | overworld weather (Gen 7 and Gen 8+; Sword and Shield's are `normal`, `overcast`, `raining`, `thunderstorm`, `intense_sun`, `snowing`, `snowstorm`, `sandstorm`, `fog`) |
+| `stars:<n>` | a Max Raid den table by star rating (Sword and Shield) |
 | `swarm`, `radar`, `radio:<station>` | DPPt and HGSS replacement slots |
 | `dual_slot:<game>` | a GBA cartridge in the DS's slot |
 | `daily:<id>` | one-a-day spawns |
@@ -220,7 +222,7 @@ python3 -I tools/data/build_hgss.py     # offline; run after build_platinum.py. 
 `data/games/{x,y,omega_ruby,alpha_sapphire}` and `data/shared/{x_y,omega_ruby_alpha_sapphire,gen6}` come from PokeAPI's static mirror (pinned), Bulbapedia (each page pinned by revision and sha256 in `tools/data/gen6_bulbapedia.lock.json`; CC BY-NC-SA, facts only) and nuzlocke.data's leagues. There is no decompilation to read.
 
 ```sh
-python3 -I tools/data/tgxdata/gen6.py   # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under .cache/remote/
+python3 -I tools/data/tgxdata/gen6.py   # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under the source cache's remote/
 python3 -I tools/data/build_gen6.py     # offline; run after build_gen5.py (it starts from Black 2's species and moves)
 ```
 
@@ -256,6 +258,27 @@ python3 -I tools/data/build_gen7.py     # offline
 
 - Trainers are the bosses only; `tutors.json` is empty (tutor moves are in the learnsets).
 - Ultra Space Wilds' wild Pokémon (only its legendaries, as specials), Ultra Wormholes, Episode RR, the Battle Tree and Battle Agency, Poké Pelago and the Festival Plaza are not modelled. Dusk Lycanroc's Rockruff is an event, so it is not reachable.
+
+## Sword and Shield
+
+`data/games/{sword,shield}` and `data/shared/{sword_shield,gen8}` come from PKHeX's dumps of the games' tables (pinned commit; data resources only), PokeAPI's encounter tables and move data, Bulbapedia (pages pinned by revision and sha256 in `tools/data/gen8_bulbapedia.lock.json`; CC BY-NC-SA, facts only) and nuzlocke.data's league. Ids are Ultra Sun's built data where they exist.
+
+```sh
+python3 -I tools/data/tgxdata/gen8.py   # once; needs network
+python3 -I tools/data/build_gen8.py     # offline
+```
+
+- **Mechanics:** the `sword_shield` version group: Gen 6+ damage, the Gen 6 chart, per-move split, crits 1.5×, EVs to 252, Smogon SS sets, breeding at the Route 5 Nursery, encounter conditions `weather` and `stars`. Moves are PokeAPI's rewound to Generation VIII; Max, G-Max and Z-Moves are left out. Machines are TM00–TM99 and TR00–TR99 (`kind: "tr"`); the app labels and sorts them by prefix (`Machines` in `ItemReference.kt`).
+- **The Wild Area:** each zone is a place of kind `wild_area` (`LocationKind.WILD_AREA`), so one-per-route becomes one per zone. Weather tables come once per weather, or once without conditions when every weather agrees. Overworld and random encounters are separate methods; wanderers have equal approximate rates.
+- **Max Raid dens:** `max_raid` tables per zone and star rating (`stars:<n>`), gated by the badge that opens the rating, approximate. `Ruleset.maxRaidDens` (off by default; "Max Raid dens" in the ruleset editor, shown only for games with dens, `WildTables.hasRaidDens`) decides whether they count: `WildTables.counts` is the rule, tested in `Gen8GameTest`.
+- **Badges and field moves:** eight badges with their leaders (Fighting and Rock in Sword, Ghost and Ice in Shield); the Rotom Bike's Water Mode is a field move gated by `boss:hop_circhester`.
+- **Status:** both complete. Learnsets have three sources (PKHeX, PokeAPI, a pokemondb sample), boss teams two (Bulbapedia and nuzlocke.data, 29 of 29), wild rates one (PokeAPI), with each place's species checked against PKHeX's slots. Curated corrections (`WILD_FIXES`, `WILD_DROPS`) are reported on each build.
+- **Checks:** `tgxdata/gen8_checks.py` and `Gen8GameTest`.
+
+### Known gaps
+
+- The Isle of Armor and the Crown Tundra are not modelled (their species are in `species.json`, unreachable). Trainers are the bosses only; `tutors.json` is empty.
+- Wild levels are before the Hall of Fame; the post-game Lv60 tables are left out. Wild rates have one source.
 
 ## Brilliant Diamond and Shining Pearl
 

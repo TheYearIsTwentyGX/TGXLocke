@@ -3,7 +3,7 @@
 Every non-decomp source the pipeline uses is a file in a git repository pinned to a commit
 (PokeAPI/api-data, PokeAPI/sprites, pret/pokeplatinum, pkmn/smogon). Files are fetched from
 ``raw.githubusercontent.com/<repo>/<commit>/<path>``, so a commit fixes their bytes. Each file
-is cached once under ``tools/data/.cache/remote/<owner>__<name>@<commit>/<path>``; later builds
+is cached once under ``<cache>/remote/<owner>__<name>@<commit>/<path>`` (``<cache>`` from cachedir.py); later builds
 run offline. Requests are spaced to at most ``rate`` per second and retried with backoff on
 429 and 5xx. ``digest(paths)`` hashes the (path, sha256) pairs of a set of files, so a lock
 file can record exactly what a build read.
@@ -22,7 +22,8 @@ import urllib.request
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; tgxlocke-data-pipeline/1.0)"
-CACHE = Path(__file__).resolve().parent.parent / ".cache" / "remote"
+from .cachedir import CACHE as ROOT
+CACHE = ROOT / "remote"
 
 
 class OfflineError(RuntimeError):

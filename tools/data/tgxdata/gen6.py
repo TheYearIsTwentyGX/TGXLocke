@@ -1,7 +1,7 @@
 """X, Y, Omega Ruby and Alpha Sapphire: the pinned sources build_gen6.py reads.
 
 There is no decompilation of a 3DS game, so the data comes from several pinned sources, each
-fetched once into ``.cache/remote/`` (rate-limited by ``remote.PinnedRepo``) and read offline after:
+fetched once into ``<cache>/remote/`` (rate-limited by ``remote.PinnedRepo``) and read offline after:
 
 - **PokeAPI/api-data** (BSD-3), at the commit every other builder pins: species and their Gen 6
   stats, types and abilities (``past_*`` rewound to Generation VI), species records, evolution
@@ -115,7 +115,7 @@ class Bulbapedia:
 
     ``gen6_bulbapedia.lock.json`` maps each title to ``[revid, sha256]``. ``fetch(titles)``
     pins titles not yet in the lock to their current revision (50 a request, through the
-    MediaWiki API), and caches every pinned revision under ``.cache/remote/bulbapedia/``."""
+    MediaWiki API), and caches every pinned revision under ``<cache>/remote/bulbapedia/``."""
 
     def __init__(self, offline=True):
         self.offline = offline

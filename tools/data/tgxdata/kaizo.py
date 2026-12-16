@@ -33,7 +33,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOCK = HERE.parent / "sources.lock.json"
-CACHE = HERE.parent / ".cache"
+if __package__ in (None, ""):
+    sys.path.insert(0, str(HERE.parent))
+    from tgxdata.cachedir import CACHE  # noqa: E402
+else:
+    from .cachedir import CACHE
 DOCS = CACHE / "emerald_kaizo"
 UA = "Mozilla/5.0 (compatible; tgxlocke-data-pipeline/1.0)"
 
@@ -53,7 +57,7 @@ def _sha(data):
 
 
 def decomp_root():
-    """The recompilation's tree, unpacked under .cache/src."""
+    """The recompilation's tree, unpacked under <cache>/src."""
     d = lock()["decomp"]
     root = CACHE / "src" / d["dir"]
     if not root.exists():
@@ -62,7 +66,7 @@ def decomp_root():
 
 
 def dump_root():
-    """Isotarge/emerald-kaizo-db, unpacked under .cache/emerald_kaizo."""
+    """Isotarge/emerald-kaizo-db, unpacked under <cache>/emerald_kaizo."""
     d = lock()["rom_dump"]
     root = DOCS / d["dir"]
     if not root.exists():

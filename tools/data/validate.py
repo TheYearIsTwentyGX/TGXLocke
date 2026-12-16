@@ -38,9 +38,10 @@ from tgxdata import gen5_checks  # noqa: E402
 from tgxdata import gen6_checks  # noqa: E402
 from tgxdata import gen7_checks  # noqa: E402
 from tgxdata import bdsp_checks  # noqa: E402
+from tgxdata import gen8_checks  # noqa: E402
 from tgxdata import redux_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
-CACHE = HERE / ".cache"
+from tgxdata.cachedir import CACHE  # noqa: E402
 
 errors = []
 notes = []
@@ -498,6 +499,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: gen6_checks.spot_checks(g, D, check))(g) for g in ("x", "y", "omega_ruby", "alpha_sapphire")},
                **{g: (lambda g: lambda D: gen7_checks.spot_checks(g, D, check))(g) for g in ("sun", "moon", "ultra_sun", "ultra_moon")},
                **{g: (lambda g: lambda D: bdsp_checks.spot_checks(g, D, check))(g) for g in ("brilliant_diamond", "shining_pearl")},
+               **{g: (lambda g: lambda D: gen8_checks.spot_checks(g, D, check))(g) for g in ("sword", "shield")},
                **{g: (lambda g: lambda D: redux_checks.spot_checks(g, D, check))(g)
                   for g in ("blaze_black_2_redux", "volt_white_2_redux", "blaze_black_2_redux_challenge", "volt_white_2_redux_challenge")}}
 
@@ -540,7 +542,13 @@ POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen
                  "heartgold": "HeartGold/SoulSilver", "soulsilver": "HeartGold/SoulSilver",
                  "black": "Black/White", "white": "Black/White", "black_2": "Black 2/White 2", "white_2": "Black 2/White 2", "x": "X/Y", "y": "X/Y",
                  "omega_ruby": "Omega Ruby/Alpha Sapphire", "alpha_sapphire": "Omega Ruby/Alpha Sapphire",
-                 "brilliant_diamond": "Brilliant Diamond/Shining Pearl", "shining_pearl": "Brilliant Diamond/Shining Pearl"}
+                 "brilliant_diamond": "Brilliant Diamond/Shining Pearl", "shining_pearl": "Brilliant Diamond/Shining Pearl",
+                 "sword": "Sword/Shield", "shield": "Sword/Shield"}
+
+# The Isle of Armor's move tutor (DLC): pokemondb's Sword/Shield tab lists these, the base game's data leaves them out.
+SWSH_DLC_TUTOR = {norm(m) for m in ("burning_jealousy", "coaching", "corrosive_gas", "dual_wingbeat", "expanding_force", "flip_turn",
+                                    "grassy_glide", "lash_out", "meteor_beam", "misty_explosion", "poltergeist", "rising_voltage",
+                                    "scale_shot", "scorching_sands", "skitter_smack", "steel_roller", "terrain_pulse", "triple_axel")}
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):
@@ -552,7 +560,7 @@ def parse_pokemondb(path, tab="FireRed/LeafGreen"):
     i = t.find(f'id="{tid}"')
     j = t.find('class="sv-tabs-panel', i + 10)
     seg = t[i:j if j > 0 else None]
-    out = {"level_up": set(), "tm": set(), "hm": set(), "tutor": set(), "egg": set()}
+    out = {"level_up": set(), "tm": set(), "tr": set(), "hm": set(), "tutor": set(), "egg": set()}
     for part in re.split(r"<h3>", seg)[1:]:
         title = part[:part.index("</h3>")]
         rows = re.findall(r"<tr>(.*?)</tr>", part, re.S)
@@ -566,6 +574,8 @@ def parse_pokemondb(path, tab="FireRed/LeafGreen"):
                 out["level_up"].add((int(num.group(1)), move))
             elif "by TM" in title:
                 out["tm"].add(int(num.group(1)))
+            elif "by TR" in title:
+                out["tr"].add(int(num.group(1)))
             elif "by HM" in title:
                 out["hm"].add(int(num.group(1)))
             elif "Tutor" in title:
@@ -595,14 +605,17 @@ def pokemondb_crosscheck(D, game):
         if not any(theirs.values()):
             results.append((sid, ["pokemondb has no FRLG move rows for this page (forme-split species); not compared"]))
             continue
+        if POKEMONDB_TAB[game] == "Sword/Shield":
+            theirs["tutor"] -= SWSH_DLC_TUTOR
         l = D["learn"][sid]
-        mine = {"level_up": {(lvl, norm(m)) for lvl, m in l["level_up"]},
+        mine = {"level_up": {(max(lvl, 1), norm(m)) for lvl, m in l["level_up"]},  # pokemondb lists evolution moves (0) at Lv1
                 "tm": {int(x[2:]) for x in l["machines"] if x.startswith("tm")},
+                "tr": {int(x[2:]) for x in l["machines"] if x.startswith("tr")},
                 "hm": {int(x[2:]) for x in l["machines"] if x.startswith("hm")},
                 "tutor": {norm(m) for m in l["tutor"] + l.get("special_tutor", [])},
                 "egg": {norm(m) for m in l["egg"]} if not l.get("egg_moves_from") else None}
         diffs = []
-        for k in ("level_up", "tm", "hm", "tutor", "egg"):
+        for k in ("level_up", "tm", "tr", "hm", "tutor", "egg"):
             if mine[k] is None:
                 continue
             a, b = mine[k], theirs[k]

@@ -7,9 +7,9 @@
 
 The point is reproducibility: every file under data/ except data/registry.json (hand-maintained) must be
 what the builders write, so a change to a builder, a curated table or a patch script shows up as a diff
-of the committed data, and a hand-edited data file is caught. The check copies tools/data (without its
-cache, which is linked) into a temp directory, so the builders write there and never touch the repo, and
-it runs them from an empty data/ in the order each one needs the last:
+of the committed data, and a hand-edited data file is caught. The check copies tools/data into a temp
+directory (the source cache is shared, see tgxdata/cachedir.py), so the builders write there and never
+touch the repo, and it runs them from an empty data/ in the order each one needs the last:
 
     build.py          Gen 1-3 bases (FireRed, LeafGreen, Ruby, Sapphire, Emerald, Gold, Silver, Crystal), the Emerald
                       hacks and Run & Bun (it builds those too, so build_hacks.py and build_runbun.py are not repeated)
@@ -22,6 +22,7 @@ it runs them from an empty data/ in the order each one needs the last:
     build_gen6.py     X, Y, Omega Ruby, Alpha Sapphire (reuses Black 2's species records and Generation V's sprites)
     build_gen7.py     Sun, Moon, Ultra Sun, Ultra Moon (reuses X's species and item ids and X and Y's moves)
     build_bdsp.py     Brilliant Diamond, Shining Pearl (reuses Diamond and Pearl's places and bosses, Ultra Sun's sprites)
+    build_gen8.py     Sword, Shield (reuses Ultra Sun's species, move, ability and item ids)
     build_renegade.py Renegade Platinum (over Platinum)
     build_radred.py   Radical Red (over FireRed)
     build_unbound.py  Unbound (over FireRed)
@@ -39,18 +40,21 @@ import subprocess
 import sys
 import tempfile
 import time
+import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+from tgxdata.cachedir import CACHE, ENV  # noqa: E402
 
 # Fetchers first (network), each run like its docstring says.
 FETCHERS = ["fetch.py", "tgxdata/platinum.py", "tgxdata/hgss.py", "tgxdata/gen5.py", "tgxdata/renegade.py",
             "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py", "tgxdata/kaizo.py", "tgxdata/redux.py", "tgxdata/gen6.py",
-            "tgxdata/gen7.py", "tgxdata/dp.py", "tgxdata/bdsp.py"]
+            "tgxdata/gen7.py", "tgxdata/dp.py", "tgxdata/bdsp.py", "tgxdata/gen8.py"]
 # Builders, in dependency order.
 BUILDERS = ["build.py", "build_platinum.py", "build_dp.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py", "build_gen7.py",
-            "build_bdsp.py",
+            "build_bdsp.py", "build_gen8.py",
             "build_renegade.py", "build_radred.py", "build_unbound.py", "build_kaizo.py"]
 # Committed files no builder writes.
 HAND_MAINTAINED = {"registry.json"}
@@ -58,8 +62,9 @@ HAND_MAINTAINED = {"registry.json"}
 
 def run(script, root, quiet):
     started = time.time()
+    # The builders run from the temp copy, so pin the cache to an absolute path (a relative $TGX_DATA_CACHE would move).
     proc = subprocess.run([sys.executable, "-I", str(root / "tools" / "data" / script)], cwd=root,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                          env={**os.environ, ENV: str(CACHE)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     took = time.time() - started
     if proc.returncode != 0:
         print(f"FAILED  {script} (exit {proc.returncode}, {took:.0f}s)\n{proc.stdout[-3000:]}")
@@ -83,7 +88,7 @@ def compare(committed, rebuilt):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--fetch", action="store_true", help="fetch every pinned source into tools/data/.cache first")
+    ap.add_argument("--fetch", action="store_true", help=f"fetch every pinned source into the source cache ({CACHE}) first")
     ap.add_argument("--keep", action="store_true", help="keep the rebuilt tree and print where it is")
     ap.add_argument("--diff", type=int, default=3, metavar="N", help="show the first N lines of change for up to 5 differing text files (default 3)")
     args = ap.parse_args()
@@ -91,14 +96,13 @@ def main():
     if args.fetch:
         for script in FETCHERS:
             run(script, REPO, quiet=False)
-    if not (HERE / ".cache").is_dir():
-        print("no tools/data/.cache: run with --fetch (needs network) first")
+    if not CACHE.is_dir():
+        print(f"no source cache at {CACHE}: run with --fetch (needs network) first, or point ${ENV} at one")
         return 2
 
     tmp = Path(tempfile.mkdtemp(prefix="tgx-data-check-"))
     try:
         shutil.copytree(HERE, tmp / "tools" / "data", ignore=shutil.ignore_patterns(".cache", "__pycache__"))
-        (tmp / "tools" / "data" / ".cache").symlink_to(HERE / ".cache", target_is_directory=True)
         (tmp / "data").mkdir()
         for name in HAND_MAINTAINED:
             shutil.copyfile(REPO / "data" / name, tmp / "data" / name)

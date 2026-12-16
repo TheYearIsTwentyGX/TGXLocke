@@ -55,7 +55,7 @@ class JsonGameDataRepositoryTest {
                 "renegade_platinum", "renegade_platinum_classic", "heartgold", "soulsilver",
                 "black", "white", "black_2", "white_2", "black_2_challenge", "white_2_challenge", "x", "y",
                 "sun", "moon", "ultra_sun", "ultra_moon",
-                "brilliant_diamond", "shining_pearl",
+                "sword", "shield", "brilliant_diamond", "shining_pearl",
             ),
             games.map { it.id.value },
         )
@@ -65,6 +65,7 @@ class JsonGameDataRepositoryTest {
         assertEquals("LeafGreen", byId.getValue("firered").counterpartName)
         assertEquals("FireRed", byId.getValue("leafgreen").counterpartName)
         assertEquals("White 2", byId.getValue("black_2").counterpartName)
+        assertEquals("Shield", byId.getValue("sword").counterpartName)
         assertEquals("Sapphire", byId.getValue("ruby").counterpartName)
         assertEquals("SoulSilver", byId.getValue("heartgold").counterpartName)
         assertEquals("Ruby", byId.getValue("sapphire").counterpartName)

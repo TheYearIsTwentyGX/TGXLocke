@@ -1,7 +1,7 @@
 """Sun, Moon, Ultra Sun and Ultra Moon: the pinned sources build_gen7.py reads.
 
 There is no decompilation of a 3DS game, so the data comes from several pinned sources, each
-fetched once into ``.cache/remote/`` and read offline after:
+fetched once into ``<cache>/remote/`` and read offline after:
 
 - **kwsch/PKHeX** (GPL-3.0 for its code; only its data files are read), pinned to a commit. Its
   resources are dumps of the games' own tables: the personal tables of Sun and Moon and of Ultra
@@ -209,26 +209,27 @@ class Bulbapedia:
 
     ``gen7_bulbapedia.lock.json`` maps each title to ``[revid, sha256]``. ``fetch(titles)``
     pins titles not yet in the lock to their current revision (50 a request, through the
-    MediaWiki API), and caches every pinned revision under ``.cache/remote/bulbapedia/``."""
+    MediaWiki API), and caches every pinned revision under ``<cache>/remote/bulbapedia/``."""
 
-    def __init__(self, offline=True):
+    def __init__(self, offline=True, lock=PAGES_LOCK, fetcher="gen7.py"):
         self.offline = offline
         self.root = CACHE / "bulbapedia"
-        self.pins = json.loads(PAGES_LOCK.read_text()) if PAGES_LOCK.is_file() else {}
+        self.lock_path, self.fetcher = lock, fetcher
+        self.pins = json.loads(lock.read_text()) if lock.is_file() else {}
         self._last = 0.0
 
     def text(self, title):
         if title not in self.pins:
-            raise KeyError(f"Bulbapedia page {title!r} is not pinned in {PAGES_LOCK.name}; run gen7.py with network")
+            raise KeyError(f"Bulbapedia page {title!r} is not pinned in {self.lock_path.name}; run {self.fetcher} with network")
         revid, sha = self.pins[title]
         f = self.root / f"{revid}.wiki"
         if not f.is_file():
             if self.offline:
-                raise RuntimeError(f"Bulbapedia revision {revid} ({title}) is not cached; run gen7.py with network")
+                raise RuntimeError(f"Bulbapedia revision {revid} ({title}) is not cached; run {self.fetcher} with network")
             self._fetch_revids([revid])
         data = f.read_bytes()
         if hashlib.sha256(data).hexdigest() != sha:
-            raise SystemExit(f"Bulbapedia {title} rev {revid}: sha256 does not match {PAGES_LOCK.name}")
+            raise SystemExit(f"Bulbapedia {title} rev {revid}: sha256 does not match {self.lock_path.name}")
         return data.decode("utf-8")
 
     def _get(self, params):
@@ -269,7 +270,7 @@ class Bulbapedia:
                 self.pins[title] = list(self._store(p))
         missing = [p for t, (p, _) in self.pins.items() if not (self.root / f"{p}.wiki").is_file()]
         self._fetch_revids(missing)
-        PAGES_LOCK.write_text("{\n" + ",\n".join(f"{json.dumps(t, ensure_ascii=False)}: {json.dumps(v)}"
+        self.lock_path.write_text("{\n" + ",\n".join(f"{json.dumps(t, ensure_ascii=False)}: {json.dumps(v)}"
                                                   for t, v in sorted(self.pins.items())) + "\n}\n")
         return len(new)
 

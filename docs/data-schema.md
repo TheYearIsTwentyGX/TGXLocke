@@ -162,7 +162,7 @@ Set fields:
 - `description`: in-game text.
 
 ### machines.json
-`machines[]`: `{item: "tm01", kind: "tm" or "hm", number, move}`.
+`machines[]`: `{item: "tm01", kind: "tm", "hm" or "tr", number, move}`. `tr` is a Technical Record (Sword and Shield: `tr00`–`tr99`, single-use).
 
 ## species.json
 
@@ -198,7 +198,7 @@ Evolution objects:
 
 - `method` is one of `level`, `item`, `trade`, `trade_item`, `friendship` or `beauty`.
 - `level` appears with `level` evolutions. `item` appears with `item` and `trade_item` evolutions.
-- `condition` (optional) is one of `day`, `night`, `atk_gt_def`, `atk_eq_def`, `atk_lt_def`, `personality_silcoon`, `personality_cascoon` or `shedinja_spare_slot_and_ball`. Gen 4 adds `male`, `female`, `moss_rock`, `ice_rock`, `magnetic_field`, `knows_<move id>` and `party_<species id>`. The Emerald hacks add `dusk`, `rain`, `fog`, `dark_type_in_party`, `nature_amped`, `nature_low_key`, `knows_type_<type id>` (Sylveon), `at_<place id>` (levelling up there: Magnezone at New Mauville) and `trade_for_<species id>` (Karrablast for Shelmet). A `level` evolution with an `item` means levelling up while holding it (Gligar with a Razor Fang at night).
+- `condition` (optional) is one of `day`, `night`, `atk_gt_def`, `atk_eq_def`, `atk_lt_def`, `personality_silcoon`, `personality_cascoon` or `shedinja_spare_slot_and_ball`. Gen 4 adds `male`, `female`, `moss_rock`, `ice_rock`, `magnetic_field`, `knows_<move id>` and `party_<species id>`. The Emerald hacks add `dusk`, `rain`, `fog`, `dark_type_in_party`, `nature_amped`, `nature_low_key`, `knows_type_<type id>` (Sylveon), `at_<place id>` (levelling up there: Magnezone at New Mauville) and `trade_for_<species id>` (Karrablast for Shelmet). Sword and Shield add `critical_hits_3` (Galarian Farfetch'd), `at_dusty_bowl_after_49_damage` (Galarian Yamask), `spin_holding_sweet` (Milcery) and `at_tower_of_darkness`, `at_tower_of_waters` (Kubfu, Isle of Armor); the app words them as whole sentences. A `level` evolution with an `item` means levelling up while holding it (Gligar with a Razor Fang at night).
 - `requires_national_dex: true` means the target is past #151. FRLG cancels that evolution until the National Dex is obtained. This covers Crobat, Blissey, Steelix, Scizor, Kingdra, Porygon2, Politoed, Slowking, Bellossom and the others.
 - `possible: false` with `impossible_reason` marks evolutions FRLG cannot perform: Espeon and Umbreon (no clock) and Milotic (no Pokéblocks).
 
@@ -233,7 +233,7 @@ Evolution objects:
 |---|---|
 | `id`, `name` | |
 | `region` | see above |
-| `kind` | `town`, `city`, `route`, `sea`, `cave`, `forest`, `building`, `safari` or `event`. More kinds may be added. |
+| `kind` | `town`, `city`, `route`, `sea`, `cave`, `forest`, `building`, `safari`, `event` or `wild_area` (a zone of Sword and Shield's Wild Area). More kinds may be added. |
 | `requires[]` | gate to reach the location |
 | `postgame` | true for Sevii 4–7, Cerulean Cave and the event islands |
 | `order` | position in `game.json.timeline` |
@@ -607,6 +607,30 @@ The Gen 7 games (`sun`, `moon`, `ultra_sun`, `ultra_moon`, nuzlocke.app keys `su
 - **Checks.** `tgxdata/gen7_checks.py` (about 40 per game) and `Gen7GameTest`, which covers the rules, a run per starter and player, SOS and Island Scan behind the toggle, day and night, exclusives, gates, the caps in trial order, Hau's and the champion's teams, and the nzsav keys.
 
 **Not modelled:** trainers other than the bosses; tutors (`tutors.json` is empty: the move tutors are in the learnsets' tutor tab); Ultra Space Wilds' wild Pokémon, Ultra Wormholes, Episode RR, the Battle Tree and the Battle Agency; Dusk Lycanroc (its Rockruff is an event).
+
+## Sword and Shield
+
+The Gen 8 games (`sword`, `shield`, nuzlocke.app keys `sw`, `sh`). `tools/data/tgxdata/gen8.py` fetches and pins the sources (it reuses Gen 7's PKHeX and Bulbapedia readers), `gen8_curated.py` holds the places in story order (the Wild Area split into its zones) and their gates, weather and raid gates, bosses, key gifts, specials' gates, curated corrections and the rule hints, and `build_gen8.py` writes `data/games/<id>`, `data/shared/sword_shield` (moves, abilities, natures, the chart, the TMs and TRs and Smogon's SS sets) and `data/shared/gen8` (sprites). Species, move, ability and item ids are Ultra Sun's where they exist.
+
+| Source | Used for |
+|---|---|
+| kwsch/PKHeX (pinned; its data resources only) | Species and forms (stats, types, abilities, gender, held items, egg groups; 699 records, the Galarian forms included), level-up, egg, TM, TR and type-tutor learnsets, evolutions, move, item and place names; the static, gift and trade lists and each place's wild slots, as checks |
+| PokeAPI api-data (pinned) | Every wild table: per weather, with rates, overworld and random encounters, wanderers, Berry trees, fishing and the Max Raid dens; move data rewound to Generation VIII; ability and item text; the second learnset source (all four tabs match PKHeX for 698–699 of 699 species) and the TM and TR lists' check (200 of 200) |
+| Bulbapedia (CC BY-NC-SA; facts only; pages pinned by revision and sha256 in `gen8_bulbapedia.lock.json`) | The bosses' parties (Dynamax and Gigantamax marks), the walkthrough's story order, the gates (Water Mode, the North Wild Area, weather), TM and TR placements |
+| domtronn/nuzlocke.data (`leagues/swsh.txt`) | Which battles are bosses and their nzsav ids; a second source for every team's species and levels (29 of 29 per game) |
+| pokemondb.net (`/moves/8`, sampled) | A third learnset check in `validate.py` (38 of 38 comparable species; the Isle of Armor's tutor moves are left out) |
+| PokeAPI/sprites (pinned) | Fronts and Generation VIII box icons |
+| pkmn/smogon (`data/sets/gen8.json`, pinned) | Recommended sets |
+
+- **Rules.** Gen 6+ damage, per-move split, the Gen 6 chart, crits 1.5×, EVs to 252, no badge boosts. Max Moves, G-Max Moves and Z-Moves are not moves. There are no HMs: the Rotom Bike's Water Mode is the one `field_move` (`rotom_bike_water`, `hm: null`), given on Route 9 after Hop's battle in Circhester (`boss:hop_circhester`). The fishing rod is in the Bag from the start. Breeding is the Route 5 Nursery.
+- **Places.** The Wild Area is 17 places of kind `wild_area` (Rolling Fields, Dappled Grove, West Lake Axewell and so on), so each zone is its own encounter. The North Wild Area and everything after Motostoke's third gym need `badge:fire`.
+- **Encounters.** `land` (random encounters in the rustling grass), `overworld` with `overworld_flying`, `overworld_ground` and `overworld_water`, `wanderer` and `wanderer_water` (strong Pokémon walking the zones, equal rates, approximate), `berry_tree`, `fishing_bubbles` and `max_raid`. Tables carry `weather:<id>` (`normal`, `overcast`, `raining`, `thunderstorm`, `intense_sun`, `snowing`, `snowstorm`, `sandstorm`, `fog`); a place whose weathers all agree has one table without conditions. Sandstorm and blizzard need `badge:fire`; fog needs `flag:champion`. Water tables need `field_move:rotom_bike_water`. Max Raid tables carry `stars:<1–5>`, average the zone's dens and both pools of each (approximate), and need the badge that opens that star rating (2★ Grass, 3★ Fire, 4★ the sixth badge, 5★ Dragon). They are opt-in: they count only when the ruleset's `maxRaidDens` is on. Levels are the pre-Hall of Fame ones.
+- **Specials.** The starters (Postwick, Lv5), Toxel's egg, the fossils, the in-game trades, the one-time statics and wanderers outside the Wild Area, Zacian or Zamazenta and Eternatus, and Leon's Charmander after the Hall of Fame. Let's Go's Pikachu and Eevee (from another game's save) are left out.
+- **Bosses.** Hop (keyed by the player's starter: he picks the one weak to it), Bede, Marnie, the eight gym leaders (Bea and Gordie in Sword, Allister and Melony in Shield), the Champion Cup (semi-finals, then the finals), Oleana, Rose and Leon. Level caps follow the gyms.
+- **Status.** Both are `complete`. Wild rates have one source (PokeAPI); each place's species are checked against PKHeX's slots (34 of 34 places). Two PokeAPI rows are corrected from PKHeX and reported on each build: Shield's Rolling Fields rain Lombre is Lotad, and Giant's Mirror's water table (a copy of the Dusty Bowl's) is dropped.
+- **Checks.** `tgxdata/gen8_checks.py` (36 per game) and `Gen8GameTest`, which covers the rules, a run per starter and player, the Wild Area's zones, raid dens behind the toggle, weather and version tables, the Water Mode gate, the caps, Hop's and Leon's teams, the Gen 8 evolutions and the nzsav keys.
+
+**Not modelled:** the Isle of Armor and the Crown Tundra; trainers other than the bosses; tutors (`tutors.json` is empty: the type tutors are in the learnsets' tutor tab); the post-Hall of Fame Wild Area levels; Dynamax Adventures; TM14 and TM80, which only come from raids and the Watt Traders.
 
 ## Brilliant Diamond and Shining Pearl
 

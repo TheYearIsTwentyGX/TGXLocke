@@ -2,7 +2,7 @@
 
 Radical Red (soupercell, v4.1, a FireRed ROM hack on the Complete Fire Red Upgrade engine) has no
 public source. Its data is built from four kinds of sources, each pinned in ``sources.lock.json``
-(``radical_red``) and cached under ``tools/data/.cache/remote/``:
+(``radical_red``) and cached under ``<cache>/remote/`` (cachedir.py):
 
 - ``dex``: the Radical Red Pokédex at dex.radicalred.net, whose one data file (``data.js``,
   JwowSquared/Radical-Red-Pokedex, "updated to RR 4.1") carries every species, move, ability,
@@ -41,14 +41,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOCK = HERE.parent / "sources.lock.json"
-CACHE = HERE.parent / ".cache" / "remote"
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
-    from tgxdata.remote import PinnedRepo, UA  # noqa: E402
+    from tgxdata.remote import CACHE, PinnedRepo, UA  # noqa: E402
     from tgxdata.pokeapi import PokeAPI  # noqa: E402
 else:
-    from .remote import PinnedRepo, UA
+    from .remote import CACHE, PinnedRepo, UA
     from .pokeapi import PokeAPI
 
 

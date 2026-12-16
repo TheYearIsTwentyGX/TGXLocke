@@ -33,7 +33,7 @@ from tgxdata.sprite_store import STORE as SPRITE_STORE, dedupe_sprites  # noqa: 
 from tgxdata.hack_build import build_hacks, overlay_hacks  # noqa: E402
 
 REPO = HERE.parent.parent
-CACHE = HERE / ".cache"
+from tgxdata.cachedir import CACHE  # noqa: E402
 OUT = REPO / "data"
 SCHEMA_VERSION = 1
 

@@ -8,11 +8,11 @@ import com.twentygx.tgxlocke.domain.model.Move
 import com.twentygx.tgxlocke.domain.model.Run
 import java.util.Locale
 
-/** One TM or HM: its move and every way to get it. */
+/** One TM, TR or HM: its move and every way to get it. */
 data class MachineEntry(
     val itemId: String,
     val isHm: Boolean,
-    /** 1 for TM01 and HM01. */
+    /** 1 for TM01 and HM01; 0 for Sword and Shield's TM00 and TR00. */
     val number: Int,
     val label: String,
     val move: Move?,
@@ -53,6 +53,17 @@ data class ItemGroup(val kind: ItemGroupKind, val locationId: String?, val title
     val key: String get() = locationId ?: kind.name.lowercase()
 }
 
+/** Machine item ids (`tm05`, `tr12`, `hm03`): their label prefix and list order, TMs, then TRs, then HMs. */
+object Machines {
+    fun prefix(itemId: String): String = when {
+        itemId.startsWith("hm") -> "HM"
+        itemId.startsWith("tr") -> "TR"
+        else -> "TM"
+    }
+
+    fun rank(itemId: String): Int = listOf("TM", "TR", "HM").indexOf(prefix(itemId))
+}
+
 /** The items screen: TMs and HMs with where to find them, key items, hidden items. */
 object ItemReference {
     /** The gate token the run stores once the player has an item. */
@@ -69,13 +80,13 @@ object ItemReference {
                 itemId = item,
                 isHm = isHm,
                 number = number,
-                label = (if (isHm) "HM" else "TM") + "%02d".format(number),
+                label = Machines.prefix(item) + "%02d".format(number),
                 move = data.move(moveId),
                 moveId = moveId,
                 sources = placements[item].orEmpty().sortedBy { methodRank(it.method) },
                 price = data.item(item)?.price ?: 0,
             )
-        }.sortedWith(compareBy({ it.isHm }, { it.number }))
+        }.sortedWith(compareBy({ Machines.rank(it.itemId) }, { it.number }))
     }
 
     fun machine(data: GameData, itemId: String): MachineEntry? = machines(data).firstOrNull { it.itemId == itemId }

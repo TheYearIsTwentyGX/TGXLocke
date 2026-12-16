@@ -59,7 +59,9 @@ object VersionGroups {
             copy(encounterConditions = setOf("time", "sos", "weather"), breeding = Breeding("paniola_ranch", "the Paniola Ranch Pokémon Nursery"))
         },
         group("lets_go", 7, "lets_go_pikachu", "lets_go_eevee") { copy(abilities = false, heldItems = false, encounterConditions = setOf("overworld")) },
-        group("sword_shield", 8, "sword", "shield") { copy(encounterConditions = setOf("weather", "overworld", "max_raid")) },
+        group("sword_shield", 8, "sword", "shield") {
+            copy(encounterConditions = setOf("weather", "stars"), breeding = Breeding("route_5", "the Route 5 Pokémon Nursery"))
+        },
         group("brilliant_diamond_shining_pearl", 8, "brilliant_diamond", "shining_pearl") {
             copy(encounterConditions = setOf("time", "swarm", "radar"), breeding = Breeding("solaceon_town", "the Solaceon Town Pokémon Nursery"))
         },

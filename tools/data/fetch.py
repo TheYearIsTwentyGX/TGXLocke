@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the raw sources into tools/data/.cache/ (gitignored).
+"""Download the raw sources into the shared source cache (tgxdata/cachedir.py: ~/.cache/tgxlocke/data, or $TGX_DATA_CACHE).
 
     python3 tools/data/fetch.py              # decomp tarballs and Smogon ADV/GSC sets (pinned in sources.lock.json)
     python3 tools/data/fetch.py --pokemondb  # also the pokemondb.net pages validate.py cross-checks
@@ -17,7 +17,8 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CACHE = HERE / ".cache"
+sys.path.insert(0, str(HERE))
+from tgxdata.cachedir import CACHE  # noqa: E402
 UA = "Mozilla/5.0 (compatible; tgxlocke-data-pipeline/1.0)"
 
 # Species whose learnsets validate.py compares with pokemondb.net (every Gen 3 game's tab).
@@ -129,11 +130,18 @@ POKEMONDB_SAMPLE_GEN8_BDSP = ["turtwig", "chimchar", "piplup", "starly", "bidoof
                               "munchlax", "hippopotas", "skorupi", "croagunk", "carnivine", "finneon", "snover", "abra", "geodude",
                               "zubat", "ponyta", "machop", "togepi", "feebas", "larvitar", "eevee", "riolu", "magikarp"]
 
+# Species whose Gen 8 learnsets validate.py compares with pokemondb.net's /moves/8 pages (Sword/Shield tab, with TRs).
+POKEMONDB_SAMPLE_GEN8 = ["grookey", "scorbunny", "sobble", "skwovet", "rookidee", "blipbug", "nickit", "gossifleur", "wooloo",
+                         "chewtle", "yamper", "rolycoly", "applin", "silicobra", "cramorant", "arrokuda", "toxel", "sizzlipede",
+                         "clobbopus", "sinistea", "hatenna", "impidimp", "milcery", "falinks", "pincurchin", "snom", "stonjourner",
+                         "eiscue", "morpeko", "cufant", "dracozolt", "duraludon", "dreepy", "zigzagoon", "corsola", "sirfetchd",
+                         "eevee", "magikarp", "charmander", "riolu"]
+
 
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5] + [(x, 6) for x in POKEMONDB_SAMPLE_GEN6] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8_BDSP]:
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5] + [(x, 6) for x in POKEMONDB_SAMPLE_GEN6] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8_BDSP] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8]:
         f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue
