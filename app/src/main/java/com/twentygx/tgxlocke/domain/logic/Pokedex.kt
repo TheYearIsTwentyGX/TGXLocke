@@ -115,7 +115,7 @@ object Learnsets {
         val machineByMove = data.machines.entries.associate { (item, move) -> move to item }
         val machines = entries.filter { it.method == LearnMethod.MACHINE }
             .mapNotNull { e -> machineByMove[e.moveId]?.let { MachineMove(it, e.moveId) } }
-            .sortedWith(compareBy({ it.machineId.startsWith("hm") }, { it.machineId }))
+            .sortedWith(compareBy({ Machines.rank(it.machineId) }, { it.machineId }))
         return LearnsetView(
             levelUp = cleaned,
             machines = machines,
@@ -150,6 +150,7 @@ object Learnsets {
 object EvolutionText {
     /** "Level 16", "Moon Stone", "Friendship, during the day", "Level 20 when Attack is higher than Defense". */
     fun method(evo: Evolution, data: GameData): String {
+        WHOLE[evo.condition]?.let { return it }
         val base = when (evo.method) {
             EvolutionMethod.LEVEL -> when {
                 evo.item != null -> "Level up holding ${data.itemName(evo.item)}"
@@ -198,6 +199,15 @@ object EvolutionText {
         }
         return if (cond == null) base else "$base $cond"
     }
+
+    /** Gen 8 conditions that are the whole method, not a level or an item. */
+    private val WHOLE = mapOf(
+        "critical_hits_3" to "Land three critical hits in one battle",
+        "at_dusty_bowl_after_49_damage" to "Take 49 damage without fainting, then walk under the Dusty Bowl's stone arch",
+        "spin_holding_sweet" to "Spin around while it holds a Sweet",
+        "at_tower_of_darkness" to "Read the scroll at the top of the Tower of Darkness",
+        "at_tower_of_waters" to "Read the scroll at the top of the Tower of Waters",
+    )
 
     /** Why the evolution cannot be done, or null when it can. */
     fun blocker(evo: Evolution, hasNationalDex: Boolean?, game: Game): String? = when {

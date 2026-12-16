@@ -1240,6 +1240,37 @@
       "pages_lock": "gen7_bulbapedia.lock.json"
     }
   },
+  "gen8": {
+    "note": "Sword and Shield (tgxdata/gen8.py). PokeAPI is the 'pokeapi' pin above; nuzlocke.data the 'nuzlocke_data' pin. Bulbapedia pages are pinned by revision id and sha256 in gen8_bulbapedia.lock.json.",
+    "pkhex": {
+      "repo": "kwsch/PKHeX",
+      "url": "https://github.com/kwsch/PKHeX",
+      "commit": "95a9d43196354e62679eab04b0ae37ea67dfb9be",
+      "license": "GPL-3.0 for its code; only its data resources (dumps of the games' own tables) and the encounter list in Encounters8.cs are read, as facts",
+      "paths": "PKHeX.Core/Resources/byte/{personal,levelup,eggmove,evolve}, Resources/legality/wild/Gen8, Resources/text, Legality/Encounters/Data/Gen8"
+    },
+    "pokeapi_sprites": {
+      "repo": "PokeAPI/sprites",
+      "url": "https://github.com/PokeAPI/sprites",
+      "commit": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+      "license": "Pokémon sprites are Nintendo/Game Freak's; the fronts of species past #649 are fan-drawn in the Black and White style (Smogon sprite project), credited in game.json sources",
+      "paths": "sprites/pokemon/<id>.png (96x96 fronts), sprites/pokemon/versions/generation-viii/sword-shield/icons/<id>.png (68x56 box icons)"
+    },
+    "smogon_sets": {
+      "url": "https://github.com/pkmn/smogon",
+      "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+      "path": "data/sets/gen8.json",
+      "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen8.json",
+      "sha256": "92ac5c9da6869fb6491c8a4d5d2d11ca24a1f5f3669381885e99cf6f60c4107f",
+      "license": "MIT"
+    },
+    "bulbapedia": {
+      "url": "https://bulbapedia.bulbagarden.net",
+      "api": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "license": "CC BY-NC-SA 2.5: facts only, cited",
+      "pages_lock": "gen8_bulbapedia.lock.json"
+    }
+  },
   "diamond_pearl": {
     "note": "Diamond and Pearl (tgxdata/dp.py). PokeAPI is the 'pokeapi' pin above, built on the built Platinum data. Bulbapedia pages are pinned by revision id and sha256 in dp_bulbapedia.lock.json; pokemondb.net /moves/4 is validate.py's learnset cross-check.",
     "nuzlocke_data": {

@@ -228,6 +228,8 @@ value class EncounterMethod(val id: String) {
 
     /** A Grand Underground Hideaway's Pokémon: a run counts them only when [Ruleset.hideaways] opts in. */
     val isHideaway: Boolean get() = id == "hideaway"
+    /** A Max Raid den: a run counts it only when [Ruleset.maxRaidDens] opts in. */
+    val isRaidDen: Boolean get() = id == "max_raid"
 
     private class Known(val label: String, val order: Int, val rod: Boolean = false)
 
@@ -253,7 +255,9 @@ value class EncounterMethod(val id: String) {
             "fishing_rod" to "Fishing Rod", "rustling_tree" to "Rustling tree", "sand_cloud" to "Sand cloud", "water_splashes" to "Water splashes",
             "berry_pile" to "Berry pile", "chase" to "Fleeing Pokémon",
             "sos" to "SOS call", "island_scan" to "Island Scan", "hideaway" to "Hideaway", "overworld" to "Overworld", "symbol" to "Symbol encounter",
-            "wanderer" to "Wanderer", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
+            // Sword and Shield: the overworld Pokémon in the air, under the ground and on the water, and Berry trees.
+            "overworld_flying" to "Overworld (flying)", "overworld_ground" to "Overworld (ground)", "overworld_water" to "Overworld (water)",
+            "berry_tree" to "Berry tree", "wanderer" to "Wanderer", "wanderer_water" to "Wanderer (water)", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",
         ).mapIndexed { i, (id, label) -> id to Known(label, i, rod = id.endsWith("_rod")) }.toMap()
 
@@ -272,6 +276,12 @@ value class EncounterMethod(val id: String) {
 object EncounterConditions {
     private val TIME = mapOf("morning" to "Morning", "day" to "Day", "dusk" to "Dusk", "night" to "Night")
 
+    /** Sword and Shield's weather, by the names the games show. */
+    private val WEATHER = mapOf(
+        "normal" to "Clear", "overcast" to "Cloudy", "raining" to "Rain", "intense_sun" to "Harsh sunlight", "snowing" to "Snow",
+        "snowstorm" to "Blizzard",
+    )
+
     /** [nameOf] words a game id (`dual_slot:firered`): pass [Game.nameOf]. */
     fun label(token: String, nameOf: (String) -> String = GameData::prettify): String {
         val kind = token.substringBefore(':')
@@ -279,7 +289,9 @@ object EncounterConditions {
         return when (kind) {
             "time" -> TIME[value] ?: GameData.prettify(value)
             "season" -> GameData.prettify(value)
-            "weather" -> GameData.prettify(value)
+            "weather" -> WEATHER[value] ?: GameData.prettify(value)
+            // Max Raid dens by star rating: `stars:3` reads "3★ dens".
+            "stars" -> "$value★ dens"
             // A place with several swarming species has one table each: `swarm:joltik` reads "Swarm: Joltik".
             "swarm" -> if (value.isEmpty()) "Swarm" else "Swarm: ${GameData.prettify(value)}"
             "radar" -> "Poké Radar"
@@ -375,7 +387,7 @@ data class Area(
     val notes: List<String> = emptyList(),
 )
 
-enum class LocationKind { TOWN, CITY, ROUTE, SEA, CAVE, FOREST, BUILDING, SAFARI, EVENT, OTHER }
+enum class LocationKind { TOWN, CITY, ROUTE, SEA, CAVE, FOREST, BUILDING, SAFARI, EVENT, WILD_AREA, OTHER }
 
 data class Location(
     val id: String,
