@@ -303,6 +303,32 @@ python3 -I tools/data/build_bdsp.py     # offline
 - Trainers are the bosses only.
 - The Hideaways' type-preference weights are not modelled (an equal share each), nor the statues that raise them. Super Contests, the Battle Tower, Pokémon Hotels and the Amity Square walks are not modelled.
 
+## Scarlet and Violet
+
+`data/games/{scarlet,violet}` and `data/shared/{scarlet_violet,gen9}` come from PKHeX's dumps of the games' tables (the same pinned commit: species, learnsets, evolutions, TMs, the wild, fixed and Tera Raid tables, the static and gift lists), Bulbapedia (each page pinned by revision and sha256 in `tools/data/gen9_bulbapedia.lock.json`; CC BY-NC-SA, facts only), PokeAPI (move data, the second learnset source) and nuzlocke.data's `leagues/sv.txt`. Ids are Sword's and Ultra Sun's built data where they exist, so the builder runs after `build_gen8.py`.
+
+```sh
+python3 -I tools/data/tgxdata/gen9.py   # once; needs network
+python3 -I tools/data/build_gen9.py     # offline
+```
+
+- **Mechanics:** the `scarlet_violet` version group: Gen 6+ damage, the Gen 6 chart, per-move split, crits 1.5×, EVs to 252, Smogon SV sets, encounter conditions `biome`, `time` and `stars`, breeding at a picnic (`breeding.location` null), and `terastal`. Moves are the 697 the games can use (PKHeX's `DummiedMoves` left out), PokeAPI's rewound to Generation IX. Machines are TM001–TM171; the DLCs' TM172–TM229 are left out.
+- **Free order:** `free_order: true` (see "A story in any order" below). The recommended order is by level, from nuzlocke.data's route files and Bulbapedia. Nemona's mid-game battles carry `before_gym: 3`, `5` and `7`; Clavell needs the five Team Star bases, Arven's last battle the five Titans, the Champion Assessment `badges:8`, and Area Zero all three finales.
+- **Places:** the games' own areas: the provinces' numbered areas, the named wilds (Poco Path, Inlet Grotto, Tagtree Thicket, Asado Desert, Glaseado Mountain, Casseroya Lake…), the four Paldean Seas (`field_move:swim`), the towns with wild Pokémon, Area Zero and one `tera_raids` place. A page's sub-areas (Bulbapedia) are areas of the place. The ride's abilities (Dash, Swim, High Jump, Glide, Climb) are `field_moves` with no HM, each after its Titan.
+- **Wild tables:** Bulbapedia's spawn lists per place, one `overworld` (land and air) or `overworld_water` table per biome (`biome:<id>`). Times of day with the same spawns share a table (`time:` tokens, several when they agree; none when all four do), and rates are the spawn weights within a biome, `approximate`. Each species must be in PKHeX's slots for that place or the build stops; levels are kept inside PKHeX's range for that species and place (24 rows narrowed, one with no overlap kept and reported). Fixed spawns are `fixed` and `fixed_tera` tables, an equal share each.
+- **Tera Raids:** `tera_raid` tables per star rating (`stars:1`–`6`) from PKHeX's raid table with the game's own weights per version. 3★ need `badges:3`, 4★ `badges:6`, 5★ and 6★ the ending (`boss:ai_professor`). `Ruleset.teraRaids` (off by default; "Tera Raid Battles" in the ruleset editor, shown only when `WildTables.hasTeraRaids`) decides whether they count: `WildTables.counts` is the rule.
+- **Tera Types:** boss party members may have `tera_type`. Boss cards show it, and the damage calculator offers "<Pokémon> Terastallized": the defender then has its Tera Type alone, and the attacker's STAB is ×1.5 on its Tera Type or ×2 when that is one of its own (Tera Blast takes the Tera Type). The golden cases in `damage_cases.json` match `@smogon/calc` 0.12.0.
+- **Bosses:** Nemona (by starter: Cabo Poco, South Province, before the 3rd, 5th and 7th gym, and after the League), the eight gyms, the five Titans (Great Tusk in Scarlet, Iron Treads in Violet), Team Star's five bases, Clavell (by starter) and Penny, Arven at the lighthouse, the Elite Four and Geeta, and the AI Professor at the end. Teams are Bulbapedia's, checked against nuzlocke.app's league (30 of 32; the two differences are explained in `gen9_curated.LEAGUE_EXPLAINED`) and the Titans against PKHeX (5 of 5).
+- **Status:** both complete. Learnsets have three sources (PKHeX, PokeAPI: 786, 787 and 785 of 787 per tab; pokemondb's `/moves/9` sample, 42 of 42), wild species and levels two (Bulbapedia, PKHeX), rates one (Bulbapedia), boss teams two.
+- **Checks:** `tgxdata/gen9_checks.py` (40 per game) and `Gen9GameTest`. Renders: `docs/screenshots/gen9-*`.
+
+### Known gaps
+
+- The Teal Mask and the Indigo Disk are not modelled (their species are in `species.json`, unreachable).
+- Outbreaks, Pokémon sizes, the weather and the Let's Go auto battles are not modelled; trainers are the bosses only, and `tutors.json` is empty.
+- Your own Pokémon's Terastallization is not in the calculator, nor the 60-power floor of a Tera-type move.
+- Armarouge and Ceruledge are obtainable in both versions here: the data does not model which version gives which armor.
+
 ## A story in any order
 
 Scarlet and Violet's three storylines (8 gyms, 5 Titans, 5 Team Star bases) can be played in any order. A game whose `game.json` says `free_order: true` lets each run keep its own order of the route line.

@@ -111,6 +111,7 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
     var moveId by rememberSaveable { mutableStateOf(start.moveId) }
     var crit by rememberSaveable { mutableStateOf(false) }
     var burned by rememberSaveable { mutableStateOf(false) }
+    var tera by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
 
     val attacker = all.firstOrNull { it.key == attackerKey }
@@ -139,11 +140,14 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
             val defenderSide = sideState(defender, fallback, mechanics)
 
             val move = moveId?.let(state.data::move)
+            // The boss's Pokémon with a Tera Type, on either side: the calculator can Terastallize it.
+            val teraFighter = listOf(attacker, defender).firstOrNull { mechanics.terastal && it.boss?.teraType != null }
+            fun Combatant.withTera(f: Fighter) = if (tera && f === teraFighter) copy(teraType = f.boss?.teraType) else this
             val outcome = move?.let {
                 DamageCalc.calculate(
                     DamageInput(
-                        attacker = attackerSide.combatant(attacker, mechanics),
-                        defender = defenderSide.combatant(defender, mechanics),
+                        attacker = attackerSide.combatant(attacker, mechanics).withTera(attacker),
+                        defender = defenderSide.combatant(defender, mechanics).withTera(defender),
                         move = it,
                         badges = BossPrepLogic.badgesOf(state.run, state.data),
                         critical = crit,
@@ -179,6 +183,13 @@ fun DamageCalcPanel(state: RunState, boss: Boss?, start: CalcStart) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterPill("Critical hit", crit, onClick = { crit = !crit })
                 FilterPill("Attacker burned", burned, onClick = { burned = !burned })
+            }
+            if (teraFighter != null) {
+                FilterPill(
+                    "${teraFighter.species.name} Terastallized (${teraFighter.boss?.teraType?.label})",
+                    tera,
+                    onClick = { tera = !tera },
+                )
             }
             Text(
                 "An estimate: ${mechanics.ivLabel} and ${mechanics.evLabel} are what you set above, your badge boosts are applied, and items, weather, screens and stat changes are not.",
@@ -237,7 +248,7 @@ private fun Result(outcome: DamageOutcome?, move: Move?, mechanics: Mechanics) {
                 val facts = buildList {
                     add(if (outcome.physical) "Physical" else "Special")
                     add("${outcome.power} power")
-                    if (outcome.stab) add("STAB ×1.5")
+                    if (outcome.stabMultiplier == 2.0) add("Tera STAB ×2") else if (outcome.stab) add("STAB ×1.5")
                     add(
                         when (outcome.effectiveness) {
                             0.0 -> "No effect"

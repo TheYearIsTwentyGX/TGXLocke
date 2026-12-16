@@ -66,7 +66,10 @@ object VersionGroups {
             copy(encounterConditions = setOf("time", "swarm", "radar"), breeding = Breeding("solaceon_town", "the Solaceon Town Pokémon Nursery"))
         },
         group("legends_arceus", 8, "legends_arceus") { copy(abilities = false, heldItems = false, encounterConditions = setOf("time", "weather", "overworld")) },
-        group("scarlet_violet", 9, "scarlet", "violet") { copy(encounterConditions = setOf("time", "weather", "overworld", "tera_raid")) },
+        group("scarlet_violet", 9, "scarlet", "violet") {
+            // Breeding is at a picnic, anywhere: no place to reach first.
+            copy(encounterConditions = setOf("biome", "time", "stars"), terastal = true, breeding = Breeding(null, "a picnic"))
+        },
         group("legends_za", 9, "legends_za") { copy(encounterConditions = setOf("time", "overworld")) },
     )
 

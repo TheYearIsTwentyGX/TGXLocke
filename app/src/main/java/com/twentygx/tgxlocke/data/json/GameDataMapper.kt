@@ -309,7 +309,7 @@ internal object GameDataMapper {
                 rivalPath = v.rivalPath,
                 label = v.label,
                 party = t.party.map { p ->
-                    BossPokemon(p.species, p.level, p.moves, p.ability, p.heldItem, p.nature, p.gender, p.iv)
+                    BossPokemon(p.species, p.level, p.moves, p.ability, p.heldItem, p.nature, p.gender, p.iv, p.teraType?.let(PokemonType::fromId))
                 },
                 trainerId = t.id,
                 items = t.items,

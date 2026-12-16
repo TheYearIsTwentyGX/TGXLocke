@@ -14,6 +14,7 @@ import com.twentygx.tgxlocke.domain.model.Mechanics
 import com.twentygx.tgxlocke.domain.model.Move
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.PokemonType
+import com.twentygx.tgxlocke.domain.model.VersionGroups
 import com.twentygx.tgxlocke.domain.model.Species
 import com.twentygx.tgxlocke.domain.model.TypeChartEra
 import kotlinx.serialization.json.Json
@@ -56,8 +57,11 @@ class DamageFormulaTest {
         "gen2" -> Mechanics.forGeneration(2)
         "gen4" -> Mechanics.forGeneration(4)
         "gen5" -> Mechanics.forGeneration(5)
+        "gen9" -> VersionGroups.byId("scarlet_violet")!!.mechanics
         else -> Mechanics.forGeneration(6)
     }
+
+    private fun tera(e: kotlinx.serialization.json.JsonElement?): PokemonType? = e?.jsonPrimitive?.content?.let(PokemonType::fromId)
 
     @Test
     fun `every formula matches the golden rolls`() {
@@ -83,8 +87,8 @@ class DamageFormulaTest {
             val move = Move("m", "Move", PokemonType.fromId(c["move_type"]!!.jsonPrimitive.content)!!, category, c["power"]!!.jsonPrimitive.int, 100, 10)
             val result = DamageCalc.calculate(
                 DamageInput(
-                    attacker = Combatant(attacker, c["level"]!!.jsonPrimitive.int, spread),
-                    defender = Combatant(defender, c["defender_level"]!!.jsonPrimitive.int, spread),
+                    attacker = Combatant(attacker, c["level"]!!.jsonPrimitive.int, spread, teraType = tera(c["attacker_tera"])),
+                    defender = Combatant(defender, c["defender_level"]!!.jsonPrimitive.int, spread, teraType = tera(c["defender_tera"])),
                     move = move,
                     critical = c["crit"]!!.jsonPrimitive.boolean,
                     burned = c["burned"]!!.jsonPrimitive.boolean,

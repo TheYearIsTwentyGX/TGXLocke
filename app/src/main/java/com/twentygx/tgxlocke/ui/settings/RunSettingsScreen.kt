@@ -183,6 +183,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             offerSosAndIslandScan = WildTables.hasOptInMethods(s.data),
             offerHideaways = WildTables.hasHideaways(s.data),
             offerMaxRaidDens = WildTables.hasRaidDens(s.data),
+            offerTeraRaids = WildTables.hasTeraRaids(s.data),
         )
 
         if (s.data.game.freeOrder) {

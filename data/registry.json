@@ -53,6 +53,8 @@
   {"id":"sword","name":"Sword","generation":8,"region":"galar","accent":"tide","nzsav":"sw"},
   {"id":"shield","name":"Shield","generation":8,"region":"galar","accent":"berry","nzsav":"sh"},
   {"id":"brilliant_diamond","name":"Brilliant Diamond","generation":8,"region":"sinnoh","accent":"tide","nzsav":"bd"},
-  {"id":"shining_pearl","name":"Shining Pearl","generation":8,"region":"sinnoh","accent":"berry","nzsav":"sp"}
+  {"id":"shining_pearl","name":"Shining Pearl","generation":8,"region":"sinnoh","accent":"berry","nzsav":"sp"},
+  {"id":"scarlet","name":"Scarlet","generation":9,"region":"paldea","accent":"berry","nzsav":"sc"},
+  {"id":"violet","name":"Violet","generation":9,"region":"paldea","accent":"slate","nzsav":"vi"}
 ]
 }

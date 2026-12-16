@@ -1362,5 +1362,36 @@
       "license": "CC BY-NC-SA 2.5: facts only, cited",
       "pages_lock": "bdsp_bulbapedia.lock.json"
     }
+  },
+  "gen9": {
+    "note": "Scarlet and Violet (tgxdata/gen9.py). PokeAPI is the 'pokeapi' pin above; nuzlocke.data the 'nuzlocke_data' pin. Bulbapedia pages are pinned by revision id and sha256 in gen9_bulbapedia.lock.json.",
+    "pkhex": {
+      "repo": "kwsch/PKHeX",
+      "url": "https://github.com/kwsch/PKHeX",
+      "commit": "95a9d43196354e62679eab04b0ae37ea67dfb9be",
+      "license": "GPL-3.0 for its code; only its data resources (dumps of the games' own tables) and the encounter list in Encounters9.cs are read, as facts",
+      "paths": "PKHeX.Core/Resources/byte/{personal,levelup,eggmove,evolve}, Resources/legality/wild/Gen9, Resources/text, Legality/Encounters/Data/Gen9, PersonalInfo9SV.cs, MoveInfo9.cs"
+    },
+    "pokeapi_sprites": {
+      "repo": "PokeAPI/sprites",
+      "url": "https://github.com/PokeAPI/sprites",
+      "commit": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+      "license": "Pokémon sprites are Nintendo/Game Freak's; the fronts of species past #649 are fan-drawn in the Black and White style (Smogon sprite project), credited in game.json sources",
+      "paths": "sprites/pokemon/<id>.png (96x96 fronts), sprites/pokemon/versions/generation-ix/scarlet-violet/icons/<id>.png (box icons)"
+    },
+    "smogon_sets": {
+      "url": "https://github.com/pkmn/smogon",
+      "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+      "path": "data/sets/gen9.json",
+      "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen9.json",
+      "sha256": "3b6048fcbdd1bf2ae8cdc1af7d533584489d4a3dedc433eb3826f05ac7bf13a4",
+      "license": "MIT"
+    },
+    "bulbapedia": {
+      "url": "https://bulbapedia.bulbagarden.net",
+      "api": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "license": "CC BY-NC-SA 2.5: facts only, cited",
+      "pages_lock": "gen9_bulbapedia.lock.json"
+    }
   }
 }

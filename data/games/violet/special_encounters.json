@@ -1,0 +1,19 @@
+{
+"schema_version":2,
+"kind":"special_encounters",
+"game":"violet",
+"special_encounters":[
+{"id":"starter","type":"starter","name":"Starter","location":"cabo_poco","area":null,"species_options":["sprigatito","fuecoco","quaxly"],"level":5,"choice_group":"starter","requires":[],"notes":"From Director Clavell at your house in Cabo Poco.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"yungoos_inlet_grotto","type":"static","name":"Yungoos","location":"inlet_grotto","area":null,"species":"yungoos","level":2,"requires":[],"notes":"The Yungoos at Inlet Grotto, fought on the way to Koraidon (Miraidon): Lv2, only a Poké Ball to throw.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"wo_chien","type":"static","name":"Wo-Chien","location":"south_province_area_one","area":null,"species":"wo_chien","level":60,"requires":[],"legendary":true,"notes":"At the Grasswither Shrine, once its eight purple stakes are pulled.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"former_titan_klawf","type":"static","name":"Former Titan Klawf","location":"south_province_area_three","area":null,"species":"klawf","level":16,"requires":["boss:ai_professor"],"notes":"Back at its spot after the credits: one chance.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"chien_pao","type":"static","name":"Chien-Pao","location":"west_province_area_one","area":null,"species":"chien_pao","level":60,"requires":[],"legendary":true,"notes":"At the Icerend Shrine, once its eight yellow stakes are pulled.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"former_titan_bombirdier","type":"static","name":"Former Titan Bombirdier","location":"west_province_area_one","area":null,"species":"bombirdier","level":20,"requires":["boss:ai_professor"],"notes":"Back at its spot after the credits: one chance.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"former_titan_orthworm","type":"static","name":"Former Titan Orthworm","location":"east_province_area_three","area":null,"species":"orthworm","level":29,"requires":["boss:ai_professor"],"notes":"Back at its spot after the credits: one chance.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"former_titan_quaking_earth","type":"static","name":"Former Titan Iron Treads","location":"asado_desert","area":null,"species":"iron_treads","level":45,"requires":["boss:ai_professor"],"notes":"Back at its spot after the credits: one chance.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"former_titan_tatsugiri","type":"static","name":"Former Titan Tatsugiri","location":"casseroya_lake","area":null,"species":"tatsugiri","level":57,"requires":["boss:ai_professor"],"notes":"Back on its island after the credits (Lv57): one chance. Three decoy Tatsugiri (Lv45) wait there too.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"chi_yu","type":"static","name":"Chi-Yu","location":"north_province_area_two","area":null,"species":"chi_yu","level":60,"requires":[],"legendary":true,"notes":"At the Firescourge Shrine, once its eight orange stakes are pulled.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"ting_lu","type":"static","name":"Ting-Lu","location":"socarrat_trail","area":null,"species":"ting_lu","level":60,"requires":[],"legendary":true,"notes":"At the Groundblight Shrine, once its eight green stakes are pulled.","source":{"pkhex":"Encounters9.cs"}},
+{"id":"ride_legendary","type":"gift","name":"Miraidon","location":"area_zero","area":null,"species":"miraidon","level":72,"requires":["boss:ai_professor","boss:arven_lighthouse","boss:nemona_champion","boss:penny"],"legendary":true,"notes":"Your ride, in its battle form, after the Way Home (Lv72). Not in your party before then.","source":{"pkhex":"Encounters9.cs"}}
+]
+}
