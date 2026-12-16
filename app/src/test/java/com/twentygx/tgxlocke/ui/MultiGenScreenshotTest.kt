@@ -62,7 +62,8 @@ import java.io.File
  * under Crystal's mechanics: no natures or abilities, DVs and stat exp. `hack-*` renders the synthetic
  * ROM hack (fixtures/games/tiny_hack): Fairy in the chart and the per-move split. `platinum-*` renders
  * Platinum (data/games/platinum): time-of-day tables, honey trees, the radar and dual-slot toggle, Barry by starter, Gen 4 evolutions.
- * `emerald-imperium-*` renders a real ROM hack (data/games/emerald_imperium). Skipped unless
+ * `emerald-imperium-*` renders a real ROM hack (data/games/emerald_imperium); `renegade-platinum-*` renders
+ * one built from documentation (data/games/renegade_platinum): its own tables, Fairy, Lucas or Dawn. Skipped unless
  * Gradle runs with -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -74,6 +75,7 @@ class MultiGenScreenshotTest {
     private val now = 1_796_817_600_000L
     private val platinum by lazy { runBlocking { gameDataRepository.load(GameId("platinum")) } }
     private val imperium by lazy { runBlocking { gameDataRepository.load(GameId("emerald_imperium")) } }
+    private val renegade by lazy { runBlocking { gameDataRepository.load(GameId("renegade_platinum")) } }
     private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
     private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
 
@@ -155,6 +157,35 @@ class MultiGenScreenshotTest {
     private fun imperiumLuxray(dark: Boolean) =
         shoot("emerald-imperium-species-luxray", dark, imperium, state = ::imperiumState) { SpeciesContent(it, "luxray", null, {}, noop) }
 
+    /** A Renegade Platinum run as Dawn with Piplup: a Starly and a Shinx, Barry and Lucas beaten. */
+    private fun renegadeState(): RunState {
+        val d = renegade
+        var run = RunEdits.create("run-1", "Test", d.game.id, Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.EVERYTHING), "piplup", d, 1, "dawn")
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(nickname = "Pip", level = 9, nature = "modest", moves = listOf("pound", "bubble", "growl")) }.ok()
+        run = EncounterEdits.log(run, "route_201", "starly", EncounterStatus.CAPTURED, 2, 4).ok()
+        run = EncounterEdits.update(run, "route_201", 3) { it.copy(nickname = "Gale", level = 8, nature = "jolly") }.ok()
+        run = RunEdits.beatBoss(run, "rival_route_201", 4)
+        run = EncounterEdits.log(run, "route_202", "shinx", EncounterStatus.CAPTURED, 5, 5).ok()
+        run = EncounterEdits.update(run, "route_202", 6) { it.copy(nickname = "Spark", level = 9) }.ok()
+        run = RunEdits.beatBoss(run, "lucas_dawn_route_202", 7)
+        val route = RouteBuilder.build(run, d)
+        return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
+    }
+    private fun rp(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) =
+        shoot("renegade-platinum-$name", dark, renegade, state = ::renegadeState, content = content)
+    private fun rpRoute(dark: Boolean) = rp("route", dark) { RouteTab(it, vm, PaddingValues(), actions) }
+    private fun rpBosses(dark: Boolean) = rp("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
+    private fun rpLocation(dark: Boolean) = rp("location-route-201", dark) { LocationContent(it, "route_201", {}, noop) }
+    private fun rpClefairy(dark: Boolean) = rp("species-clefairy", dark) { SpeciesContent(it, "clefairy", null, {}, noop) }
+
+    @Test fun renegadeRouteLight() = rpRoute(false)
+    @Test fun renegadeRouteDark() = rpRoute(true)
+    @Test fun renegadeBossesLight() = rpBosses(false)
+    @Test fun renegadeBossesDark() = rpBosses(true)
+    @Test fun renegadeLocationLight() = rpLocation(false)
+    @Test fun renegadeLocationDark() = rpLocation(true)
+    @Test fun renegadeClefairyLight() = rpClefairy(false)
+    @Test fun renegadeClefairyDark() = rpClefairy(true)
     @Test fun platinumRouteLight() = ptRoute(false)
     @Test fun platinumRouteDark() = ptRoute(true)
     @Test fun platinumBossesLight() = ptBosses(false)

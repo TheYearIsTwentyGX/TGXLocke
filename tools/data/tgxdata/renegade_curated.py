@@ -113,7 +113,9 @@ DOUBLE_CLASSES = {"Twins", "Young Couple", "Interviewers", "Double Team", "Belle
 # id, name, kind, (location, area), trainer label in its section, section, after (type, id), extra flags, nzsav
 NEW_BOSSES = [
     ("lucas_dawn_route_202", "Lucas or Dawn (Route 202)", "rival", "Route 202", ("location", "route_202"), {}, None),
-    ("lucas_dawn_jubilife", "Lucas or Dawn (Jubilife City)", "rival", "Jubilife City", ("location", "jubilife_city"), {}, None),
+    # Trainer Pokemon.txt:118 lists this Jubilife City section after the Oreburgh Gym (:104): the fight on the way back
+    # north after Roark, not on the first visit.
+    ("lucas_dawn_jubilife", "Lucas or Dawn (Jubilife City)", "rival", "Jubilife City", ("boss", "roark"), {}, None),
     ("cheryl_eterna_forest", "Cheryl (Eterna Forest)", "rival", "Eterna Forest", ("location", "eterna_forest"), {"optional": True}, "cheryl"),
     ("lucas_dawn_route_207", "Lucas or Dawn (Route 207)", "rival", "Route 207", ("location", "route_207"), {}, "d1"),
     ("mira_wayward_cave", "Mira (Wayward Cave)", "rival", "Wayward Cave", ("location", "wayward_cave"), {"optional": True}, "mira"),
@@ -122,7 +124,8 @@ NEW_BOSSES = [
     # Fantina's 33 and Maylene's 39 (nuzlocke.app's renplat.txt has the same order); Platinum's timeline reaches
     # the rest of Route 212 from Pastoria.
     ("saturn_route_212", "Saturn (Route 212)", "evil_team", "Route 212 ~ North", ("boss", "rival_route_209"), {}, "sat1"),
-    ("lucas_dawn_route_210", "Lucas or Dawn (Route 210)", "rival", "Route 210 ~ North", ("location", "route_210"), {}, "d2"),
+    # Route 210 North (Trainer Pokemon.txt:679) comes after the Pastoria Gym (:661): the SecretPotion clears the Psyduck.
+    ("lucas_dawn_route_210", "Lucas or Dawn (Route 210)", "rival", "Route 210 ~ North", ("boss", "wake"), {}, "d2"),
     ("darach_pal_park", "Darach (Pal Park)", "rival", "Pal Park", ("location", "route_221"), {"optional": True}, "darach"),
     ("riley_iron_island", "Riley (Iron Island)", "rival", "Iron Island", ("location", "iron_island"), {"optional": True}, "riley"),
     ("dahlia_sunyshore", "Dahlia (Sunyshore City)", "rival", "Sunyshore City", ("location", "sunyshore_city"), {"optional": True}, "dahlia"),

@@ -191,6 +191,11 @@ def spot_checks(game, D, check):
     fact("nuzlocke.app's renplat league ids name the added and split battles (leagues/renplat.txt)",
          all(bosses.get(b, {}).get("nzsav") == i for i, b in RENPLAT_LEAGUE.items()))
     order = [b["id"] for b in sorted(D["bosses"], key=lambda b: b["order"])]
-    fact("New bosses sit in story order: Saturn on Route 212 after Fantina and before Maylene",
-         order.index("fantina") < order.index("saturn_route_212") < order.index("maylene"))
+    fact("New bosses sit in story order: Saturn on Route 212 after Fantina and before Maylene (Trainer Pokemon.txt:416); "
+         "Lucas or Dawn in Jubilife after Roark (:118), on Route 210 after Wake (:679)",
+         order.index("fantina") < order.index("saturn_route_212") < order.index("maylene")
+         and order.index("roark") < order.index("lucas_dawn_jubilife") < order.index("gardenia")
+         and order.index("wake") < order.index("lucas_dawn_route_210") < order.index("cyrus_celestic"))
+    caps = [bosses[b]["level_cap"] for b in order if not bosses[b].get("optional") and not bosses[b].get("postgame")]
+    fact("Story bosses' caps never fall by more than 3 levels in order (the docs' section order)", all(b >= a - 3 for a, b in zip(caps, caps[1:])))
     return c
