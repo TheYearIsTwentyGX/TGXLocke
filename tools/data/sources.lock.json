@@ -1393,5 +1393,35 @@
       "license": "CC BY-NC-SA 2.5: facts only, cited",
       "pages_lock": "gen9_bulbapedia.lock.json"
     }
+  },
+  "sacred_gold_storm_silver": {
+    "repo": "zhenga8533-archive/sgss-wiki",
+    "url": "https://github.com/zhenga8533-archive/sgss-wiki",
+    "commit": "763cd6df96bb19fe028575b0b07fdffa6d596cb5",
+    "path": "data/documentation",
+    "version": "1.0.5",
+    "released": "2012-06-01",
+    "author": "Drayano (Sacred Gold and Storm Silver); Trainer Pokemon.txt by JD48096761; documentation mirrored verbatim by zhenga8533's SGSS Wiki (archived)",
+    "official": "Drayano's documentation ships with the v1.05 patches (Patching Guide.txt links 'Sacred Gold & Storm Silver V1.05.zip'); Changelog.txt's newest entry is Version 1.0.5 - 1st June 2012. Trainer Pokemon.txt's header reads 'Pokémon Sacred Gold, Trainer Pokémon (v1.05)'.",
+    "license": "none stated: facts extracted with credit, for this personal, non-commercial app",
+    "files": {
+      "Pokemon Locations.txt": "da31502aef12dfb6d0fde8f09f63c310d62c2fc774815d4a79648528ad6e3e41",
+      "Pokemon Changes.txt": "82c934cfac31d859cc8294068b7248f2eb1890b068353c375167359c7eb3a76c",
+      "Trainer Pokemon.txt": "fcd3809f6f742129c0b6ebf878ade1dad1498b41fdeccfe2663a2b9c993bff55",
+      "Evolution Changes.txt": "484a57324a81a494413361b645c8ac77d01d4c1f6bb232e4d9064902d7227eb1",
+      "Item Locations.txt": "9b4b75e8bbe924d1d83e0fbc19c1ba5a71c91c04b6f7ffd760a1b5c4b19dc4e5",
+      "Special Events.txt": "fb5a933654bdb8eb780eed6c29d4518aa5d5012038ed1bb702343607bb368efe",
+      "Changelog.txt": "1da05030fd6d61c4e47973b6b928b292302907ccb2157d39ed6b81ec97562dae",
+      "Patching Guide.txt": "0196f7e8aa4d63889ec64930cd1ed6c344a4bf604cb5e52df7ad5cae99bce8b9",
+      "Forum Post.txt": "d5cb5db9322b7903816944caed46d7519335fba6611ca486afedfd02bfbed9c7"
+    },
+    "wiki_pages": "docs/pokedex/pokemon/*.md at the same commit: the wiki's generated Pokédex pages, read only to cross-check how Pokemon Changes.txt's notation is applied",
+    "nuzlocke_data_files": {
+      "routes/sacredgold.txt": "49df8df58a72faf8f9c3f22a4f09a2068005b6599699d6ef207e1fa4485366c6",
+      "routes/stormsilv.txt": "e2034a37c1dfee9ed09c17efd075174ac03ffaff4008ba8767ed4edd3fb58d56",
+      "leagues/sssg.txt": "a8e2736387e4912854fc9fee1a7399cfd45161fbc1a5ca90a50813ced7bcfed7",
+      "patches/sssg.txt": "a33ab2a3a49541aba0db1a001ac08643ec6f32064e867dd384d0da663b707431"
+    },
+    "note": "nuzlocke_data_files are read from domtronn/nuzlocke.data at the commit pinned under nuzlocke_data: a second, hand-entered transcription of wild species, boss teams, and changed stats and types."
   }
 }

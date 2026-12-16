@@ -1,0 +1,13 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"items",
+"upsert":{
+"covenant_orb":{"id":"covenant_orb","name":"Covenant Orb","price":0,"pocket":"items","key_item":false,"description":"Use it on Kadabra, Machoke, Graveler or Haunter to evolve them (Evolution Changes.txt)."},
+"voltaic_ore":{"id":"voltaic_ore","name":"Voltaic Ore","price":0,"pocket":"items","key_item":false,"description":"Use it on Magneton or Nosepass to evolve them (Evolution Changes.txt)."},
+"aubade_orb":{"id":"aubade_orb","name":"Aubade Orb","price":0,"pocket":"items","key_item":false,"description":"Use it on Eevee to evolve it into Espeon (Evolution Changes.txt)."},
+"serenade_orb":{"id":"serenade_orb","name":"Serenade Orb","price":0,"pocket":"items","key_item":false,"description":"Use it on Eevee to evolve it into Umbreon (Evolution Changes.txt)."},
+"woodland_ore":{"id":"woodland_ore","name":"Woodland Ore","price":0,"pocket":"items","key_item":false,"description":"Use it on Eevee to evolve it into Leafeon (Evolution Changes.txt)."},
+"chilled_ore":{"id":"chilled_ore","name":"Chilled Ore","price":0,"pocket":"items","key_item":false,"description":"Use it on Eevee to evolve it into Glaceon (Evolution Changes.txt)."}
+}
+}

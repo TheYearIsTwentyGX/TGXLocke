@@ -265,6 +265,8 @@ object NzsavImport {
             Regex("b(\\d+)").matchEntire(saveId)?.let { brendan ->
                 return data.bosses.firstOrNull { it.nzsav == "r${brendan.groupValues[1]}" }?.id
             }
+            // A battle filed under each player character (`lyra`, `ethan`) is one boss, which carries the `lyra` id.
+            if (saveId == "ethan") return data.bosses.firstOrNull { it.nzsav == "lyra" }?.id
             val byPlayer = Regex("(r\\d+)[bm]").matchEntire(saveId) ?: return null
             return data.bosses.firstOrNull { it.nzsav == byPlayer.groupValues[1] }?.id
         }

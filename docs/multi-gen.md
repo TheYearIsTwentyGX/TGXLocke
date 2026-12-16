@@ -442,6 +442,13 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 - **Classic.** Drayano's Classic patch drops the changes marked (Complete). It is a variant over Renegade Platinum that patches only `species` and `learnsets`.
 - **Checks.** `tgxdata/renegade_checks.py` (33 checks for Complete, 3 for Classic), each citing the doc line it reads; nuzlocke.app's `renplat` route and league lists are the second source (48 of its 57 places list exactly our species; the rest differ in layout only). `RenegadePlatinumTest` covers a run per starter and player, Lucas or Dawn's team, story order, the four League teams, lockout, damage under the chart, Classic, evolutions and the nzsav import. The pokemondb learnset cross-check does not apply: pokemondb has no Renegade Platinum learnsets.
 
+**Built from a hack's documentation, too:** Sacred Gold and Storm Silver (`data/games/sacred_gold` over HeartGold, `storm_silver` over SoulSilver, and each one's `_classic` variant over it). `tools/data/tgxdata/sgss_build.py` starts from the built HeartGold or SoulSilver data and applies Drayano's v1.0.5 documents, with Black and White's move numbers from PokeAPI, then diffs the result into an overlay. See "Sacred Gold and Storm Silver" in `docs/data-schema.md`.
+
+- **Rules.** HeartGold's version group with nothing changed: no Fairy, the Gen 4 chart and per-move split.
+- **Classic.** Drayano's Classic patch drops every change made to Pokémon (stats, types, abilities, TM and level-up moves). It is a variant over the Complete game that patches only `species` and `learnsets`; the evolution items stay.
+- **Status.** `preview`: learnsets have one source. The SGSS wiki's Pokédex pages agree with 363 of the 368 lists the docs change, but they are generated from the same documents, not from the ROM. Flipping `status` in the four `game.json` files (via `sgss_build.py`) bundles them.
+- **Checks.** `tgxdata/sgss_checks.py` (27 checks for Sacred Gold, 26 for Storm Silver, 5 for each Classic), each citing the doc line it reads; nuzlocke.app's `sacredgold`, `stormsilv` and `sssg` lists are the second source (every species it lists at a place is ours there, and 69 of its 90 places list exactly ours; 34 of its 42 boss teams are ours exactly, the rivals differ only by layout, and three teams differ where it is older than v1.0.5). `SacredGoldStormSilverTest` covers the rules, a run per starter, the rival's counter-pick, Lyra or Ethan by player, story order and caps, the changed level-up moves, item evolutions, Classic and the nzsav ids.
+
 **Built from a hack's documentation, too:** Blaze Black 2 and Volt White 2 Redux (`data/games/blaze_black_2_redux` over Black 2, `volt_white_2_redux` over White 2, and each one's `_challenge` variant over it). `tools/data/tgxdata/redux_build.py` starts from the built Black 2 or White 2 data and applies Drayano's v1.4.1 documents, with Sword and Shield's numbers from PokeAPI as the docs' baseline, then diffs the result into an overlay. See `docs/data-schema.md`.
 
 - **Challenge Mode.** A variant over the Redux game, not a `hack.mode` overlay: it lists with the ROM hacks, patches `trainers` and `bosses`, and carries its own timeline (Lance).
@@ -477,6 +484,14 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 - 19 tables whose rates do not sum to 100 are scaled and marked approximate. Black 2's Route 8 tables are dropped where the docs give the Moor of Icirrus.
 - Legendaries in `Legendary Locations.txt` give no level. Mew, Celebi, Giratina and Keldeo are placed where you leave for Faraway Island, the Entralink, Unity Tower and Pledge Grove.
 - The docs' own level-cap guide disagrees with their teams for Drayden (Normal) and Wattson, Lenora and Hugh on Route 6 (Challenge); the caps follow the teams. nuzlocke.app's Challenge list has older teams for Brycen and Burgh.
+
+**Sacred Gold and Storm Silver's known gaps:**
+- In-game trades and the Game Corner's Pokémon were changed but the docs list neither, so both are left out. The Covenant Orb ("after finishing any in-game trade") is placed at HeartGold's first trade, in Violet City.
+- Arceus is not an encounter: it needs the other 492 species and the sixteen Plates, and the docs give no level. The Mind Plate is not in HeartGold's item list, so it is left out.
+- Radio and swarm tables keep HeartGold's shares (the sound's species 40%, the swarm species its slot) with the doc's list scaled to the rest; they are marked approximate. Headbutt trees, the Safari Zone and 19 other areas the docs do not list are HeartGold's. The doc areas Mt. Silver, Route 2 North and South and Mt. Mortar are matched to HeartGold's areas by inference.
+- Trainer natures are not documented, and IVs are HeartGold's. Teams without a detailed set get the Gen 4 default moves.
+- The docs disagree with themselves in places, and the build says so and follows the stated rule: Pryce's Mamoswine is Lv44 in his list and Lv43 in its set (the set wins, as nuzlocke.app agrees); TM16 and TM33 swap names in `Item Locations.txt`; three species gain a third ability (Glalie's Levitate, Budew's Leaf Guard, Roserade's Technician take the second slot); five level-up marks name a move the species does not learn, so it is added; Mt. Moon 2F and Mt. Silver's tables sum to 99 and 95 and are scaled.
+- Black and White's move numbers come from PokeAPI. The SGSS wiki's move pages (generated, not from a ROM) disagree on six of them (Tackle's power, Glare, Poison Gas, Fury Cutter, Future Sight's power, Curse's type); this data follows PokeAPI.
 
 **Renegade Platinum's known gaps:**
 - Steel's Ghost and Dark resistances are inferred from the docs' silence, not stated.
