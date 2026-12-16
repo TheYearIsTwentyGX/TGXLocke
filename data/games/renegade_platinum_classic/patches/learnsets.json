@@ -1,0 +1,11 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"learnsets",
+"upsert":{
+"charizard":{"special_tutor":["blast_burn"]},
+"ampharos":{"special_tutor":null},
+"sceptile":{"special_tutor":["frenzy_plant"]},
+"vespiquen":{"machines":["tm06","tm10","tm11","tm15","tm17","tm18","tm21","tm27","tm32","tm36","tm40","tm42","tm43","tm44","tm45","tm46","tm51","tm56","tm58","tm68","tm70","tm78","tm81","tm82","tm87","tm89","tm90","hm01","hm05"]}
+}
+}

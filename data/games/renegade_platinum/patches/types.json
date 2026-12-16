@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"types",
+"merge":{"era":"gen6_plus","chart":{"normal":{"fairy":1.0},"fire":{"fairy":1.0},"water":{"fairy":1.0},"electric":{"fairy":1.0},"grass":{"fairy":1.0},"ice":{"fairy":1.0},"fighting":{"fairy":0.5},"poison":{"fairy":2.0},"ground":{"fairy":1.0},"flying":{"fairy":1.0},"psychic":{"fairy":1.0},"bug":{"fairy":0.5},"rock":{"fairy":1.0},"ghost":{"steel":1.0,"fairy":1.0},"dragon":{"fairy":0.0},"dark":{"steel":1.0,"fairy":0.5},"steel":{"fairy":2.0},"fairy":{"normal":1.0,"fire":0.5,"water":1.0,"electric":1.0,"grass":1.0,"ice":1.0,"fighting":2.0,"poison":0.5,"ground":1.0,"flying":1.0,"psychic":1.0,"bug":1.0,"rock":1.0,"ghost":1.0,"dragon":2.0,"dark":2.0,"steel":0.5,"fairy":1.0}}},
+"remove":["mystery"],
+"upsert":{
+"fairy":{"id":"fairy","name":"FAIRY","num":17}
+}
+}

@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"renegade_platinum_classic",
+"id":"renegade_platinum_classic",
+"name":"Pokémon Renegade Platinum (Classic)",
+"status":"complete",
+"hack":{"base":"renegade_platinum","notes":"The Classic patch: base stats, types and abilities as in Ultra Sun and Ultra Moon, without the changes marked (Complete) in Pokemon Changes.txt."},
+"patches":{"species":"patches/species.json","learnsets":"patches/learnsets.json"}
+}
