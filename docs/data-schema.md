@@ -429,6 +429,33 @@ Drayano's hack of Platinum, as `renegade_platinum` with its Classic patch as `re
 - **Trainers and bosses.** Every documented team, plus the battles the hack adds (Lucas or Dawn four times, keyed by player and starter; Cheryl, Mira, Aaron, Riley, Marley, Darach, Dahlia and Buck, optional; Saturn on Route 212; Mars and Jupiter at Stark Mountain). The Elite Four and Cynthia each draw one of four teams: four variants with `player_starter: null`. `level_cap` is the party's highest level. Bosses carry nuzlocke.app's `renplat` ids; `e1b` and `cc` import as the member, and `l1` as the `d1` boss.
 - **Items.** TM locations from the docs (every TM is a gift or a pickup, price 0), Poké Balls at $50, $150 and $300, the new key items (orbs, wings, GS Ball) and the evolution items. The shard tutors are free on Route 212.
 
+## Radical Red
+
+soupercell's hack of FireRed (v4.1), as `radical_red` (Normal) with its Hardcore mode as `radical_red_hardcore`. Neither the hack's source nor its ROM is used directly. Every source is pinned and sha-checked under `radical_red` in `tools/data/sources.lock.json`; none carries a licence, so the data is facts extraction with credit in `hack.credits` and `game.json.sources`. `tgxdata/radred.py` reads them, `radred_curated.py` maps the dex's places and trainers onto FireRed's, `radred_build.py` writes the overlays, and `radred_xcheck.py` compares the sources at build time (the build fails on an unexplained difference).
+
+| Source | Used for |
+|---|---|
+| The Radical Red Pokédex (JwowSquared/Radical-Red-Pokedex, `data.js`, the data behind dex.radicalred.net) | Primary: species, moves, abilities, learnsets, TM and tutor compatibility, wild tables, gifts, statics, trades, items, every trainer in both modes, level caps |
+| The official v4.1 documents (Google Sheets: locations and raid dens, Normal and Hardcore trainers, items), cached as CSV | Cross-check of wild tables, gifts, statics, trades and boss teams; the 11 wild tables the dex lacks; spot checks |
+| mbro2010/RadicalRed (JSON read from the 4.1 ROM) | Cross-check of stats, types and abilities for all 1,343 species, the Hardcore and every-mode trainer overrides, and the cap table; catch rates and gender ratios |
+| LinHW-Work/radical-red-wiki | Cross-check of level-up, TM, tutor and egg learnsets |
+| domtronn/nuzlocke.data | nuzlocke.app's `radred` and `radred_hard` boss ids |
+| rh-hideout's pokeemerald-expansion (via the Emerald hacks) | Gen 5-9 move, ability, species and sprite records the dex lacks (growth rates, egg groups, descriptions) |
+
+- **Rules.** FireRed's version group with `mechanics` overrides: the per-move split, the Gen 6+ type chart with Fairy (the dex's chart equals Gen 6's), Gen 6+ damage with 1.5× crits, 252 EVs per stat and no badge boosts.
+- **Species.** 1,188 records: every species and form the dex lists, battle-only forms folded into their base, cosmetic forms (Unown, Burmy, Deerling, Pikachu's caps) merged into one record, and the hack's own Sevii forms. Abilities keep the name the hack gives each species: the dex files Solid Rock, Filter and Prism Armor (and 19 other groups) under one id, and the build reads the per-species name.
+- **Encounters.** Land tables by day and night (`time:day`, `time:night` when they differ), surf, Rock Smash and the three rods with FireRed's slot rates, and raid dens as the `raid` method, `approximate`: one entry per species at the cap level with equal rates, because the den's Pokémon change by the hour and their levels by stars. Each table opens at the dex's stage (the milestone before it), as a gate on the method or area.
+- **Trainers and bosses.** Every trainer in both modes. The hack sets some levels relative to the player's highest level; those carry `level_scaling` and are shown at the cap (Normal's further −2 allowance included). 42 bosses in the official trainer order, including the Johto leaders, Brendan and May, Team Rocket and the rematches; the rival has a variant for each of the 27 starters. `enforced_level_cap` is the hack's cap for that stage (Normal and Hardcore differ until Erika). Bosses with several possible teams show the first; the others are in the trainer list.
+- **Specials.** The 27 starters, gifts, statics (with Galarian birds a day later as a second option), fossils, the starter-egg vendor, Game Corner prizes and the nine trades, from the dex and the official Gifts, Statics, Trades, Fossils and Egg Vendor tabs. Gates come from the stage each opens at.
+- **Items.** TM001-120 (less TM107 and TM118, which "cannot be found") and HM01-07, with their places; the dex's standard, hidden and shop items.
+
+**What the cross-checks find** (re-run by `build_radred.py`):
+- Wild tables: 243 identical to the official sheet, 6 known differences (the sheet repeats Pokémon Tower 7F's night table for 8F; it numbers Seafoam's floors 1F-B4F and gives one water table for two floors), 11 only in the sheet (Fuchsia City's rods and surf, S.S. Anne's surf and Super Rod, Route 11's surf, Seafoam's lowest floor, Three Island), which the build adds with a note, and 33 only in the dex.
+- Learnsets against the wiki: level-up 1,019 of 1,021 species the same (Hypno and Darkrai: the dex's Dark Void, the wiki's older move), TM 1,014 and tutor 1,018 (the rest pair cosmetic forms differently), egg moves 1,004.
+- Boss teams: 115 of the Normal sheet's 116 found in the dex (Ramiro's relative level), 49 of 49 in Hardcore. The ROM agrees on stats, types and abilities for every species, on 147 Hardcore and 37 every-mode overrides (the 8 others are documented), and on the cap table.
+
+**Not modelled, or approximate:** postgame bosses and mystery gifts; raid den levels and odds (`approximate`); which of a random boss's teams you meet; Smogon sets (natures and movesets use the in-game heuristic, labelled as such); Chillet's sprite (none in the expansion); Route 11's surf table, whose vanilla levels look like a leftover in the documents (`approximate`); the Brock, Misty and Lt. Surge rematch caps, where the official order says 59 and the dex's stage gives 68 (the boss says so).
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.

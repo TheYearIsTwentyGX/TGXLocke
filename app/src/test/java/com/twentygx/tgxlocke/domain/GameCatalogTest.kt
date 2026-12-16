@@ -89,11 +89,15 @@ class GameCatalogTest {
         val hacks = groups.single { it.hacks }
         assertEquals("ROM hacks", hacks.title)
         assertEquals(setOf("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict",
-            "renegade_platinum", "renegade_platinum_classic"), hacks.games.map { it.id.value }.toSet())
+            "radical_red", "radical_red_hardcore", "renegade_platinum", "renegade_platinum_classic"), hacks.games.map { it.id.value }.toSet())
         assertTrue(hacks.games.all { it.supported })
         // A hack is named by its root game, through any variant in between.
         for (h in hacks.games) {
-            val root = if (h.id.value.startsWith("renegade_platinum")) "platinum" else "emerald"
+            val root = when {
+                h.id.value.startsWith("renegade_platinum") -> "platinum"
+                h.id.value.startsWith("radical_red") -> "firered"
+                else -> "emerald"
+            }
             assertEquals(h.id.value, byId.getValue(root).name, h.hackOfName)
         }
         assertEquals("incem", byId.getValue("inclement_emerald").nzsav)
@@ -121,7 +125,8 @@ class GameCatalogTest {
                 "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen,
                 "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
                 "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
-                "incem" to GameId("inclement_emerald"), "renplat" to GameId("renegade_platinum"),
+                "incem" to GameId("inclement_emerald"), "radred" to GameId("radical_red"),
+                "radred_hard" to GameId("radical_red_hardcore"), "renplat" to GameId("renegade_platinum"),
             ),
             keys,
         )

@@ -1,0 +1,6 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"sets",
+"replace":{"schema_version":2,"kind":"sets","source":{"name":"Smogon ADV sets via pkmn/smogon","url":"https://github.com/pkmn/smogon","commit":"798f96f9b7ccfb4e16fb8583348a895da120359c","path":"data/sets/gen3.json","license":"MIT"},"notes":"Radical Red: no Smogon sets; its moves, abilities and learnsets differ from any generation's, so recommended sets use the in-game heuristic.","species":{}}
+}

@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
-from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, renegade_checks  # noqa: E402
+from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
@@ -432,7 +432,8 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: hgss_checks.spot_checks(g, D, check))(g) for g in ("heartgold", "soulsilver")},
                **{g: (lambda g: lambda D: hack_checks.spot_checks(g, D, check, land_species, all_wild))(g)
                   for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")},
-               **{g: (lambda g: lambda D: renegade_checks.spot_checks(g, D, check))(g) for g in ("renegade_platinum", "renegade_platinum_classic")}}
+               **{g: (lambda g: lambda D: renegade_checks.spot_checks(g, D, check))(g) for g in ("renegade_platinum", "renegade_platinum_classic")},
+               **{g: (lambda g: lambda D: radred_checks.spot_checks(g, D, check))(g) for g in ("radical_red", "radical_red_hardcore")}}
 
 
 def validate_registry(resolver):

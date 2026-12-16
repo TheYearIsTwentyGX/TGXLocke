@@ -1,6 +1,6 @@
 # TGXLocke
 
-A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. Red, Blue, Yellow, LeafGreen, FireRed, Ruby, Sapphire, Emerald, Gold, Silver, Crystal, Platinum, HeartGold and SoulSilver are complete. So are two Emerald ROM hacks, Emerald Imperium and Inclement Emerald, each with a difficulty variant (overlays on Emerald, built from the hacks' source by `tools/data/tgxdata/hack_build.py`), and Renegade Platinum with its Classic variant (an overlay on Platinum, built from Drayano's documentation by `tools/data/tgxdata/renegade_build.py`). Everything game-specific is keyed by game id, so other games slot in without changing the run model.
+A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. Red, Blue, Yellow, LeafGreen, FireRed, Ruby, Sapphire, Emerald, Gold, Silver, Crystal, Platinum, HeartGold and SoulSilver are complete. So are two Emerald ROM hacks, Emerald Imperium and Inclement Emerald, each with a difficulty variant (overlays on Emerald, built from the hacks' source by `tools/data/tgxdata/hack_build.py`), Renegade Platinum with its Classic variant (an overlay on Platinum, built from Drayano's documentation by `tools/data/tgxdata/renegade_build.py`), and Radical Red with its Hardcore mode (an overlay on FireRed, built from the Radical Red Pokédex and cross-checked against the official documents by `tools/data/tgxdata/radred_build.py`). Everything game-specific is keyed by game id, so other games slot in without changing the run model.
 
 ## Build
 
