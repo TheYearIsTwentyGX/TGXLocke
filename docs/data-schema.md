@@ -559,4 +559,4 @@ Some values are **derived** by the build:
 
 `notes` (string) is optional on encounter tables, encounter methods, special encounters, bosses, trainers and item locations. The app shows it under the row it belongs to, collapsed to one line with "more" when long. A boss's notes are its own plus its trainers'.
 
-Proposed, and already read by the app: `approximate` (boolean, default false) on an encounter table or one of its methods, for a table that was worked out from documentation rather than read from the game (Renegade Platinum's Poké Radar table). The place screen marks it "Approximate" with an explanation sheet. No game sets it yet; builders should set it where they approximate.
+`approximate` (boolean, default false) on an encounter table or one of its methods, for a table that was worked out from documentation rather than read from the game (Renegade Platinum's Poké Radar table). The place screen marks it "Approximate" with an explanation sheet. The builders set it, with a `notes` line saying why, on Renegade Platinum's Poké Radar tables (the docs give only the radar's own share) and on Platinum's Great Marsh and Trophy Garden daily pools (rounded rates).

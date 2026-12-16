@@ -35,4 +35,20 @@ class DataNotesTest {
         assertTrue(rp.bosses.any { it.notes.isNotEmpty() })
         assertTrue(rp.specials.any { !it.notes.isNullOrBlank() })
     }
+
+    private fun approximate(d: GameData, location: String) =
+        LocationReference.tables(d.location(location)!!, null, d).flatMap { a -> a.methods.filter { it.approximate } }
+
+    @Test fun renegadePlatinumMarksItsRadarTableApproximate() {
+        val rp = load("renegade_platinum")
+        val marked = approximate(rp, "route_201")
+        assertTrue(marked.isNotEmpty() && marked.all { "radar" in it.conditions })
+        assertTrue(marked.all { it.notes.isNotEmpty() })
+    }
+
+    @Test fun platinumMarksItsRoundedDailyPoolsApproximate() {
+        val plat = load("platinum")
+        assertTrue(approximate(plat, "trophy_garden").all { "daily:trophy_garden" in it.conditions } && approximate(plat, "trophy_garden").isNotEmpty())
+        assertTrue(approximate(plat, "route_201").isEmpty())
+    }
 }

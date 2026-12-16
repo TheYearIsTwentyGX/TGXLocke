@@ -31,6 +31,8 @@ OUT = REPO / "data"
 GAME = "platinum"
 SHARED = "shared/platinum"
 SCHEMA_VERSION = 2
+# The daily pools fill the day's two slots evenly, so their rates are rounded whole numbers.
+DAILY_POOL_NOTE = "One of this pool is the day's Pokémon; the rates are rounded to whole numbers."
 
 LAND_RATES = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
 WATER_RATES = {"surf": [60, 30, 5, 4, 1], "old_rod": [60, 30, 5, 4, 1], "good_rod": [40, 40, 15, 4, 1], "super_rod": [40, 40, 15, 4, 1]}
@@ -449,7 +451,7 @@ class Build:
             rates = apportion(share, 100)
             slots = [OrderedDict(slot=i, species=sp, min_level=min(lv), max_level=max(lv), rate=r) for i, (sp, r) in enumerate(rates.items())]
             record(m)["methods"].append(self.method("land", cond, self.requires_for(m, list(C.METHOD_REQUIRES["land"]) + need),
-                                                    e["land_rate"], slots))
+                                                    e["land_rate"], slots, approximate_note=DAILY_POOL_NOTE))
 
         # Feebas (src/overlay006/feebas_fishing.c): four water tiles of Mt. Coronet B1F, fixed per save.
         m = C.FEEBAS_MAP
@@ -498,7 +500,7 @@ class Build:
         return out
 
     @staticmethod
-    def method(key, conditions, requires, rate, slots):
+    def method(key, conditions, requires, rate, slots, approximate_note=None):
         agg = OrderedDict()
         for s in slots:
             a = agg.setdefault(s["species"], {"species": s["species"], "rate": 0, "min_level": s["min_level"], "max_level": s["max_level"]})
@@ -509,6 +511,9 @@ class Build:
         if conditions:
             rec["conditions"] = conditions
         rec.update(requires=requires, encounter_rate=rate, species=sorted(agg.values(), key=lambda a: -a["rate"]), slots=slots)
+        if approximate_note:
+            rec["approximate"] = True
+            rec["notes"] = approximate_note
         return rec
 
     # -- special encounters -----------------------------------------------------
