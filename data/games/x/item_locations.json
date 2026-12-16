@@ -1,0 +1,18 @@
+{
+"schema_version":2,
+"kind":"item_locations",
+"game":"x",
+"item_locations":[
+{"item":"hm01","quantity":1,"method":"gift","location":"parfum_palace","area":null,"requires":["badge:bug"],"hint":"Received HM01 at Parfum Palace","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"old_rod","quantity":1,"method":"gift","location":"ambrette_town","area":null,"requires":["badge:bug"],"hint":"From the Fisherman in the Ambrette Aquarium","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"tm94","quantity":1,"method":"gift","location":"ambrette_town","area":null,"requires":["badge:bug"],"hint":"TM94 Rock Smash, from a girl outside the Ambrette Aquarium","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm04","quantity":1,"method":"gift","location":"cyllage_city","area":null,"requires":["badge:bug","badge:cliff"],"hint":"Received HM04 in Cyllage City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"mega_ring","quantity":1,"method":"gift","location":"tower_of_mastery","area":null,"requires":["badge:cliff","badge:rumble"],"hint":"The Mega Ring, from Gurkinn at the Tower of Mastery","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm03","quantity":1,"method":"gift","location":"shalour_city","area":null,"requires":["badge:cliff","badge:rumble"],"hint":"Received HM03 in Shalour City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"good_rod","quantity":1,"method":"gift","location":"coumarine_city","area":null,"requires":["badge:rumble"],"hint":"From a Fisherman at Coumarine's marina","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm02","quantity":1,"method":"gift","location":"coumarine_city","area":null,"requires":["badge:plant","badge:rumble"],"hint":"Received HM02 in Coumarine City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"super_rod","quantity":1,"method":"gift","location":"route_16","area":null,"requires":["badge:fairy"],"hint":"From a Fisherman in Route 16's Fishing Shack","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm05","quantity":1,"method":"gift","location":"route_19","area":null,"requires":["boss:lysandre_hq_2"],"hint":"Received HM05 on Route 19","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"poke_flute","quantity":1,"method":"gift","location":"parfum_palace","area":null,"requires":["badge:bug"],"hint":"The Poké Flute, at Parfum Palace (wakes the Route 7 Snorlax)","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}}
+]
+}

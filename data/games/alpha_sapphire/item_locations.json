@@ -1,0 +1,22 @@
+{
+"schema_version":2,
+"kind":"item_locations",
+"game":"alpha_sapphire",
+"item_locations":[
+{"item":"hm01","quantity":1,"method":"gift","location":"rustboro_city","area":null,"requires":["badge:stone"],"hint":"Received HM01 in Rustboro City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"old_rod","quantity":1,"method":"gift","location":"dewford_town","area":null,"requires":["badge:stone"],"hint":"From the Fisherman east of the Dewford Gym","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm06","quantity":1,"method":"gift","location":"mauville_city","area":null,"requires":["badge:dynamo","badge:knuckle"],"hint":"Received HM06 in Mauville City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm04","quantity":1,"method":"gift","location":"route_112","area":null,"requires":["badge:dynamo"],"hint":"Received HM04 on Route 112","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"go_goggles","quantity":1,"method":"gift","location":"lavaridge_town","area":null,"requires":["badge:dynamo","badge:heat"],"hint":"The Go-Goggles, from the rival in Lavaridge Town","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm03","quantity":1,"method":"gift","location":"petalburg_city","area":null,"requires":["badge:balance"],"hint":"Received HM03 in Petalburg City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"good_rod","quantity":1,"method":"gift","location":"route_118","area":null,"requires":["badge:balance"],"hint":"From a Fisherman on Route 118's eastern shore","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"devon_scope","quantity":1,"method":"gift","location":"route_120","area":null,"requires":["badge:balance","badge:feather"],"hint":"The Devon Scope, from Steven on Route 120","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm02","quantity":1,"method":"gift","location":"route_119","area":null,"requires":["badge:balance","field_move:surf"],"hint":"Received HM02 on Route 119","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"super_rod","quantity":1,"method":"gift","location":"mossdeep_city","area":null,"requires":["badge:feather","field_move:surf"],"hint":"From the Fisherman east of the Mossdeep Gym","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm07","quantity":1,"method":"gift","location":"mossdeep_city","area":null,"requires":["badge:feather","badge:mind","field_move:surf"],"hint":"Received HM07 in Mossdeep City","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"mega_bracelet","quantity":1,"method":"gift","location":"southern_island","area":null,"requires":["badge:balance"],"hint":"The Mega Bracelet, from Steven at Southern Island","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"eon_flute","quantity":1,"method":"gift","location":"sootopolis_city","area":null,"requires":["badge:mind","boss:leader_seafloor_cavern","field_move:dive"],"hint":"The Eon Flute, from Steven once Groudon or Kyogre is dealt with (soaring in the sky, Mirage spots)","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm05","quantity":1,"method":"gift","location":"sootopolis_city","area":null,"requires":["badge:mind","badge:rain","field_move:dive"],"hint":"Received HM05 in the Sootopolis Gym","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"basement_key","quantity":1,"method":"gift","location":"new_mauville","area":null,"requires":["badge:dynamo","field_move:surf","item:basement_key"],"hint":"The Basement Key, from Wattson","source":{"curated":"gen6_curated.KEY_GIFTS (Bulbapedia)"}}
+]
+}
