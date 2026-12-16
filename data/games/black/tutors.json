@@ -2,5 +2,15 @@
 "schema_version":2,
 "kind":"tutors",
 "game":"black",
-"tutors":[]
+"tutors":[
+{"move":"grass_pledge","one_time":false,"location":"driftveil_city","area":null,"requires":["badge:bolt"],"notes":"Free. A man in his house teaches it.","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"fire_pledge","one_time":false,"location":"driftveil_city","area":null,"requires":["badge:bolt"],"notes":"Free. A man in his house teaches it.","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"water_pledge","one_time":false,"location":"driftveil_city","area":null,"requires":["badge:bolt"],"notes":"Free. A man in his house teaches it.","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"frenzy_plant","one_time":false,"location":"route_13","area":null,"requires":["boss:ghetsis"],"notes":"Free. Only a friendly, fully evolved Grass first partner (Venusaur, Meganium, Sceptile, Torterra, Serperior).","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"blast_burn","one_time":false,"location":"route_13","area":null,"requires":["boss:ghetsis"],"notes":"Free. Only a friendly, fully evolved Fire first partner (Charizard, Typhlosion, Blaziken, Infernape, Emboar).","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"hydro_cannon","one_time":false,"location":"route_13","area":null,"requires":["boss:ghetsis"],"notes":"Free. Only a friendly, fully evolved Water first partner (Blastoise, Feraligatr, Swampert, Empoleon, Samurott).","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"draco_meteor","one_time":false,"location":"opelucid_city","area":null,"requires":["badge:freeze"],"notes":"Free. Taught by the other game's Opelucid gym leader (Drayden in White, Iris in Black); maximum friendship is not needed.","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"relic_song","one_time":false,"location":"castelia_city","area":null,"requires":["badge:basic","flag:event"],"notes":"Free. Only an event Meloetta, at Café Sonata.","source":{"bulbapedia":"Move Tutor, Black and White"}},
+{"move":"secret_sword","one_time":false,"location":"moor_of_icirrus","area":null,"requires":["badge:freeze","flag:event"],"notes":"Free. Only an event Keldeo, with Cobalion, Terrakion and Virizion in the party.","source":{"bulbapedia":"Move Tutor, Black and White"}}
+]
 }

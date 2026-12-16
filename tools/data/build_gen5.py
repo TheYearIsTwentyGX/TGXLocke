@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE))
 
 from tgxdata import gen5 as G  # noqa: E402
 from tgxdata import gen5_curated as C  # noqa: E402
+from tgxdata import gen5_field as F  # noqa: E402
 from tgxdata.hack_build import diff_patch  # noqa: E402
 from tgxdata.pokeapi import tail_id  # noqa: E402
 from tgxdata.smogon import build_sets  # noqa: E402
@@ -116,6 +117,7 @@ def aggregate(details):
 class Gen5:
     def __init__(self):
         self.warnings = []
+        self.tutor_data = {}
         self.report = OrderedDict()
         self.lock = G.lock()
         self.r = G.bw2()
@@ -140,6 +142,8 @@ class Gen5:
         self.item_by_num = {n: i for i, n in self.item_num.items()}
         self.ability_num = {const_id(c, "ABILITY_"): n for c, n in g("abilities").items() if n > 0}
         self.nature_num = {const_id(c, "NATURE_"): n for c, n in g("natures").items()}
+        self.natures_by_num = {n: k for k, n in self.nature_num.items()}
+        self.field_b2 = F.BW2Field(self.r)
 
     def species_id(self, const):
         sid = const_id(const, "SPECIES_")
@@ -517,6 +521,12 @@ class Gen5:
                 la = self.api.repo.json(self.api.path("location-area", tail_id(a["url"])))
                 if any(vd["version"]["name"] == version for pe in la["pokemon_encounters"] for vd in pe["version_details"]):
                     raise SystemExit(f"{game}: PokeAPI place {l['name']} ({a['name']}) has Pokémon but is not in gen5_curated.PLACES")
+        for after, pid, name, kind, games in C.EXTRA_PLACES.get(vg, []):
+            if games and game not in games:
+                continue
+            i = next(n for n, l in enumerate(locations) if l["id"] == after)
+            locations.insert(i + 1, OrderedDict(id=pid, name=name, region="unova", kind=kind, requires=list(locations[i]["requires"]),
+                                                postgame=locations[i]["postgame"], encounter_areas=[], areas=[]))
         return locations, encounters, specials_raw
 
     def area_id(self, api_area):
@@ -757,6 +767,7 @@ class Gen5:
         for vg, name in (("black_white", "bw"), ("black_2_white_2", "b2w2")):
             for sec, title, party in G.league(self.nz, name):
                 self.leagues[vg].setdefault(sec, (title, party))  # bw.txt lists c2 twice, identically
+        self.boss_stems = set()
         self.b2_trainers = OrderedDict()
         for f in G.listdir(self.r, "res/trainers/data"):
             if f.endswith(".json") and "schema" not in f and f != "message_order.json":
@@ -813,6 +824,27 @@ class Gen5:
                 if got == want:
                     pair.append([(k1, t1), (k2, t2)])
         return pair
+
+    def b2_pids(self, vg, stem, t):
+        """Each party member's personality value, as TrainerUtil_LoadParty computes it (see ``gen5_field``)."""
+        const = "TRAINER_" + stem.upper()
+        party = [{"species_num": self.species_num[self.species_id(m["species"])], "level": m["level"],
+                  "difficulty": m.get("difficulty", 0), "gender_ability": (m.get("gender", 0) & 0xF) | ((m.get("ability", 0) & 0xF) << 4)}
+                 for m in t["party"]]
+        ratios = {n: self.species[vg][n - 1]["gender_ratio_byte"] for n in {m["species_num"] for m in party}}
+        return F.trainer_party_pids(self.field_b2.trainer_nums[const], self.field_b2.class_nums[t["class"]],
+                                    self.field_b2.class_sex[t["class"]] == 1, party, ratios)
+
+    def members_b2(self, vg, stem, t):
+        """A trainer record's party with the natures (and the sex a two-sex species rolls) the personality values give."""
+        out = []
+        for m, pid in zip(t["party"], self.b2_pids(vg, stem, t)):
+            rec = self.party_member_b2(vg, m)
+            rec["nature"] = F.nature_of(pid, self.natures_by_num)
+            ratio = self.species[vg][self.species_num[rec["species"]] - 1]["gender_ratio_byte"]
+            rec["gender"] = F.gender_of(pid, ratio)
+            out.append(rec)
+        return out
 
     def party_member_b2(self, vg, m):
         sid = self.species_id(m["species"])
@@ -916,7 +948,8 @@ class Gen5:
                         raise SystemExit(f"{game}: {bid} ({sec}, {starter}) has no matching trainer in pokebw2 among {opts.get('trainers')}")
                     group = hits[0]
                     tid = "_and_".join(k for k, _ in group)
-                    members = [self.party_member_b2(vg, m) for _, t in group for m in t["party"]]
+                    members = [m for k, t in group for m in self.members_b2(vg, k, t)]
+                    self.boss_stems.update(k for k, _ in group)
                     double = any(t["battle_style"] != "BTL_STYLE_SINGLE" for _, t in group) or len(group) > 1
                     items = [self.item(i) for _, t in group for i in t.get("items", []) if self.item(i)]
                     source = {"pokebw2": ", ".join(f"res/trainers/data/{k}.json" for k, _ in group), "nuzlocke_data": f"leagues/b2w2.txt --{sec}"}
@@ -1003,6 +1036,138 @@ class Gen5:
             b["nzsav"] = sec
         self.report[f"{game} Challenge: level boost over the ROM record, by boss"] = {k: sorted(v) for k, v in offsets.items()}
         return list(tr.values()), out_bosses
+
+    # ------------------------------------------------------------ every trainer, item and tutor (Black 2 and White 2)
+    def field_place(self, vg, game, locations, name, dropped):
+        """The place id a zone's place name stands for, or None (and the drop is counted) when it has none in this game."""
+        known = {l["name"]: l["id"] for l in locations}
+        ids = {l["id"] for l in locations}
+        fold = C.FIELD_PLACES.get(vg, {})
+        if name in fold:
+            pid = fold[name]
+            if pid in ids:
+                return pid
+            dropped[name] += 1
+            return None
+        if name in known:
+            return known[name]
+        raise SystemExit(f"{game}: zone place {name!r} has no place in gen5_curated.PLACES, EXTRA_PLACES or FIELD_PLACES")
+
+    def hint_of(self, label):
+        """A readable hint from a script label (``Route4_14_Npc_AttackStatAdvice`` → "Attack stat advice")."""
+        tail = re.sub(r"^.*?_(Npc|Trigger|Init|Event|Bg)_", "", label)
+        words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", tail).strip().lower()
+        return words[:1].upper() + words[1:]
+
+    def field_b2_data(self, game, locations):
+        vg = C.GAMES[game]["vg"]
+        f = self.field_b2
+        loc_req = {l["id"]: l["requires"] for l in locations}
+        item_ids = {i["id"]: i for i in self.items}
+        dropped = Counter()
+        place = lambda zone: self.field_place(vg, game, locations, f.place_name(zone), dropped)  # noqa: E731
+        # trainers
+        trainers, seen = [], set()
+        skipped = Counter()
+        for zone, const in f.npc_trainers() + f.script_trainers():
+            stem = f.trainer_file(const)
+            if stem in seen:
+                continue
+            seen.add(stem)
+            pid = place(zone)
+            if pid is None:
+                continue
+            if stem in self.boss_stems:
+                continue
+            t = f.trainer(const)
+            if t["class"].startswith(C.BOSS_CLASS_PREFIXES):
+                skipped["boss-class records (rematches and story battles)"] += 1
+                continue
+            if not t["party"]:
+                skipped["no party"] += 1
+                continue
+            members = self.members_b2(vg, stem, t)
+            rec = OrderedDict(id=stem, name=t["name"], class_id=t["class"].removeprefix("TRAINER_CLASS_").lower(),
+                              class_name=f.class_name(t["class"]), location=pid, area=None,
+                              double_battle=t["battle_style"] != "BTL_STYLE_SINGLE", is_boss=False,
+                              items=[self.item(i) for i in t.get("items", []) if self.item(i)],
+                              max_level=max(m["level"] for m in members), party=members,
+                              source={"pokebw2": f"res/trainers/data/{stem}.json", "zone": f"res/field/events/{zone}.json"})
+            trainers.append(rec)
+        # item placements
+        out, taken = [], set()
+        key_items = {k[0] for k in C.KEY_GIFTS[vg]}
+
+        def add(item, qty, method, zone, source, **extra):
+            pid = place(zone)
+            if pid is None:
+                return
+            if item not in item_ids:
+                skipped[f"{method}: item {item!r} not in the item list"] += 1
+                return
+            rec = OrderedDict(item=item, quantity=qty, method=method, location=pid, area=None, requires=list(loc_req[pid]))
+            rec.update(extra)
+            rec["source"] = source
+            out.append(rec)
+
+        for zone, label, item, qty in f.balls():
+            add(item, qty, "item_ball", zone, {"pokebw2": f"res/field/events/{zone}.json {label}"})
+        for zone, label, item, qty, xy in f.hidden_items():
+            add(item, qty, "hidden", zone, {"pokebw2": f"res/field/events/{zone}.json {label}"}, **({"coords": xy} if xy else {}))
+        for zone, entry, item, qty in f.gifts():
+            pid = place(zone)
+            if pid is None or item in key_items or item in C.GIFT_IGNORED or (item, pid) in taken:
+                continue
+            taken.add((item, pid))
+            add(item, qty, "gift", zone, {"pokebw2": f"res/field/scripts/{f.zones[zone]['scripts'].removeprefix('SCRIPTS_').lower()}.s {entry}"},
+                hint=self.hint_of(entry))
+        # marts
+        shops = json.loads(self.r.read_text("res/field/shops/shops.json"))
+        tiers = shops["badge_marts"]
+        stocked = set()
+        for zone, sid, kind in f.shops():
+            pid = place(zone)
+            if pid is None or sid in (253, 254):
+                continue
+            if sid == 255:
+                listing = [(c, f"Stock grows with your badges (tier {n + 1} of {len(tiers)})") for n, tier in enumerate(tiers) for c in tier
+                           if not any(c in earlier for earlier in tiers[:n])]
+            else:
+                listing = [(c, None) for c in shops["marts"][sid]]
+            for const, hint in listing:
+                item = self.item(const)
+                if (item, pid) in stocked or item not in item_ids:
+                    continue
+                stocked.add((item, pid))
+                price = item_ids[item].get("price")
+                extra = {"hint": hint} if hint else {}
+                add(item, None, "mart", zone, {"pokebw2": f"res/field/shops/shops.json {'badge_marts' if sid == 255 else f'marts[{sid}]'}"},
+                    price=price, **extra)
+        order = {l["id"]: n for n, l in enumerate(locations)}
+        out.sort(key=lambda r: order[r["location"]])
+        self.report[f"{game}: zone places dropped (records)"] = dict(dropped)
+        self.report[f"{game}: trainers left out"] = dict(skipped)
+        return trainers, out
+
+    def tutors(self, game, locations):
+        vg = C.GAMES[game]["vg"]
+        loc_req = {l["id"]: l["requires"] for l in locations}
+        learnable = {m for ls in self.learnsets[vg].values() for m in ls.get("tutor", []) + ls.get("special_tutor", [])}
+        out = []
+        src = {"bulbapedia": "Move Tutor, " + ("Black 2 and White 2" if vg == "black_2_white_2" else "Black and White")}
+        for move, pid, req, notes in C.FREE_TUTORS[vg]:
+            if move not in self.move_num or pid not in loc_req:
+                raise SystemExit(f"{game}: tutor {move} at {pid}")
+            out.append(OrderedDict(move=move, one_time=False, location=pid, area=None, requires=sorted(set(loc_req[pid] + req)), notes=notes,
+                                   source=src))
+        if vg == "black_2_white_2":
+            for pid, (color, moves) in C.SHARD_TUTORS_B2.items():
+                for move, n in moves:
+                    if move not in learnable:
+                        self.warn(f"{game}: shard tutor move {move} is on no species' tutor list")
+                    out.append(OrderedDict(move=move, one_time=False, location=pid, area=None, requires=list(loc_req[pid]),
+                                           cost={"shards": {color: n}}, notes=f"{n} {color.title()} Shards.", source=src))
+        return out
 
     # ------------------------------------------------------------ items
     def item_locations(self, game, locations):
@@ -1111,7 +1276,7 @@ class Gen5:
                                           sprites=f"../../{SHARED}/sprites/"),
                         counts=OrderedDict(species=len(self.species[vg]), locations=len(locations),
                                            encounter_tables=sum(len(e["methods"]) for e in encounters), special_encounters=len(specials),
-                                           items=len(items), item_locations=len(item_locs), trainers=len(trainers), bosses=len(bosses), tutors=0),
+                                           items=len(items), item_locations=len(item_locs), trainers=len(trainers), bosses=len(bosses), tutors=len(self.tutor_data[game])),
                         notes=GAME_NOTES[vg],
                         sources=[
                             {"id": "pokebw2", "url": src["pokebw2"]["url"], "commit": src["pokebw2"]["commit"],
@@ -1139,7 +1304,7 @@ class Gen5:
         (locations, encounters, specials, trainers, bosses, timeline, item_locs) = data
         dump(d / "species.json", OrderedDict(**header("species", game), species=self.game_species[game]))
         dump(d / "learnsets.json", OrderedDict(**header("learnsets", game), learnsets=self.learnsets[vg]))
-        dump(d / "tutors.json", OrderedDict(**header("tutors", game), tutors=[]))
+        dump(d / "tutors.json", OrderedDict(**header("tutors", game), tutors=self.tutor_data[game]))
         dump(d / "locations.json", OrderedDict(**header("locations", game), regions=[{"id": "unova", "name": "Unova"}, {"id": "event", "name": "Event"}],
                                                locations=locations))
         dump(d / "encounters.json", OrderedDict(**header("encounters", game), encounters=encounters))
@@ -1246,6 +1411,11 @@ def main():
         trainers, bosses = b.build_bosses(game, locations)
         timeline = b.timeline(vg, locations, bosses)
         item_locs = b.item_locations(game, locations)
+        if vg == "black_2_white_2":
+            extra_trainers, field_items = b.field_b2_data(game, locations)
+            trainers += extra_trainers
+            item_locs += field_items
+        b.tutor_data[game] = b.tutors(game, locations)
         built[game] = (locations, encounters, specials, trainers, bosses, timeline, item_locs)
     sprites = b.build_sprites(shared / "sprites")
     b.finish_species(built, sprites)

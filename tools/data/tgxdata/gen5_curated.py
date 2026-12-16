@@ -75,7 +75,7 @@ KEY_GIFTS = {
         ("super_rod", "nuvema_town", ["flag:champion"], "Received the Super Rod from Cedric Juniper"),
         ("light_stone", "dragonspiral_tower", ["flag:champion"], "The Light Stone (White 2), from N after the Hall of Fame"),
         ("dark_stone", "dragonspiral_tower", ["flag:champion"], "The Dark Stone (Black 2), from N after the Hall of Fame"),
-        ("lunar_wing", "marvelous_bridge", ["flag:champion"], "The Lunar Wing, found on Marvelous Bridge after the Hall of Fame"),
+        ("lunar_wing", "strange_house", ["flag:champion"], "The Lunar Wing, an item in the Strange House (its script is the house's, not Marvelous Bridge's) after the Hall of Fame"),
     ],
 }
 
@@ -463,3 +463,83 @@ GROTTO_PLACES = {
     "abundant_shrine_b": "abundant_shrine", "pinwheel_forest_b": "pinwheel_forest", "pinwheel_forest": "pinwheel_forest",
     "route_3": "route_3", "route_3_b": "route_3", "route_2": "route_2", "route_18": "route_18",
 }
+
+
+# --------------------------------------------------------------------- field data (trainers, items, shops, tutors)
+
+# A zone's place name (Black 2 and White 2's res/field/places) → one of our places. A name that is already one of our
+# places' names maps to it; these are the rest. ``None`` drops the zone's records (the build reports each drop). A gate or
+# a link building is folded into the place it opens onto (its warps say which); Entralink, Anville Town and N's Castle
+# have nothing the app shows (Anville Town is a Gen 4 leftover with one gift; N's Castle's zones are Black and White's
+# and are unused in Black 2 and White 2, where Ghetsis is fought in Giant Chasm).
+FIELD_PLACES = {
+    "black_2_white_2": {
+        "Aspertia Gate": "route_19", "Virbank Gate": "route_20", "Castelia Gate": "castelia_city", "Bridge Gate": "castelia_city",
+        "Skyarrow Bridge": "castelia_city", "Marine Tube": "castelia_city", "Guidance Chamber": "mistralton_cave",
+        "Musical Theater": "nimbasa_city", "Gear Station": "nimbasa_city", "PWT": "pokemon_world_tournament",
+        "Shopping Mall": "shopping_mall_nine", "Black City": "black_city", "White Forest": "white_forest",
+        "Entralink": None, "Anville Town": None, "N's Castle": None,
+    },
+}
+
+# Places Black 2 and White 2 have that PokeAPI has no Pokémon for: (after place, id, name, kind, games or None for both).
+# A new place takes the gates of the place it follows.
+EXTRA_PLACES = {
+    "black_2_white_2": [
+        ("route_9", "shopping_mall_nine", "Shopping Mall Nine", "building", None),
+        ("route_15", "black_city", "Black City", "city", ("black_2",)),
+        ("route_15", "white_forest", "White Forest", "forest", ("white_2",)),
+    ],
+}
+
+# Trainer classes whose records are boss rematches or story battles, listed as bosses (or left to them): never placed as a
+# plain trainer.
+BOSS_CLASS_PREFIXES = ("TRAINER_CLASS_LEADER_", "TRAINER_CLASS_ELITE_FOUR", "TRAINER_CLASS_CHAMPION", "TRAINER_CLASS_PKMN_TRAINER_",
+                       "TRAINER_CLASS_TEAM_PLASMA_SHADOW")
+
+# Move tutors. (move, place, requires, cost, one_time, notes, source) Black 2 and White 2's: Bulbapedia's Move Tutor article
+# (checked against the species' tutor lists in pokebw2 at build time); costs are shards, in the colour the tutor takes.
+SHARD_TUTORS_B2 = {
+    "driftveil_city": ("red", [("covet", 2), ("bug_bite", 2), ("drill_run", 4), ("bounce", 4), ("signal_beam", 4), ("iron_head", 4),
+                               ("super_fang", 6), ("uproar", 6), ("seed_bomb", 6), ("dual_chop", 6), ("low_kick", 8), ("gunk_shot", 8),
+                               ("fire_punch", 10), ("thunder_punch", 10), ("ice_punch", 10)]),
+    "lentimas_town": ("blue", [("last_resort", 2), ("iron_defense", 2), ("magnet_rise", 4), ("magic_coat", 4), ("block", 6),
+                               ("hyper_voice", 6), ("electroweb", 6), ("icy_wind", 6), ("iron_tail", 6), ("aqua_tail", 8),
+                               ("earth_power", 8), ("zen_headbutt", 8), ("foul_play", 8), ("superpower", 10), ("gravity", 10),
+                               ("dragon_pulse", 10), ("dark_pulse", 10)]),
+    "humilau_city": ("yellow", [("bind", 2), ("snore", 2), ("heal_bell", 4), ("knock_off", 4), ("synthesis", 6), ("roost", 6),
+                                ("sky_attack", 8), ("role_play", 8), ("heat_wave", 10), ("giga_drain", 10), ("drain_punch", 10),
+                                ("pain_split", 10), ("tailwind", 10)]),
+    "nacrene_city": ("green", [("worry_seed", 6), ("gastro_acid", 6), ("helping_hand", 8), ("after_you", 8), ("magic_room", 8),
+                               ("wonder_room", 8), ("spite", 8), ("recycle", 10), ("trick", 10), ("stealth_rock", 10), ("outrage", 10),
+                               ("endeavor", 12), ("sleep_talk", 12), ("skill_swap", 12), ("snatch", 12)]),
+}
+# (move, place, requires, notes)
+FREE_TUTORS = {
+    "black_white": [
+        ("grass_pledge", "driftveil_city", [], "Free. A man in his house teaches it."),
+        ("fire_pledge", "driftveil_city", [], "Free. A man in his house teaches it."),
+        ("water_pledge", "driftveil_city", [], "Free. A man in his house teaches it."),
+        ("frenzy_plant", "route_13", [], "Free. Only a friendly, fully evolved Grass first partner (Venusaur, Meganium, Sceptile, Torterra, Serperior)."),
+        ("blast_burn", "route_13", [], "Free. Only a friendly, fully evolved Fire first partner (Charizard, Typhlosion, Blaziken, Infernape, Emboar)."),
+        ("hydro_cannon", "route_13", [], "Free. Only a friendly, fully evolved Water first partner (Blastoise, Feraligatr, Swampert, Empoleon, Samurott)."),
+        ("draco_meteor", "opelucid_city", [], "Free. Taught by the other game's Opelucid gym leader (Drayden in White, Iris in Black); "
+                                              "maximum friendship is not needed."),
+        ("relic_song", "castelia_city", ["flag:event"], "Free. Only an event Meloetta, at Café Sonata."),
+        ("secret_sword", "moor_of_icirrus", ["flag:event"], "Free. Only an event Keldeo, with Cobalion, Terrakion and Virizion in the party."),
+    ],
+    "black_2_white_2": [
+        ("draco_meteor", "opelucid_city", [], "Free. Drayden teaches it; maximum friendship is not needed."),
+        ("grass_pledge", "pokemon_world_tournament", [], "Free. The tutor in the Pokémon World Tournament."),
+        ("fire_pledge", "pokemon_world_tournament", [], "Free. The tutor in the Pokémon World Tournament."),
+        ("water_pledge", "pokemon_world_tournament", [], "Free. The tutor in the Pokémon World Tournament."),
+        ("frenzy_plant", "pokemon_world_tournament", [], "Free. Only a friendly, fully evolved Grass first partner."),
+        ("blast_burn", "pokemon_world_tournament", [], "Free. Only a friendly, fully evolved Fire first partner."),
+        ("hydro_cannon", "pokemon_world_tournament", [], "Free. Only a friendly, fully evolved Water first partner."),
+        ("relic_song", "castelia_city", ["flag:event"], "Free. Only an event Meloetta, at Café Sonata."),
+    ],
+}
+
+# Items an NPC "hands over" in a script that are not placements a player can use: Dream World and Join Avenue props,
+# Entralink and Pass Powers, Poké Dolls from the Youngster's show, and the dropped-item shop items.
+GIFT_IGNORED = {"dropped_item_male", "dropped_item_female", "prop_case", "pass_orb", "vs_recorder", "poke_doll", "last"}

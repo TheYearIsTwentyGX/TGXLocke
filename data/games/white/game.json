@@ -149,7 +149,7 @@
 {"type":"boss","id":"alder","order":970}
 ],
 "files":{"species":"species.json","learnsets":"learnsets.json","tutors":"tutors.json","locations":"locations.json","encounters":"encounters.json","special_encounters":"special_encounters.json","items":"items.json","item_locations":"item_locations.json","trainers":"trainers.json","bosses":"bosses.json","sprites":"../../shared/gen5/sprites/"},
-"counts":{"species":649,"locations":60,"encounter_tables":316,"special_encounters":23,"items":618,"item_locations":7,"trainers":62,"bosses":37,"tutors":0},
+"counts":{"species":649,"locations":60,"encounter_tables":316,"special_encounters":23,"items":618,"item_locations":7,"trainers":62,"bosses":37,"tutors":9},
 "notes":"Seasons change every month; where a table differs by season it is given four times, one per season. Rustling grass, dust clouds, rippling water and flying shadows are phenomena: their own tables, from spots that appear at random. Fishing needs the Super Rod, which Looker gives after Ghetsis. Trainers: the bosses only. Black City and White Forest's residents depend on Entralink and are not modelled.",
 "sources":[
 {"id":"pokebw2","url":"https://github.com/fuddlesworth/pokebw2","commit":"0d9be105b563c48dbff260a1e8d2e127f91ae35b","role":"Black 2 and White 2's ROM data: species (and Black and White's species records), moves, abilities, items, B2W2 learnsets, trainers, Hidden Grottoes, trades, sprites"},
