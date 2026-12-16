@@ -120,5 +120,11 @@
       "NPC Changes.txt": "86a4d6247f93f8ae90889a8108dd382e628e26f51c2474e1049672275a92aee7",
       "Changelog.txt": "308a683c51a5e3fa8c1b35f0229ce66fdb121cc1208be84b2b20b1952a09b1cc"
     }
+  },
+  "pokeheartgold": {
+    "url": "https://github.com/pret/pokeheartgold",
+    "commit": "cc6319b4efcdd98a80d9e13f38849f9e1150dacb",
+    "license": "none stated (decompilation; data used for this personal, non-commercial app)",
+    "note": "HeartGold and SoulSilver data: JSON (wild tables, species, evolutions, trainers, Headbutt, Safari, tutors, map events, text) plus the move, learnset and egg-move NARCs. Files are read raw at this commit, rate-limited and cached by tgxdata/remote.py; tgxdata/hgss.py lists them."
   }
 }

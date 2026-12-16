@@ -39,6 +39,10 @@ POKEMONDB_SAMPLE_GEN2 = ["chikorita", "cyndaquil", "totodile", "sentret", "hooth
 POKEMONDB_SAMPLE_GEN4 = ["turtwig", "chimchar", "piplup", "starly", "bidoof", "kricketot", "shinx", "budew", "cranidos", "shieldon",
                          "combee", "pachirisu", "buizel", "cherubi", "drifloon", "buneary", "glameow", "stunky", "bronzor", "gible",
                          "riolu", "hippopotas", "skorupi", "croagunk", "snover", "eevee", "gastly", "geodude", "magikarp", "togepi"]
+# More /moves/4 pages for the HeartGold/SoulSilver tab: Johto species, whose tutor and egg moves differ most.
+POKEMONDB_SAMPLE_GEN4 += ["chikorita", "cyndaquil", "totodile", "sentret", "hoothoot", "ledyba", "spinarak", "mareep", "sudowoodo",
+                          "wooper", "murkrow", "misdreavus", "dunsparce", "snubbull", "heracross", "sneasel", "teddiursa", "swinub",
+                          "skarmory", "houndour", "phanpy", "larvitar", "tyrogue", "dratini"]
 
 # Species whose Gen 1 learnsets validate.py compares with pokemondb.net's /moves/1 pages (Red/Blue and Yellow tabs).
 POKEMONDB_SAMPLE_GEN1 = ["bulbasaur", "charmander", "squirtle", "caterpie", "pidgey", "rattata", "pikachu", "nidoran-m", "clefairy",

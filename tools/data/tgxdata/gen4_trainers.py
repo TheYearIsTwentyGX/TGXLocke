@@ -74,3 +74,36 @@ def ability(pid, abilities):
 def nature(pid, natures):
     """natures: the 25 nature ids in game order."""
     return natures[pid % 25]
+
+
+# HeartGold and SoulSilver (pret/pokeheartgold ``CreateNPCTrainerParty``, src/trainer_data.c) add a
+# per-Pokémon override (``TrMon_OverridePidGender``) before the same seed and LCRNG steps:
+#   gender override (low nibble): 1 male, 2 female; the gender byte becomes the species' gender
+#       ratio + 2 (male) or - 2 (female)
+#   ability override (high nibble): 1 clears bit 0 (first ability), 2 sets it (second ability)
+# The override writes into the gender byte the whole party shares, so it carries over to the
+# Pokémon after it (a quirk of the original code, kept here).
+HGSS_GENDER_OVERRIDE = {"TRPOKE_GENDER_OVERRIDE_OFF": 0, "TRPOKE_GENDER_OVERRIDE_MALE": 1, "TRPOKE_GENDER_OVERRIDE_FEMALE": 2}
+HGSS_ABILITY_OVERRIDE = {"TRPOKE_ABILITY_OVERRIDE_OFF": 0, "TRPOKE_ABILITY_OVERRIDE_FIRST": 1, "TRPOKE_ABILITY_OVERRIDE_SECOND": 2}
+
+
+def hgss_personalities(trainer_id, class_id, class_gender, party):
+    """PIDs for a party, in order. party: dicts with iv_scale, level, species_num, ratio_byte,
+    gender_override (0-2) and ability_override (0-2)."""
+    gender_byte = GENDER_MOD["female"] if class_gender == "female" else GENDER_MOD["male"]
+    out = []
+    for mon in party:
+        g, a = mon["gender_override"], mon["ability_override"]
+        if g or a:
+            if g:
+                gender_byte = mon["ratio_byte"] + (2 if g == 1 else -2)
+            if a == 1:
+                gender_byte &= ~1
+            elif a == 2:
+                gender_byte |= 1
+        state = (mon["iv_scale"] + mon["level"] + (mon["species_num"] & 0x3FF) + trainer_id) & 0xFFFFFFFF
+        rnd = state
+        for _ in range(class_id):
+            state, rnd = lcrng_next(state)
+        out.append(((rnd << 8) + gender_byte) & 0xFFFFFFFF)
+    return out
