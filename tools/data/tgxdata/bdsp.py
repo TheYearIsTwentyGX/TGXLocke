@@ -1,7 +1,7 @@
 """Brilliant Diamond and Shining Pearl: the pinned sources build_bdsp.py reads.
 
 There is no decompilation of a Switch game and PokeAPI has no BDSP encounters, so the data comes from
-dumps of the games' own tables, each pinned and fetched once into ``.cache/remote/``, then read offline:
+dumps of the games' own tables, each pinned and fetched once into the source cache's ``remote/``, then read offline:
 
 - **kwsch/PKHeX** (GPL-3.0 for its code; only its data resources are read, as facts), at the commit
   the Gen 7 builder pins: BDSP's personal table (stats, types, abilities, items, gender, egg groups,
@@ -213,7 +213,7 @@ def zone_codes(offline=True):
 class Bulbapedia:
     """Bulbapedia pages at pinned revisions (``bdsp_bulbapedia.lock.json``: title → ``[revid, sha256]``).
     ``fetch(titles)`` pins titles not yet in the lock to their current revision, and caches every pinned
-    revision under ``.cache/remote/bulbapedia/``."""
+    revision under the source cache's ``remote/bulbapedia/``."""
 
     def __init__(self, offline=True):
         self.offline = offline
