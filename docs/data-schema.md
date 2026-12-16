@@ -255,7 +255,7 @@ Method objects:
 | Field | Notes |
 |---|---|
 | `method` | `land` (grass or cave floor), `surf`, `rock_smash`, `old_rod`, `good_rod` or `super_rod` in Gen 3. v2 opens the set: `headbutt`, `dark_grass`, `rustling_grass`, `rippling_water`, `fishing_bubbles`, `dust_cloud`, `shadows`, `honey_tree`, `honey`, `horde`, `sos`, `island_scan`, `overworld`, `symbol`, `wanderer`, `safari`, `bug_contest`, `raid`, `max_raid`, `tera_raid`, `gift_egg`, `trade`, and any other id (shown prettified). |
-| `conditions[]` | v2, optional. Circumstance tokens: `time:morning`, `time:day`, `time:dusk`, `time:night`, `season:<season>`, `weather:<id>`, `swarm`, `radar`, `radio:<station>`, `dual_slot:<game>`, `daily:<id>`, `story:<flag>`. A method object without conditions is the default table. Conditions are not gates: a Poké Radar table has `conditions: ["radar"]` and `requires: ["item:poke_radar"]`. One area has at most one table per (method, conditions). |
+| `conditions[]` | v2, optional. Circumstance tokens: `time:morning`, `time:day`, `time:dusk`, `time:night`, `season:<season>`, `weather:<id>`, `swarm` (or `swarm:<species>` where a place has one table per swarming species), `radar`, `radio:<station>`, `dual_slot:<game>`, `daily:<id>`, `story:<flag>`. A method object without conditions is the default table. Conditions are not gates: a Poké Radar table has `conditions: ["radar"]` and `requires: ["item:poke_radar"]`. One area has at most one table per (method, conditions). |
 | `requires[]` | e.g. `["field_move:surf"]`, `["item:old_rod"]`. Pokémon Tower 3F–7F `land` adds `item:silph_scope`, because unidentified ghosts cannot be caught. Hoenn's underwater seaweed tables use method `surf` and add `field_move:dive`; Route 111's desert `land` adds `item:go_goggles`. |
 | `encounter_rate` | the map's raw encounter-rate byte. Higher means more frequent encounters; it is not a percentage. |
 | `slots[]` | `{slot, species, min_level, max_level, rate, form?}` as in the game. Optional in v2 (a hand-written hack table may give only `species[]`); the app reads `species[]`. `rate` is the slot's % chance, and the slots of a table (method and conditions) sum to 100. Tanoby Chamber Unown carry `form` (`A`–`Z`, `!`, `?`). |
@@ -476,6 +476,28 @@ dekzeh's hack of Emerald (v1.07), as `run_and_bun`, nuzlocke.app key `emrunbun`.
 
 **Assumed or not modelled** (each noted in the data): where the Super Rod is given (Emerald's Old Rod fisherman in Dewford); the starter's level (5, as in Emerald); levels for fossils, roamers and Game Corner Pokémon, and trades' nicknames and IVs (no document gives them); gates inferred from the documents' order; the 1.3.0 item catalogue; the Champion's cap of 99 against Lv100 aces, as the document says.
 
+## Unbound
+
+Skeli's hack of FireRed (v2.1.1.1, region Borrius), as `unbound` (Expert, nuzlocke.app key `unbound_exp`), `unbound_difficult` (key `unbound`) and `unbound_insane` (no key). The variants patch only `trainers` and `bosses` over `unbound`; Vanilla has no 2.1.1.1 trainer document and is not modelled. All three are `preview`: see "Not verified" below. Every source is pinned in `tools/data/sources.lock.json` under `unbound` (files by sha256, Google Sheets by the sha256 of their CSV). The hack's documents carry no licence, so the data is facts extraction with credit in `hack.credits` and `game.json.sources`. `tgxdata/unbound.py` reads:
+
+| Source | Used for |
+|---|---|
+| Skeli789/Dynamic-Pokemon-Expansion (Unbound branch) | Species, base stats, evolutions, level-up, TM, tutor and egg moves, TMs and HMs |
+| Skeli789/Complete-Fire-Red-Upgrade (Unbound branch) | Moves (`#ifdef UNBOUND`), the type chart, ability names, wild tables by time of day, swarms (`gSwarmTable`), raid dens |
+| ydarissep/Unbound-Pokedex | The wild tables read from the ROM (cross-check of CFRU's), the ability clones, the type chart again |
+| The 2.1.1.1 trainer documents (Difficult, Expert and Insane sheets, with the LEVEL CAPS tab) and the Location Guide | Boss teams and caps; gifts, statics, trades, the Game Corner, legendaries, TM and HM places; the wild tables again |
+| The 2.0.3.2 Showdown pastes; domtronn/nuzlocke.data `leagues/unbound.txt` | Two more lists of each boss's team |
+
+- **Why an overlay on FireRed.** Unbound runs on FireRed's engine (CFRU) and keeps its version group and item catalogue, so it is FireRed plus patches like Radical Red; every Kanto place is replaced by Borrius's (`locations`, `encounters`, `special_encounters` and `item_locations` are `replace` patches).
+- **Rules.** Per-move split, Gen 6+ chart (Fairy) and damage, 1.5× crits, 252 EVs, no badge boosts. HMs need only the HM (`requires: ["item:hmXX"]`). Ability clones (Rough Skin and Iron Barbs) say so in their description.
+- **Encounters.** Grass and cave tables by `time:day` and `time:night` (and `time:morning` on Route 6, the only map with one), surfing, Rock Smash, the three rods (from CFRU's ten fishing slots: Old 2, Good 3, Super 5), underwater tables (`surf`, gated on Surf and Dive), swarms and raid dens. A swarm is one table per species, `conditions: ["swarm:<species>"]`: the species takes half the grass encounters (SWARM_CHANCE 50) and the other slots are halved, `approximate` since the schedule is not modelled. Raid dens are `raid` tables at the stage's cap with equal rates, `approximate`.
+- **Bosses.** 31 per difficulty in the story order, each with `enforced_level_cap` from the LEVEL CAPS tab (the same caps in all three difficulties), Axelrod by starter, and the Shadow admins with their grunts.
+- **Checks.** `tgxdata/unbound_checks.py` (30 checks for Expert, 6 each for Difficult and Insane), each citing its source. `unbound_xcheck.py` runs on every build: 139 of 141 wild tables agree with the Location Guide (it lists Panpour in Flower Paradise and Roggenrola under Route 2's rocks; the ROM has neither); 77 of 85 boss teams agree with the 2.0.3.2 pastes (the 8 are 2.1.1.1 changes, such as Ivory's Vullaby for Persian); 62 of 62 with nuzlocke.app. `UnboundTest` covers the rules, a run per starter, story order, the caps in all three difficulties, Route 2's day, night and swarm tables with lockout, damage, learnsets and the nzsav import.
+
+**Not verified** (why the games are `preview`): learnsets and move data come from the DPE and CFRU sources alone. The Unbound Pokédex reads the same repositories, so no second source exists to check them against.
+
+**Not modelled, or approximate:** Vanilla difficulty; trainers other than the bosses; levels of gifts, statics and legendaries (the guide gives none); items other than TMs, HMs and rods; the Battle Tower's TMs; the island and Dream Lab legendaries; three maps the ROM leaves unnamed; the swarm schedule and raid odds; tutors other than the move tutor; badge names (none of the sources give them, so they read "Mirskle's Badge"). Unbound's own forms (Alolan Exeggcute, Alolan Cubone, Galarian Koffing, Galarian Mime Jr.) use the base species' sprite.
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.
@@ -497,6 +519,7 @@ Every change is additive; nothing a v1 file says changes meaning.
 - `game.json`: `rival_paths{}`; boss variants gain `rival_path`, an option id from it (Yellow).
 - `encounters.json`: the `safari` method (Gen 1's Safari Zone).
 - `item_locations.json`: `hint` (a gift's condition, e.g. Oak's aides).
+- `encounters.json`: `swarm:<species>`, one table per swarming species (Unbound).
 
 ## Provenance
 

@@ -233,7 +233,7 @@ value class EncounterMethod(val id: String) {
 
 /**
  * An encounter condition from the contract: a circumstance, not a gate. `time:night`,
- * `season:winter`, `weather:rain`, `swarm`, `radar`, `dual_slot:ruby`… Rates sum to 100 per
+ * `season:winter`, `weather:rain`, `swarm` (or `swarm:<species>`), `radar`, `dual_slot:ruby`… Rates sum to 100 per
  * method and set of conditions; a table without conditions is the default one.
  */
 object EncounterConditions {
@@ -247,7 +247,8 @@ object EncounterConditions {
             "time" -> TIME[value] ?: GameData.prettify(value)
             "season" -> GameData.prettify(value)
             "weather" -> GameData.prettify(value)
-            "swarm" -> "Swarm"
+            // A place with several swarming species has one table each: `swarm:joltik` reads "Swarm: Joltik".
+            "swarm" -> if (value.isEmpty()) "Swarm" else "Swarm: ${GameData.prettify(value)}"
             "radar" -> "Poké Radar"
             "dual_slot" -> "With ${nameOf(value)} inserted"
             "radio" -> "Radio: ${GameData.prettify(value)}"
