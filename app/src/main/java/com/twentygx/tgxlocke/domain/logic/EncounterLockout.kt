@@ -31,6 +31,33 @@ data class LockoutAnalysis(
 ) {
     fun slot(key: String): SlotLockout? = slots[key]
 
+    /**
+     * Each place a catch could empty, with the places (in route order) where that catch is
+     * possible: the inverse of [CatchCost.emptied].
+     */
+    val threatenedBy: Map<String, List<String>> by lazy {
+        val out = LinkedHashMap<String, MutableList<String>>()
+        for ((key, s) in slots) for (cost in s.costly.values) for (e in cost.emptied) {
+            val list = out.getOrPut(e) { mutableListOf() }
+            if (key !in list) list += key
+        }
+        out
+    }
+
+    private val routeIndex: Map<String, Int> by lazy { slots.keys.withIndex().associate { (i, k) -> k to i } }
+
+    /** The places before [key] on the line that could empty it: the ones a player meets first. */
+    fun threatsBefore(key: String): List<String> {
+        val at = routeIndex[key] ?: return emptyList()
+        return threatenedBy[key].orEmpty().filter { (routeIndex[it] ?: Int.MAX_VALUE) < at }
+    }
+
+    /**
+     * A place so many places before it can empty that its warning is said once, there, and those
+     * rows get a short marker. Places after it only matter out of order, so they don't count.
+     */
+    fun crowded(key: String): Boolean = threatsBefore(key).size >= EncounterLockout.COLLAPSE_AT
+
     /** The cost of catching [speciesId] in [slotKey], or null when it is safe. */
     fun cost(slotKey: String, speciesId: String, data: GameData): CatchCost? =
         slots[slotKey]?.costly?.get(data.familyOf(speciesId))
@@ -65,9 +92,17 @@ data class RouteWarning(
     val text: String,
     /** True for the quieter warning: an encounter is lost, but no named place is emptied. */
     val poolOnly: Boolean,
+    /**
+     * The short marker shown instead of [text] when every place this row could empty is
+     * [LockoutAnalysis.crowded] (its own line says it once); [text] stays the full sentence,
+     * shown when the marker is tapped. Null: show [text].
+     */
+    val short: String? = null,
 )
 
 object EncounterLockout {
+    /** A place this many places before it can empty gets one line of its own, and those rows a short marker. */
+    const val COLLAPSE_AT = 3
 
     /** An open slot: on the route, has candidates, and has nothing logged with a status yet. */
     fun isOpen(slot: PlannedSlot, run: Run): Boolean =
@@ -110,7 +145,7 @@ object EncounterLockout {
         val onlyFamily = HashMap<Int, MutableList<Int>>()
         slotFamilies.forEachIndexed { s, fams -> if (fams.size == 1) onlyFamily.getOrPut(fams[0]) { mutableListOf() } += s }
 
-        val result = HashMap<String, SlotLockout>()
+        val result = LinkedHashMap<String, SlotLockout>() // route order: [LockoutAnalysis.threatenedBy] keeps it
         for (s in slots.indices) {
             val fams = slotFamilies[s]
             if (fams.isEmpty()) continue
@@ -159,10 +194,28 @@ object EncounterLockout {
         val names = emptying.values.flatMap { it.emptied }.map(slotName).distinct()
         // Places emptied by one family all want that family: only one of them can have it.
         val advice = if (names.size == 1) "Do ${names[0]} first." else "Do one of them first."
+        val emptiedKeys = emptying.values.flatMap { it.emptied }.distinct()
+        val short = if (emptiedKeys.all(analysis::crowded)) "${orList(species)}: empties ${andList(shorten(names))}" else null
         return RouteWarning(
             "Catching ${orList(species)} here leaves ${andList(shorten(names))} with no new encounters. $advice",
             poolOnly = false,
+            short = short,
         )
+    }
+
+    /**
+     * The one line a [LockoutAnalysis.crowded] place carries for every place that could empty it:
+     * "Only Magikarp or Gyarados is new here. Magikarp's family is at 21 places before it: catch it at any of them and nothing
+     * here is new. Do this place first."
+     * Null for a place that isn't crowded.
+     */
+    fun crowdedNote(slot: PlannedSlot, analysis: LockoutAnalysis, data: GameData): String? {
+        if (!analysis.crowded(slot.key)) return null
+        val family = analysis.slot(slot.key)?.lastFamily ?: return null
+        val here = slot.candidates.map { it.speciesId }.distinct().filter { data.familyOf(it) == family }.mapNotNull { data.species(it)?.name }
+        val base = data.species(family)?.name ?: here.firstOrNull() ?: return null
+        val n = analysis.threatsBefore(slot.key).size
+        return "Only ${orList(here)} is new here. $base's family is at $n places before it: catch it at any of them and nothing here is new. Do this place first."
     }
 
     /** "Only Sandshrew is new here", for a slot down to its last family. */

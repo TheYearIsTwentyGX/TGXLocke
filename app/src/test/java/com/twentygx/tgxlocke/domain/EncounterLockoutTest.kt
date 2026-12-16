@@ -16,6 +16,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.twentygx.tgxlocke.domain.model.GameId
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 class EncounterLockoutTest {
@@ -58,6 +60,48 @@ class EncounterLockoutTest {
             "Catching Sandshrew here leaves Route 9 with no new encounters. Do Route 9 first.",
             EncounterLockout.warning(slot(beforeRoute11, "route_11"), analysis, data, slotName(beforeRoute11))!!.text,
         )
+    }
+
+    @Test
+    fun `a place one row can empty keeps the full sentence on that row`() {
+        // The user's Route 11 case: only Route 11 can empty Route 9, so nothing collapses.
+        val analysis = EncounterLockout.analyse(beforeRoute11, data)
+        // Route 10 and Victory Road could empty it too, but come after it: only Route 11 is met first.
+        assertEquals(listOf("route_11", "route_10", "victory_road"), analysis.threatenedBy["route_9"])
+        assertEquals(listOf("route_11"), analysis.threatsBefore("route_9"))
+        assertFalse(analysis.crowded("route_9"))
+        assertNull(EncounterLockout.warning(slot(beforeRoute11, "route_11"), analysis, data, slotName(beforeRoute11))!!.short)
+        assertNull(EncounterLockout.crowdedNote(slot(beforeRoute11, "route_9"), analysis, data))
+    }
+
+    @Test
+    fun `a place many rows can empty says it once, and each row gets a short marker`() {
+        val ruby = runBlocking { gameDataRepository.load(GameId("ruby")) }
+        val run = newRun(starter = ruby.starters.first(), game = ruby)
+        val route = RouteBuilder.build(run, ruby)
+        val analysis = EncounterLockout.analyse(run, ruby, route)
+        val places = RouteBuilder.placesBySlotKey(route)
+        val name: (String) -> String = { EncounterLockout.slotName(it, places) }
+        val slotOf = { key: String -> route.filterIsInstance<RouteEntry.Place>().flatMap { it.slots }.first { it.key == key } }
+
+        // Sootopolis City's only new family is Magikarp's: 23 places offer it, 21 of them before it.
+        val threats = analysis.threatenedBy.getValue("sootopolis_city")
+        assertEquals(23, threats.size)
+        assertEquals("route_103", threats.first())
+        assertTrue(analysis.crowded("sootopolis_city"))
+        assertEquals(
+            "Only Magikarp or Gyarados is new here. Magikarp's family is at 21 places before it: catch it at any of them and nothing here is new. Do this place first.",
+            EncounterLockout.crowdedNote(slotOf("sootopolis_city"), analysis, ruby),
+        )
+        // Each of those rows: a short marker, still opening to the full sentence.
+        val w = EncounterLockout.warning(slotOf("route_103"), analysis, ruby, name)!!
+        assertEquals("Magikarp: empties Sootopolis City", w.short)
+        assertEquals("Catching Magikarp here leaves Sootopolis City with no new encounters. Do Sootopolis City first.", w.text)
+        // A row that could also empty an uncrowded place keeps the full sentence: the Safari Zone can empty Lavaridge Town too.
+        assertNull(EncounterLockout.warning(slotOf("safari_zone"), analysis, ruby, name)!!.short)
+        // Two rows are not a crowd: Rusturf Tunnel keeps the full warning on both.
+        assertEquals(2, analysis.threatenedBy.getValue("rusturf_tunnel").size)
+        assertNull(EncounterLockout.warning(slotOf("route_116"), analysis, ruby, name)!!.short)
     }
 
     @Test
