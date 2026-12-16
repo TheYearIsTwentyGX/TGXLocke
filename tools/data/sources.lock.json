@@ -1070,7 +1070,10 @@
       "tarball": "https://codeload.github.com/CreamElDudJafar/Pokemon-Emerald-Kaizo/tar.gz/967905dcb797e7c93a5930909704374e4ab9ad60",
       "sha256": "647dcaadcc8465f05a42fa90248ae87530f2f16d2b5a6f4bb9f8dfa77692aa08",
       "dir": "Pokemon-Emerald-Kaizo-967905dcb797e7c93a5930909704374e4ab9ad60",
-      "defines": ["EMERALD", "UPDATE1_1"],
+      "defines": [
+        "EMERALD",
+        "UPDATE1_1"
+      ],
       "license": "none stated (pret pokeemerald layout); only facts are read, none of its code",
       "note": "A recompilation of Emerald Kaizo in pret's layout (anastarawneh's, cloned 2026-06-21). 1.0 and the 1.1 update sit side by side behind #ifdef UPDATE1_1; the community quality-of-life patches (QOL, PARTIAL_QOL, AESTHETICS, BUG_FIXES) are left undefined, so the build is the official 1.1. Its README says it is not a byte-for-byte rebuild but plays the same; the cross-check against the 1.0 ROM dump (tgxdata/kaizo_xcheck.py) tests that."
     },
@@ -1149,5 +1152,29 @@
       "leagues/blazevolt2.txt": "68725b1c34e925cef9d8c9f7718fab664a0ab2044e4f21a4f072e124ff8c66f4"
     },
     "note": "nuzlocke_data_files are read from domtronn/nuzlocke.data at the commit pinned under nuzlocke_data: the second source for wild species and boss teams."
+  },
+  "gen6": {
+    "note": "X, Y, Omega Ruby and Alpha Sapphire (tgxdata/gen6.py). PokeAPI is the 'pokeapi' pin above; nuzlocke.data the 'nuzlocke_data' pin. Bulbapedia pages are pinned by revision id and sha256 in gen6_bulbapedia.lock.json.",
+    "pokeapi_sprites": {
+      "repo": "PokeAPI/sprites",
+      "url": "https://github.com/PokeAPI/sprites",
+      "commit": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+      "license": "Pokémon sprites are Nintendo/Game Freak's; the Generation VI species' Black and White-style fronts are fan-drawn (Smogon sprite project), credited in game.json sources",
+      "paths": "sprites/pokemon/<650-721>.png (96x96 fronts), sprites/pokemon/versions/generation-vii/icons/<650-721>.png (40x30 box icons)"
+    },
+    "smogon_sets": {
+      "url": "https://github.com/pkmn/smogon",
+      "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+      "path": "data/sets/gen6.json",
+      "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen6.json",
+      "sha256": "28ae896a72739f1ae1d0c8274ce5985d46604799d1766c3ccc52153eb09b2df5",
+      "license": "MIT"
+    },
+    "bulbapedia": {
+      "url": "https://bulbapedia.bulbagarden.net",
+      "api": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "license": "CC BY-NC-SA 2.5: facts only, cited",
+      "pages_lock": "gen6_bulbapedia.lock.json"
+    }
   }
 }

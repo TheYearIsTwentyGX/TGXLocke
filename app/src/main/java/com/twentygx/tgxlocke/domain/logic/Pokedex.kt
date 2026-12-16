@@ -178,6 +178,7 @@ object EvolutionText {
             "magnetic_field" -> "in a magnetic field"
             "dusk" -> "at dusk"
             "rain" -> "while it rains"
+            "upside_down" -> "with the system held upside down"
             "fog" -> "in fog"
             "dark_type_in_party" -> "with a Dark-type in the party"
             "nature_amped" -> "with an Amped nature"

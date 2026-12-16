@@ -10,7 +10,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 
 - `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`), Radical Red (`tgxdata/radred_checks.py`), Run & Bun (`tgxdata/runbun_checks.py`), Emerald Kaizo (`tgxdata/kaizo_checks.py`) and the Gen 5 games (`tgxdata/gen5_checks.py`, with the `/moves/5` cross-check). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`), Radical Red (`tgxdata/radred_checks.py`), Run & Bun (`tgxdata/runbun_checks.py`), Emerald Kaizo (`tgxdata/kaizo_checks.py`) the Gen 5 games (`tgxdata/gen5_checks.py`, with the `/moves/5` cross-check) and the Gen 6 games (`tgxdata/gen6_checks.py`, with the `/moves/6` cross-check). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -37,6 +37,13 @@ Black, White, Black 2 and White 2 have their own builder, which reads pokebw2 (t
 ```sh
 python3 -I tools/data/tgxdata/gen5.py       # once; needs network. About 6,500 files (pokebw2 lists its folders through GitHub's contents API), cached under .cache/remote/
 python3 -I tools/data/build_gen5.py         # offline; rewrites data/games/{black,white,black_2,white_2,black_2_challenge,white_2_challenge} and data/shared/gen5 only
+```
+
+X, Y, Omega Ruby and Alpha Sapphire have no decompilation: their builder reads PokeAPI, Bulbapedia (pages pinned by revision in `gen6_bulbapedia.lock.json`) and nuzlocke.data, and starts from the built Gen 5 data. Run it after `build_gen5.py`:
+
+```sh
+python3 -I tools/data/tgxdata/gen6.py       # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under .cache/remote/
+python3 -I tools/data/build_gen6.py         # offline; rewrites data/games/{x,y,omega_ruby,alpha_sapphire} and data/shared/{x_y,omega_ruby_alpha_sapphire,gen6} only
 ```
 
 Renegade Platinum has no source tree: its builder applies Drayano's documentation (v1.3.0, pinned in `sources.lock.json` as `renegade_platinum`) to the built Platinum data, with Ultra Sun's numbers from PokeAPI as the docs' baseline, and writes both versions as overlays. Run it after `build_platinum.py`:
@@ -89,7 +96,7 @@ python3 -I tools/data/check.py            # offline; exits 0 when byte-identical
 python3 -I tools/data/check.py --fetch    # fetch every pinned source into .cache first (network; resumable; a few thousand files)
 ```
 
-It runs `build.py` (the Gen 1–3 bases, the Emerald hacks and Run & Bun, which `build.py` builds too), then `build_platinum.py`, `build_gen1.py`, `build_hgss.py`, `build_gen5.py`, `build_redux.py`, `build_renegade.py`, `build_radred.py`, `build_unbound.py` and `build_kaizo.py`, each from an empty `data/` (only `data/registry.json`, which is hand-maintained, is copied in). The repo is never written to. Run it after changing any builder, curated table or `data/` file; a hand edit of generated data is a diff here, and the fix is to change the builder. Allow several minutes.
+It runs `build.py` (the Gen 1–3 bases, the Emerald hacks and Run & Bun, which `build.py` builds too), then `build_platinum.py`, `build_gen1.py`, `build_hgss.py`, `build_gen5.py`, `build_redux.py`, `build_gen6.py`, `build_renegade.py`, `build_radred.py`, `build_unbound.py` and `build_kaizo.py`, each from an empty `data/` (only `data/registry.json`, which is hand-maintained, is copied in). The repo is never written to. Run it after changing any builder, curated table or `data/` file; a hand edit of generated data is a diff here, and the fix is to change the builder. Allow several minutes.
 
 `build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
 
@@ -138,6 +145,10 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/gen5_curated.py` | Hand-written Gen 5 knowledge: places in story order with their gates, bosses, HM places, specials, grottoes' places |
 | `tgxdata/gen5_checks.py` | Black, White, Black 2, White 2 and Challenge Mode spot checks for `validate.py` |
 | `build_gen5.py` | Builds the four Gen 5 games, the Challenge Mode overlays and `data/shared/gen5` |
+| `tgxdata/gen6.py` | Gen 6 sources: PokeAPI, Bulbapedia pages (pinned by revision), nuzlocke.data's leagues, PokeAPI's sprites, Smogon's gen6 sets; `fetch()` |
+| `tgxdata/gen6_curated.py` | Hand-written Gen 6 knowledge: places in story order with their gates, bosses (and where they fall on the timeline), key gifts, specials, rule hints, status |
+| `tgxdata/gen6_checks.py` | X, Y, Omega Ruby and Alpha Sapphire spot checks for `validate.py`, with the `/moves/6` cross-check |
+| `build_gen6.py` | Builds the four Gen 6 games and `data/shared/{x_y,omega_ruby_alpha_sapphire,gen6}` |
 | `tgxdata/gen4_trainers.py` | The Gen 4 trainer personality (`TrainerData_BuildParty`): nature, ability and gender |
 | `tgxdata/renegade.py` | Renegade Platinum's docs: pinned and sha-checked reads, `fetch()`, a parser per document, and the name lookups that fail on an unknown name |
 | `tgxdata/renegade_curated.py` | Hand-written Renegade Platinum knowledge: doc places and trainer sections onto Platinum's areas, the added battles and their order, nuzlocke.app ids, the new moves and items, gifts and statics with their gates |

@@ -46,6 +46,7 @@ import com.twentygx.tgxlocke.ui.components.DexToken
 import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.PillSegments
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
+import com.twentygx.tgxlocke.ui.settings.RuleHints
 import com.twentygx.tgxlocke.ui.settings.RulesetEditor
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.LockeShapes
@@ -121,6 +122,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                 color = c.inkMuted,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
+            RuleHints(data?.game?.ruleHints.orEmpty())
             TextButton(onClick = { showRules = !showRules }, modifier = Modifier.padding(horizontal = 8.dp)) {
                 Text(if (showRules) "Hide the rules" else "Adjust the rules", color = c.leaf)
             }

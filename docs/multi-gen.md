@@ -89,6 +89,8 @@ An unknown method still loads, with a prettified label. The known methods are:
 - the rods: `old_rod`, `good_rod`, `super_rod`, `fishing_bubbles`
 - `dust_cloud`, `shadows`, `honey_tree`
 - `horde`, `sos`, `island_scan`
+- Gen 6 terrain: `tall_grass`, `swamp`, `snow`, `sand`, `yellow_flowers`, `red_flowers`, `purple_flowers`, `rough_terrain`, `seaweed`
+- X and Y's ambushes: `ceiling`, `rustling_bush`, `dirt`, `sky`, `trash_can`
 - `overworld`, `symbol`, `wanderer`
 - `safari`, `bug_contest`
 - `raid`, `max_raid`, `tera_raid`
@@ -180,6 +182,27 @@ python3 -I tools/data/build_hgss.py     # offline; run after build_platinum.py. 
 - Safari Zone object bonuses and area layouts, and the Pokéwalker, are not modelled.
 - Kenya (the Spearow loan) and the Olivine Gym's Steelix swap are not encounters here. The Skull and Armor Fossils (only by trading) are left out.
 - Rematch teams are one per leader; the phone-call variations are not read.
+
+## X, Y, Omega Ruby and Alpha Sapphire
+
+`data/games/{x,y,omega_ruby,alpha_sapphire}` and `data/shared/{x_y,omega_ruby_alpha_sapphire,gen6}` come from PokeAPI's static mirror (pinned), Bulbapedia (each page pinned by revision and sha256 in `tools/data/gen6_bulbapedia.lock.json`; CC BY-NC-SA, facts only) and nuzlocke.data's leagues. There is no decompilation to read.
+
+```sh
+python3 -I tools/data/tgxdata/gen6.py   # once; needs network. PokeAPI files, Bulbapedia pages, sprites and Smogon's gen6 sets, cached under .cache/remote/
+python3 -I tools/data/build_gen6.py     # offline; run after build_gen5.py (it starts from Black 2's species and moves)
+```
+
+- **Mechanics:** the `x_y` and `omega_ruby_alpha_sapphire` version groups: Gen 6 damage (crits 1.5×), the Gen 6 chart with Fairy, EVs capped at 252, Smogon XY sets, Day Cares on Route 7 and Route 117. Moves, types, stats and abilities are PokeAPI's rewound to Generation VI (`past_values` after X and Y's version group; `past_types`, `past_stats` and `past_abilities` from Generation VI on). Status moves have power 0 and variable-power moves 1, as in Gen 5.
+- **Rule hints:** `game.json` `rule_hints[]` (the Exp. Share that can't be split, hordes, and in Omega Ruby and Alpha Sapphire the DexNav) show under Rules on New run and in Run settings. They are advice, not rules: nothing enforces them.
+- **Wild tables:** hordes are their own `horde` tables, counted as the place's encounter like any other method. X and Y's colour of grass is a method (`tall_grass`, `swamp`, `snow`), as are the flower beds, rough terrain and the ambushes; Rock Smash is TM94 in Kalos and HM06 in Hoenn, and Dive opens Hoenn's `seaweed`. DexNav-only species are in each place's notes, not its tables. The Friend Safari is one approximate static with every species any safari can hold.
+- **Bosses:** the rival is the other player character, keyed by player and starter (six teams). A curated `after` places a gym in a city you pass early (Clemont in Lumiose, Norman in Petalburg) and the postgame bosses where they come.
+- **Status:** X and Y are complete. Omega Ruby and Alpha Sapphire are a preview: their wild tables have one full source (Bulbapedia; PokeAPI checks the species at 83 of 87 places but the four Mirage spots are PokeAPI's alone, scaled and approximate), so they miss the two-source bar.
+- **Checks:** `tgxdata/gen6_checks.py` (about 35 per game), the pokemondb `/moves/6` cross-check (40 species per tab, all identical) and `Gen6GameTest`.
+
+### Known gaps
+
+- Items are the HMs, rods and the key items that gate specials, as in Gen 5. Trainers are the bosses only.
+- The Battle Maison, Kiloude's rival rematches, soaring in the sky and the Pokémon Bank are not modelled.
 
 ## ROM hacks: the overlay
 

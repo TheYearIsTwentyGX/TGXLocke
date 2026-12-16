@@ -172,6 +172,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
         }
 
         GroupHeading("Rules")
+        RuleHints(s.data.game.ruleHints)
         RulesetEditor(
             run.ruleset,
             onChange = { rs -> vm.apply { r, now -> RunEdits.setRuleset(r, rs, now) } },
