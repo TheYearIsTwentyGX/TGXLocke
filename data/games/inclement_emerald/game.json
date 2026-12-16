@@ -4,6 +4,7 @@
 "game":"inclement_emerald",
 "id":"inclement_emerald",
 "name":"Pokémon Inclement Emerald",
+"status":"complete",
 "starters":["bulbasaur","charmander","squirtle","chikorita","cyndaquil","totodile","treecko","torchic","mudkip","turtwig","chimchar","piplup","snivy","tepig","oshawott","chespin","fennekin","froakie","rowlet","litten","popplio"],
 "encounter_methods":[
 {"id":"land","requires":[]},

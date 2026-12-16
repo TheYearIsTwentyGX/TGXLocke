@@ -215,7 +215,9 @@ class ExpansionSource:
         """const -> National Dex number (forms share their base's)."""
         if self.flavor == "modern":
             return {k: self.num(v.get("natDexNum")) for k, v in self.species_table().items()}
-        raw = self.table("src/pokemon.c", "gSpeciesToNationalPokedexNum")
+        name = "gSpeciesToNationalPokedexNum" if "gSpeciesToNationalPokedexNum[" in self.tu("src/pokemon.c") \
+            else "sSpeciesToNationalPokedexNum"  # expansion 1.3 (Run & Bun's base) made the table static
+        raw = self.table("src/pokemon.c", name)
         rev = self.c.reverse("SPECIES_")
         out = {}
         for k, v in raw.items():

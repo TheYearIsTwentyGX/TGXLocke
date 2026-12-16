@@ -456,6 +456,26 @@ soupercell's hack of FireRed (v4.1), as `radical_red` (Normal) with its Hardcore
 
 **Not modelled, or approximate:** postgame bosses and mystery gifts; raid den levels and odds (`approximate`); which of a random boss's teams you meet; Smogon sets (natures and movesets use the in-game heuristic, labelled as such); Chillet's sprite (none in the expansion); Route 11's surf table, whose vanilla levels look like a leftover in the documents (`approximate`); the Brock, Misty and Lt. Surge rematch caps, where the official order says 59 and the dex's stage gives 68 (the boss says so).
 
+## Run & Bun
+
+dekzeh's hack of Emerald (v1.07), as `run_and_bun`, nuzlocke.app key `emrunbun`. Every source is pinned in `tools/data/sources.lock.json` under `run_and_bun` (files by sha256, Google Sheets by the sha256 of their cells, since their xlsx export is not byte-stable). The hack's documents carry no licence, so the data is facts extraction with credit in `hack.credits` and `game.json.sources`; both damage calculators are MIT. `tgxdata/runbun.py` reads:
+
+| Source | Used for |
+|---|---|
+| The official v1.07 documentation (Google Drive): Trainer Battles.txt, Mechanic Changes.txt, "Learnset, Evolution Methods and Abilities.txt", and the Pokémon Locations, Item Locations and Move Changes sheets | Authoritative for every trainer and boss team, the level caps and rules, TMs, items, tutors, gifts, statics, trades, fossils and roamers; cross-check of the wild tables |
+| dekzeh/runandbundex (the hack's own data files) in rh-hideout's pokeemerald-expansion 1.3.0, the tree they were cut from | Authoritative for species, learnsets, evolutions, moves, abilities and wild tables. The build reads the synthesized tree like the other Emerald hacks' source (`hack_build.py`, flavour `legacy`); Legends: Arceus art 1.3.0 lacks is taken from the pinned Emerald Imperium expansion |
+| dekzeh/calc and SylmarDev/syl-rnb-calc (`src/js/data/sets/gen8.js`) | Every trainer set again, with IVs; aligned with the doc Pokémon by Pokémon |
+| domtronn/nuzlocke.data `routes/emrunbun.txt`, `leagues/emrunbun.txt` | nuzlocke.app's boss ids (`nzsav`) and a second list of each place's species and each boss's team |
+
+- **Rules.** Emerald's version group with `mechanics` overrides: per-move split, Gen 6+ chart (Fairy) and damage, 1.5× crits, `max_ev: 0` (EVs are removed) and no badge boosts. HMs work once you have the HM and the badge, as the field-move gates already read.
+- **Species and learnsets.** 1,089 records: every species the hack's tables, trainers and gifts use and their families, plus three battle forms only trainers use. Learnsets are level-up, TM/HM, tutor and egg moves from the hack's headers. Every one of the 554 species in the learnset document has exactly its level-up moves (checked on each build); Kadabra, Haunter and the other trade evolutions evolve by level or item as it says.
+- **Encounters.** Grass, surf, Rock Smash and the Super Rod (the Old and Good Rods are removed; its table has ten slots). 95 of the sheet's 96 tables equal the wild file; Route 119's surf table differs (the sheet swaps Dragalge and Jellicent), noted on the method. Tables the hack blanks out are dropped.
+- **Trainers and bosses.** All 448 trainers of Trainer Battles.txt with their exact sets; 1,621 of 1,851 Pokémon align with dekzeh/calc (1,623 with the fork) and carry its IVs, and a trainer with any Pokémon the calculators lack says so (IV 31 assumed). 35 bosses in the hack's order (Brawly before Roxanne), each with `enforced_level_cap` from the Mechanic Changes list (the cap at or after it), doubles flagged on the trainer, Tate & Liza as one boss, the Space Center as a multi battle with Steven's team in the note, May by starter, and each Elite Four member twice: singles, and an optional doubles boss with the League's "at least two doubles" rule in a note.
+- **Specials.** The Sinnoh starters, the sheet's gifts and statics (Castform, Kubfu, the Hisuian Voltorb line), the Lavaridge egg, a Game Corner choice per badge, trades, eleven fossils and seven roamers.
+- **Items.** The sheet's TM, HM, tutor and item placements, worded from its sentences, with Emerald's key items kept; marts and berry trees are not modelled.
+
+**Assumed or not modelled** (each noted in the data): where the Super Rod is given (Emerald's Old Rod fisherman in Dewford); the starter's level (5, as in Emerald); levels for fossils, roamers and Game Corner Pokémon, and trades' nicknames and IVs (no document gives them); gates inferred from the documents' order; the 1.3.0 item catalogue; the Champion's cap of 99 against Lv100 aces, as the document says.
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.

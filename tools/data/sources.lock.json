@@ -345,5 +345,107 @@
       },
       "note": "nuzlocke.app's Radical Red lists (game keys radred and radred_hard, its games.json); used for boss ids only. They predate 4.0."
     }
+  },
+  "run_and_bun": {
+    "version": "1.07",
+    "released": "2023-04-23",
+    "author": "dekzeh",
+    "official": "The official documentation folder (https://drive.google.com/drive/folders/1M-PdZrACBkGPpceTanCq_ltbGNT24lR8, linked from the PokéCommunity thread 'Pokémon Run & Bun v1.07' and runlocke.com) holds the patch 'Pokemon Run&Bun 1.07.bps' (Patch folder, modified 2023-04-23) and the documents below.",
+    "license": "none stated: facts extracted with credit, for this personal, non-commercial app (the calculators are MIT)",
+    "dex": {
+      "repo": "dekzeh/runandbundex",
+      "url": "https://github.com/dekzeh/runandbundex",
+      "commit": "ec19ad0b0363cbab39657a116ddf9b6c7f18f3ab",
+      "note": "The hack's own data headers, published by its author on 2023-04-23 (the 1.07 patch's date). Dropped into the scaffold below by tgxdata/runbun.py tree().",
+      "files": {
+        "abilities/abilities.h": "ae95e46dbbb4b1f163440e8880ba5fd3d1a99fe15f338cf3485b3199626e7894",
+        "locations/wild_encounters.json": "d6339491869861b4b751c042e5793bc9d0ac77309b7867a63d906d534760ef7b",
+        "moves/battle_moves.h": "3ecd42574f6348cf5b11c40a815cfe15a7ce1ba96f1774eabd231b163929befe",
+        "moves/move_descriptions.h": "2316c7533e18fc56026d4512744e54e39c9e7b197ab1ee335998fe095399069d",
+        "species/base_stats.h": "b64d161fcde9b4c26c84f768ba74774f13ee09b6a3baad310d2ec159494d4aab",
+        "species/egg_moves.h": "af909f8ec5dee3c3d5704ea5879ca6725c22677f039df2e9d1e02c0e4fca8c8e",
+        "species/evolution.h": "74d706087f244fd0270cdb337b7c898d0e75ffee73db5c80d70c6cb5d4ff1243",
+        "species/form_species_tables.h": "ab7b215a44c428bdcac44766bdb580c5d4ff5349895d485dbfae2322ec1a2fbf",
+        "species/front_pic_table.h": "5d4cf3a13db36abd93ffc7f9722475b6f3c7cf7f776982ccfc4702f86af06b5e",
+        "species/level_up_learnset_pointers.h": "f4a626e236250998a76d57bafa47d592520301153955d548eee407a0ea828953",
+        "species/level_up_learnsets.h": "5ef7b26070538d820229664d4eb9813952770d0494dbfb5813898dbad72565eb",
+        "species/pokemon.h": "07a889f2b65d0a953c127934b2b88fc9ac943665e4a37650606b3038b9cdaebf",
+        "species/species.h": "82f8d07ea8b6eb21d67a9410d4edc369f343df072ccc2d0f9c6f3c446bdc2cf7",
+        "species/teachable_learnset_pointers.h": "cc833f79bd174e2ca692936e3a178ea85801498db69c96e113aa6e1429cbf867",
+        "species/teachable_learnsets.h": "1a8a1c3be8e9a7c14cea2755dbafd7520008eda67ce3f641c4eb1bebc30242f6"
+      }
+    },
+    "scaffold": {
+      "name": "pokeemerald_expansion_1_3_0",
+      "url": "https://github.com/rh-hideout/pokeemerald-expansion",
+      "tag": "expansion/1.3.0",
+      "commit": "23acbb370dabaf339e419cf1e2b6e13f3640c734",
+      "tarball": "https://codeload.github.com/rh-hideout/pokeemerald-expansion/tar.gz/23acbb370dabaf339e419cf1e2b6e13f3640c734",
+      "sha256": "4d70be6693bdeee0756618c3e476867ba9e55fa435fd342d339c6ce2e7d0e21d",
+      "dir": "pokeemerald-expansion-23acbb370dabaf339e419cf1e2b6e13f3640c734",
+      "note": "The expansion release the hack's headers were cut from (2022-11-18; its form tables and learnset pointers are byte-identical to the hack's). Supplies the maps, scripts, items and sprites the headers lack."
+    },
+    "docs": {
+      "folder": "https://drive.google.com/drive/folders/1M-PdZrACBkGPpceTanCq_ltbGNT24lR8",
+      "files": {
+        "Trainer Battles.txt": {
+          "id": "1oIMHKTqMrwhB6T1FKP0rLHwi2CCQtVgq",
+          "sha256": "2f4b5ca346038ecdc23a93e7bb27223f68d3f488ec59ed0b6406f2cd50119437"
+        },
+        "Mechanic Changes.txt": {
+          "id": "1NMIafT_5Gl2ebmuP3AnCwAMpW0YItysH",
+          "sha256": "451f7ed986075129293ca0daf9fd814d62d2b78295fc54e180ce93e5ded47ed7"
+        },
+        "Learnset, Evolution Methods and Abilities.txt": {
+          "id": "14MVOx0qXV0uAhP2w38saxKYsetvmwZRq",
+          "sha256": "7ed537a743806ac5e7eb7cc85f468831534476b755467a0da91ee262a07d7d39"
+        }
+      },
+      "sheets": {
+        "Pokémon Locations": {
+          "id": "1Nxg2u7jMSntjBAyUbKks8BAS0CHjltygKDvrjRpejxU",
+          "cells_sha256": "cc439249fc307b5476ad3a7fbeda0560c55c317516455624776e6bd2986b922e"
+        },
+        "Item Locations": {
+          "id": "1GEfM03ZXcx2tsDnZUgbjZc9cGtLfa5undunXFeK6RG4",
+          "cells_sha256": "6fd31277f2ebeee3ee8b0d643ecac1017e46253fb1b3fbb920bd8a5b37a74425"
+        },
+        "Move Changes": {
+          "id": "1CgGbps15g9EHtrtXzNsJ7_p6oqvqYSuMd0lKeIk36Og",
+          "cells_sha256": "59a23cee04be3a77811063ceb846d8b5fa2dff3bed710a3b718709ca405ca898"
+        }
+      },
+      "note": "Google Sheets are read through their xlsx export, which is not byte-stable: each is pinned by the sha256 of its cells (tgxdata/runbun.py sheet_digest)."
+    },
+    "calc": {
+      "repo": "dekzeh/calc",
+      "url": "https://github.com/dekzeh/calc",
+      "commit": "12ac2532554f220ee02b6573667fe7b55978b4a2",
+      "license": "MIT",
+      "note": "The hack author's damage calculator: SETDEX_SS holds every trainer set, with IVs.",
+      "files": {
+        "src/js/data/sets/gen8.js": "8afab9be1a9b14f071108512b96e163eb9001e511c4046b428b304c5b615f70a"
+      }
+    },
+    "calc_fork": {
+      "repo": "SylmarDev/syl-rnb-calc",
+      "url": "https://github.com/SylmarDev/syl-rnb-calc",
+      "commit": "7fe212d73390c911fb77021a6da08d092bcc2085",
+      "license": "MIT",
+      "note": "The maintained fork of dekzeh's calculator (v3.3.5, 2026-10-24).",
+      "files": {
+        "src/js/data/sets/gen8.js": "e0d1fa7fc60343521917a622ec3811a31a3ed81ea177fa91677261758940c063"
+      }
+    },
+    "nuzlocke": {
+      "repo": "domtronn/nuzlocke.data",
+      "url": "https://github.com/domtronn/nuzlocke.data",
+      "commit": "baf5df5a00b5f0772a9e5c9867ec9fe6b2891278",
+      "note": "nuzlocke.app's emrunbun route and league lists (last changed 2023-04-19).",
+      "files": {
+        "routes/emrunbun.txt": "d3a680e89c27374615062d9c2a293a3806a9dd81dd11ec2e4611154ea3715172",
+        "leagues/emrunbun.txt": "6183b0c325250078a92dccb7d170852a604778ab7cb55f0e4cb45bbf1984ebea"
+      }
+    }
   }
 }

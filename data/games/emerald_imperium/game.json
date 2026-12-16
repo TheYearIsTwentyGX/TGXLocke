@@ -4,6 +4,7 @@
 "game":"emerald_imperium",
 "id":"emerald_imperium",
 "name":"Pokémon Emerald Imperium",
+"status":"complete",
 "starters":["turtwig","chimchar","piplup"],
 "timeline":[
 {"type":"location","id":"new_birchs_lab","order":10},
