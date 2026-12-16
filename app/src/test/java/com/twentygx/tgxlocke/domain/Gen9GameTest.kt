@@ -4,6 +4,7 @@ import com.twentygx.tgxlocke.domain.logic.BossPrepLogic
 import com.twentygx.tgxlocke.domain.logic.DamageCalc
 import com.twentygx.tgxlocke.domain.logic.DamageInput
 import com.twentygx.tgxlocke.domain.logic.DamageOutcome
+import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
 import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
@@ -146,6 +147,36 @@ class Gen9GameTest {
         assertTrue(Gates.missing(threeStar.requires, on, scarlet).isNotEmpty())
         val threeBadges = listOf("kofu", "ryme", "grusha").fold(on) { r, b -> RunEdits.beatBoss(r, scarlet, b, 4) }
         assertTrue(Gates.missing(threeStar.requires, threeBadges, scarlet).isEmpty())
+    }
+
+    @Test
+    fun `with the default rules Tera Raids are not a place and never count in the lockout`() {
+        val run = newRun(starter = "sprigatito", game = scarlet)
+        val analysis = EncounterLockout.analyse(run, scarlet)
+        assertFalse("tera_raids" in analysis.slots)
+        assertFalse(analysis.slots.values.any { s -> s.costly.values.any { "tera_raids" in it.emptied } })
+        assertFalse("tera_raids" in analysis.exhausted)
+    }
+
+    @Test
+    fun `trades, gifts and chests are specials, not fixed spawns`() {
+        val keys = { r: Run -> RouteBuilder.build(r, scarlet).filterIsInstance<RouteEntry.Place>().flatMap { p -> p.slots.map { it.key } }.toSet() }
+        val run = newRun(starter = "sprigatito", game = scarlet)
+        // Levincia's only Bulbapedia row is the Pincurchin-for-Haunter trade: no wild slot there.
+        assertTrue(scarlet.location("levincia")!!.areas.all { it.wild.isEmpty() })
+        assertFalse("levincia" in keys(run))
+        val haunter = scarlet.specials.first { it.id == "trade_haunter" }
+        assertEquals("levincia", haunter.locationId)
+        assertEquals(25, haunter.level)
+        assertEquals(setOf("trade_snom", "trade_haunter", "trade_wooper"), scarlet.specials.filter { it.id.startsWith("trade_") }.map { it.id }.toSet())
+        // Trades follow the trades rule.
+        assertFalse("levincia" in keys(newRun(Ruleset.Nuzlocke.copy(tradesCount = false), "sprigatito", scarlet)))
+        assertTrue(keys(newRun(Ruleset.Nuzlocke.copy(tradesCount = true), "sprigatito", scarlet)).any { "levincia" in it || "trade_haunter" in it })
+        // Cabo Poco's fixed spawns no longer hold the starters.
+        val caboFixed = scarlet.location("cabo_poco")!!.areas.flatMap { it.wild }.map { it.speciesId }.toSet()
+        assertTrue(caboFixed.none { it in scarlet.starters })
+        // Gimmighoul's chests: one static per place, from PKHeX.
+        assertEquals(17, scarlet.specials.count { it.id.startsWith("gimmighoul_") })
     }
 
     @Test

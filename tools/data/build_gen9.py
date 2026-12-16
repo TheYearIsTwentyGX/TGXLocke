@@ -581,6 +581,10 @@ class Gen9:
         self.unknown_weights = []
         self.dropped = set()
         self.clamped = defaultdict(list)
+        self.trade_rows = defaultdict(list)
+        self.trades_checked = Counter()
+        self.bp_gimmighoul = defaultdict(set)
+        self.not_fixed = defaultdict(list)
         self.disjoint = defaultdict(list)
         self.level_rows = Counter()
         self._pk_levels = {}
@@ -599,8 +603,8 @@ class Gen9:
                 aid = area_of.get(s, area_of[subs[0]])
                 if s in area_of:
                     tables_of[aid] += self.wild_tables(game, pid, f"{page} {s or ''}".strip(), v["wild"])
-                fixed_of[aid]["fixed"] += v["fixed"]
-                fixed_of[aid]["tera"] += v["tera"]
+                fixed_of[aid]["fixed"] += [r for r in v["fixed"] if self.fixed_spawn(game, pid, r)]
+                fixed_of[aid]["tera"] += [r for r in v["tera"] if self.fixed_spawn(game, pid, r)]
             if pid == "tera_raids":
                 tables_of = OrderedDict([(pid, self.raid_tables(game))])
             for i, s in enumerate(subs):
@@ -619,6 +623,26 @@ class Gen9:
             locations.append(OrderedDict(id=pid, name=name, region=region, kind=kind, requires=list(requires), postgame=postgame,
                                          encounter_areas=enc_areas, areas=loc_areas))
         return locations, encounters
+
+    def fixed_spawn(self, game, pid, r):
+        """Whether a ``{{Catch/entry9/special}}`` row is a Pokémon standing at its spot. The rest are kept elsewhere:
+        in-game trades become trade specials, the starters and the Former Titans are PKHeX's gifts and statics, and
+        Gimmighoul's chests are PKHeX's statics, one per place."""
+        where = r["where"]
+        if where == "Trade":
+            self.trade_rows[game].append((pid, r))
+            why = "an in-game trade (a trade special)"
+        elif where == "Gift":
+            why = "a gift (PKHeX's gift list)"
+        elif "Titan Pokémon" in where:
+            why = "a Former Titan (PKHeX's statics)"
+        elif r["dex"].split("-")[0].lstrip("0") == "999":
+            self.bp_gimmighoul[game].add(pid)
+            why = "a Gimmighoul chest (PKHeX's statics, one per place)"
+        else:
+            return True
+        self.not_fixed[game].append(f"{pid} {r['name']}: {why}")
+        return False
 
     def row_species(self, r):
         return self.bp_species(r["name"], r.get("form"), r["dex"])
@@ -818,11 +842,72 @@ class Gen9:
                 for g in games:
                     self.pk_static[g].append(rec)
 
+    def place_of_pkhex(self, loc):
+        for pid, p in C.PLACES.items():
+            if loc in p[4]:
+                return pid
+        raise SystemExit(f"PKHeX location {loc} is in no place of gen9_curated.PLACES")
+
+    def gimmighoul_static(self, out, game, level, loc, loc_req):
+        """Gimmighoul's Chest Form: one chest per place, at PKHeX's level for it (Encounters9.cs)."""
+        pid = self.place_of_pkhex(loc)
+        xid = f"gimmighoul_{pid}"
+        if xid in out:
+            raise SystemExit(f"{game}: two Gimmighoul chests at {pid}")
+        out[xid] = OrderedDict(id=xid, type="static", name="Gimmighoul (chest)", location=pid, area=None, species="gimmighoul",
+                               level=level, requires=list(loc_req[pid]),
+                               notes="A Gimmighoul in its Chest Form, hiding in a treasure chest here (on a watchtower, a cliff "
+                                     "or a ruin): one battle.",
+                               source={"pkhex": "Encounters9.cs (Chest Form Gimmighoul)"})
+
+    def pk_trades(self):
+        """PKHeX's in-game trades: ``{(species, form, level): {ability, nature, ivs}}`` (TradeGift_SV)."""
+        src = self.pk.text(G.PKHEX_CODE[0])
+        body = re.search(r"EncounterTrade9\[\] TradeGift_SV\s*=\s*\[(.*?)\n    \];", src, re.S).group(1)
+        out = {}
+        for m in re.finditer(r"new\(TradeNames, \d+, SV, (\d+), (\d+)\)\s*\{(.*?)\}\s*,", body):
+            kv = m.group(3)
+            ivs = [int(x) for x in re.search(r"IVs = new\(([^)]*)\)", kv).group(1).split(",")]
+            form = int(re.search(r"Form = (\d+)", kv).group(1)) if "Form =" in kv else 0
+            out[(int(m.group(1)), form, int(m.group(2)))] = {
+                "ability": re.search(r"Ability = (\w+)", kv).group(1), "nature": re.search(r"Nature = Nature\.(\w+)", kv).group(1).lower(),
+                # PKHeX's IV order: HP, Atk, Def, Spe, SpA, SpD.
+                "ivs": OrderedDict(zip(("hp", "atk", "def", "spe", "spa", "spd"), ivs))}
+        return out
+
+    def trade_specials(self, out, game, loc_req):
+        """The in-game trades Bulbapedia lists on the places' pages, each checked against PKHeX's trade list."""
+        pk = self.pk_trades()
+        version = "scarlet" if game == "scarlet" else "violet"
+        for pid, r in self.trade_rows[game]:
+            if not r[version]:
+                continue
+            sid = self.row_species(r)
+            want = self.bp_species(r["tradename"], None, r["tradenum"])
+            lo, _hi = r["levels"]
+            num = self.species_num[sid]
+            form = next((f for (s, f) in self.form_of if self.form_of[(s, f)] == sid), 0) if sid in C.FORMS else 0
+            t = pk.get((num, form, lo))
+            if t is None:
+                raise SystemExit(f"{game}: Bulbapedia's trade of {want} for {sid} Lv{lo} at {pid} is not in PKHeX's TradeGift_SV")
+            x = self.species_by_id[sid]
+            ab = {"OnlyFirst": x["abilities"][0], "OnlySecond": x["abilities"][-1], "OnlyHidden": x.get("hidden_ability"),
+                  "Any12": x["abilities"][0] if len(x["abilities"]) == 1 else None}.get(t["ability"])
+            xid = f"trade_{sid}"
+            out[xid] = OrderedDict(id=xid, type="trade", name=f"Trade for {self.species_name[sid]}", location=pid, area=None, species=sid,
+                                   level=lo, requested_species=want, ability=ab, nature=t["nature"], ivs=t["ivs"],
+                                   requires=list(loc_req[pid]), notes=f"Give a {self.species_name[want]} for it, once.",
+                                   source={"bulbapedia": C.PLACES[pid][3], "pkhex": "Encounters9.cs (TradeGift_SV)"})
+            self.trades_checked[game] += 1
+
     def build_specials(self, game, locations):
         loc_req = {l["id"]: l["requires"] for l in locations}
         out = OrderedDict()
         left_out = []
         for sp, form, level, loc in self.pk_static[game]:
+            if sp == 999 and loc < G.DLC_LOCATION:
+                self.gimmighoul_static(out, game, level, loc, loc_req)
+                continue
             if loc >= G.DLC_LOCATION or loc in C.SKIP_STATIC_LOCATIONS or sp == 999 or (sp in (1007, 1008) and loc == 70) or sp >= 1020:
                 left_out.append(f"{self.species_by_num[sp]} Lv{level} @{loc}")
                 continue
@@ -845,6 +930,11 @@ class Gen9:
             elif sid != rec.get("species") and sid not in rec.get("species_options", []):
                 opts_l = rec.pop("species_options", None) or [rec.pop("species")]
                 rec["species_options"] = opts_l + [sid]
+        self.trade_specials(out, game, loc_req)
+        chests = {r["location"] for r in out.values() if r["id"].startswith("gimmighoul_")}
+        if self.bp_gimmighoul[game] - chests:
+            raise SystemExit(f"{game}: Bulbapedia's Gimmighoul chests at {sorted(self.bp_gimmighoul[game] - chests)} are not PKHeX's")
+        self.report[f"{game}: Gimmighoul chests (PKHeX statics; Bulbapedia's {len(self.bp_gimmighoul[game])} places all among them)"] = len(chests)
         fixed = []
         for rec in out.values():
             r2 = OrderedDict((k, rec[k]) for k in ("id", "type", "name", "location", "area", "species", "species_options") if k in rec)
@@ -852,7 +942,7 @@ class Gen9:
             fixed.append(r2)
         order = {l["id"]: i for i, l in enumerate(locations)}
         fixed.sort(key=lambda r: order.get(r["location"], 10 ** 6))
-        self.report[f"{game}: PKHeX statics left out (DLC, ride form, Gimmighoul chests: fixed spawns, staff-room gift)"] = len(left_out)
+        self.report[f"{game}: PKHeX statics left out (DLC, ride form, staff-room gift)"] = len(left_out)
         return fixed
 
     # ------------------------------------------------------------ bosses
@@ -1308,6 +1398,8 @@ def main():
     if b.dropped:
         b.report["Bulbapedia wild rows left out (build_gen9.WILD_DROPS)"] = sorted(b.dropped)
     for game in C.GAMES:
+        b.report[f"{game}: Bulbapedia special rows that are not fixed spawns, kept out of the fixed tables"] = b.not_fixed[game]
+        b.report[f"{game}: in-game trades (Bulbapedia) matching PKHeX's TradeGift_SV (species, form, level)"] = b.trades_checked[game]
         c = b.clamped[game]
         b.report[f"{game}: Bulbapedia wild rows whose levels leave PKHeX's range, clamped to it"] = (
             f"{len(c)} of {b.level_rows[game]}" + (f"; first: {c[:8]}" if c else ""))

@@ -239,7 +239,7 @@ CLASS_NAME = {"gym_leader": "Gym Leader", "elite_four": "Elite Four", "champion"
 # ------------------------------------------------------------------ specials
 # PKHeX's gifts and statics (Encounters9.cs) in the base game: PKHeX species → (id, name, type, place, requires, options).
 # Former Titans come back after the credits, Koraidon and Miraidon's battle form after the Way Home, the
-# Treasures of Ruin behind their shrines' stakes. Gimmighoul's chests are fixed spawns, in their places' tables.
+# Treasures of Ruin behind their shrines' stakes. Gimmighoul's chests are statics, one per place, from PKHeX.
 _POST = ["boss:ai_professor"]
 SPECIALS = {
     906: ("starter", "Starter", "starter", "cabo_poco", [], {"choice_group": "starter",

@@ -60,7 +60,8 @@ def wild_rows(text):
                 bucket["tera" if kind == "tera" or pos[4] == "Tera" else "fixed"].append(
                     {"dex": pos[0], "name": clean(pos[1]), "form": clean(named.get("form", "")) or None, "scarlet": _yes(pos[2]),
                      "violet": _yes(pos[3]), "where": clean(pos[4]), "levels": lv, "tera_type": clean(named.get("teratype", "")) or None,
-                     "respawns": clean(pos[6]) if len(pos) > 6 else ""})
+                     "respawns": clean(pos[6]) if len(pos) > 6 else "", "tradenum": clean(named.get("tradenum", "")) or None,
+                     "tradename": clean(named.get("tradename", "")) or None})
                 continue
             if kind != "wild":
                 raise SystemExit(f"a {{{{Catch/entry9}}}} row outside the Pokémon section: {path}")

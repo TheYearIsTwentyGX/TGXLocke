@@ -93,6 +93,15 @@ def spot_checks(game, D, check):
     st = sp["starter"]
     fact("Starters Sprigatito, Fuecoco, Quaxly at Lv5 in Cabo Poco",
          st["species_options"] == ["sprigatito", "fuecoco", "quaxly"] and st["level"] == 5 and st["location"] == "cabo_poco")
+    trades = {x["id"]: (x["location"], x["requested_species"], x["level"]) for x in D["special"] if x["type"] == "trade"}
+    fact("In-game trades: Flabébé for Snom (Cortondo), Pincurchin for Haunter (Levincia), Paldean Wooper for Wooper (Cascarrafa)",
+         trades == {"trade_snom": ("cortondo", "flabebe", 10), "trade_haunter": ("levincia", "pincurchin", 25),
+                    "trade_wooper": ("cascarrafa", "wooper_paldea", 18)})
+    fixed = {s["species"] for e in enc for m in e["methods"] if m["method"] in ("fixed", "fixed_tera") for s in m["species"]}
+    fact("Fixed spawns hold no starter or Gimmighoul, the trade towns have no wild table, and the chests are 17 statics",
+         not fixed & (set(g["starters"]) | {"gimmighoul"})
+         and sum(x["id"].startswith("gimmighoul_") for x in D["special"]) == 17
+         and not any(e["location"] in ("levincia", "cortondo", "cascarrafa") for e in enc))
     fact("The four Treasures of Ruin at Lv60", all(sp[r]["level"] == 60 for r in ("wo_chien", "chien_pao", "ting_lu", "chi_yu")))
     ride = "koraidon" if game == "scarlet" else "miraidon"
     fact(f"{ride.title()} Lv72 in Area Zero after the ending", sp["ride_legendary"]["species"] == ride and sp["ride_legendary"]["level"] == 72
