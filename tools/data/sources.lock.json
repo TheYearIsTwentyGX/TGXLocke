@@ -1176,5 +1176,68 @@
       "license": "CC BY-NC-SA 2.5: facts only, cited",
       "pages_lock": "gen6_bulbapedia.lock.json"
     }
+  },
+  "gen7": {
+    "note": "Sun, Moon, Ultra Sun and Ultra Moon (tgxdata/gen7.py). PokeAPI is the 'pokeapi' pin above; nuzlocke.data the 'nuzlocke_data' pin. Bulbapedia pages are pinned by revision id and sha256 in gen7_bulbapedia.lock.json.",
+    "pkhex": {
+      "repo": "kwsch/PKHeX",
+      "url": "https://github.com/kwsch/PKHeX",
+      "commit": "95a9d43196354e62679eab04b0ae37ea67dfb9be",
+      "license": "GPL-3.0 for its code; only its data resources (dumps of the games' own tables) and the encounter lists in Encounters7SM.cs and Encounters7USUM.cs are read, as facts",
+      "paths": "PKHeX.Core/Resources/byte/{personal,levelup,eggmove,evolve}, Resources/legality/wild/Gen7, Resources/text, Legality/Encounters/Data/Gen7"
+    },
+    "files": {
+      "ultra_sun_encounters.txt": {
+        "url": "https://gist.githubusercontent.com/SciresM/a539739085e24af55dffdf443cb70eb2/raw/08f1cebd1486a0d36ce484a0d544ca9c50966136/Pokemon%20Ultra%20Sun%20-%20Encounter%20Tables.txt",
+        "sha256": "a61928a01e10554aa0163dbee6017d9a1ce94b06e966d37629d67c29500bbb30",
+        "source": "SciresM's dump of Ultra Sun's encounter tables (gist a539739085e24af55dffdf443cb70eb2, revision e9f9a551a7ad34a66f6812aa77e526cd21ee79f3)"
+      },
+      "ultra_moon_encounters.txt": {
+        "url": "https://gist.githubusercontent.com/SciresM/deecdcf5fc49fc8191a29d111643c6b6/raw/5d019633233ec882c940bf8c1bcd42599ce0e2f2/Pokemon%20Ultra%20Moon%20-%20Encounter%20Tables.txt",
+        "sha256": "3b9b39cd549ba42b4286fa7970678fac7273f56725f3b1a5fcdd64612dba6241",
+        "source": "SciresM's dump of Ultra Moon's encounter tables (gist deecdcf5fc49fc8191a29d111643c6b6, revision 5e146ae32a61b7f5baa8519120d6b948f62617a5); Project Pokemon's research/usum/encounter_tables_moon.txt is byte-identical"
+      },
+      "usum_trainers.txt": {
+        "url": "https://projectpokemon.org/research/usum/trainers.txt",
+        "sha256": "d6e06691f6d730df8b2f0fc88efb5c19b5b422cb8e512442cab8c164bd430e56",
+        "source": "Project Pokemon's research dump of Ultra Sun and Ultra Moon's trainer data"
+      },
+      "usum_personal_entries.txt": {
+        "url": "https://projectpokemon.org/research/usum/personal_entries.txt",
+        "sha256": "94441d71fe293c329a812a5f536cc67c6a17cde776daffdbe2f3c34484209268",
+        "source": "Project Pokemon's research dump of Ultra Sun and Ultra Moon's personal table"
+      },
+      "usum_level_up_moves.txt": {
+        "url": "https://projectpokemon.org/research/usum/level_up_moves.txt",
+        "sha256": "2dd556c98d527c17053a46104a2b4d8b406816ccfe6b443b76e67095d937e5ce",
+        "source": "Project Pokemon's research dump of Ultra Sun and Ultra Moon's level-up learnsets"
+      },
+      "usum_egg_moves.txt": {
+        "url": "https://projectpokemon.org/research/usum/egg_moves.txt",
+        "sha256": "acd3e2e690bab8252addef0e4f880469ecdbb1fb421ae0ba98354a37c1156efc",
+        "source": "Project Pokemon's research dump of Ultra Sun and Ultra Moon's egg moves"
+      }
+    },
+    "pokeapi_sprites": {
+      "repo": "PokeAPI/sprites",
+      "url": "https://github.com/PokeAPI/sprites",
+      "commit": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+      "license": "Pokémon sprites are Nintendo/Game Freak's; the fronts of species past #649 are fan-drawn in the Black and White style (Smogon sprite project), credited in game.json sources",
+      "paths": "sprites/pokemon/<id>.png (96x96 fronts), sprites/pokemon/versions/generation-vii/icons/<id>.png (40x30 box icons)"
+    },
+    "smogon_sets": {
+      "url": "https://github.com/pkmn/smogon",
+      "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+      "path": "data/sets/gen7.json",
+      "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen7.json",
+      "sha256": "45bd4e7c91212290ea56b26f522d4850a4707e33e4006c310d215ea91c4b2e43",
+      "license": "MIT"
+    },
+    "bulbapedia": {
+      "url": "https://bulbapedia.bulbagarden.net",
+      "api": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "license": "CC BY-NC-SA 2.5: facts only, cited",
+      "pages_lock": "gen7_bulbapedia.lock.json"
+    }
   }
 }

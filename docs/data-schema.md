@@ -575,6 +575,30 @@ The Gen 6 games (`x`, `y`, `omega_ruby`, `alpha_sapphire`, nuzlocke.app keys `x`
 
 **Not modelled:** trainers other than the bosses; items other than HMs, rods and the key items that gate specials; tutors; the Battle Maison, Kiloude's rematches, soaring in the sky and the DexNav's chain bonuses.
 
+## Sun, Moon, Ultra Sun and Ultra Moon
+
+The Gen 7 games (`sun`, `moon`, `ultra_sun`, `ultra_moon`, nuzlocke.app keys `sun`, `moon`, `usun`, `umoon`). `tools/data/tgxdata/gen7.py` fetches and pins the sources, `gen7_wiki.py` reads Bulbapedia's templates, `gen7_curated.py` holds places in story order and their gates, bosses, key gifts, specials' gates and the rule hints, and `build_gen7.py` writes `data/games/<id>`, `data/shared/sun_moon` and `data/shared/ultra_sun_ultra_moon` (moves, abilities, natures, the chart, the TMs and Smogon's SM sets, each checked against the version group's species and items) and `data/shared/gen7` (every species' and form's sprites).
+
+| Source | Used for |
+|---|---|
+| kwsch/PKHeX (pinned; its data resources only) | Species and forms (stats, types, abilities, gender, held items, egg groups), level-up, egg, TM and tutor learnsets, evolutions, move, item and place names; the gift, static, Island Scan and trade lists, and each place's wild slots, as checks |
+| Bulbapedia (CC BY-NC-SA; facts only; pages pinned by revision and sha256) | Each place's wild tables (sub-areas, day and night rates, SOS allies, Island Scan days), gifts and trades, item placements and the Alola TM table, the bosses' parties |
+| PokeAPI api-data (pinned) | Move data rewound to Generation VII, ability and item text, prices; the second learnset source (all tabs match PKHeX for 820–830 species) and the TM list's check (100 of 100) |
+| Project Pokémon (`research/usum`, sha256) | Ultra Sun and Ultra Moon's trainer parties: the second source for every boss team (55 of 55 match) |
+| SciresM's encounter dumps (gists, sha256) | Ultra Sun and Ultra Moon's wild tables with their rates: the second source (202 of 202 tables match, 2 after taking the dump's rates) |
+| domtronn/nuzlocke.data (`leagues`) | Which battles are bosses, their order and nzsav ids; a second source for every team's species and levels (one league file per pair, so it holds Sun's and Ultra Sun's version-specific teams): Sun 35 of 36 and Ultra Sun 44 of 45 match; Olivia's levels (Bulbapedia's are used) and Ultra Necrozma (nuzlocke.app adds the Dusk Mane fight) differ |
+| PokeAPI/sprites (pinned) | Fronts and Generation VII box icons |
+| pkmn/smogon (`data/sets/gen7.json`, pinned) | Recommended sets |
+
+- **Rules.** Gen 6+ damage, per-move split, the Gen 6 chart with Fairy (unchanged in Gen 7), crits 1.5×, EVs to 252, no badge boosts. Z-Moves are not moves: they are in the game notes and rule hints only. There are no HMs: the seven Poké Rides are `field_moves` with `hm: null`, each gated by its island's trial. The Z-Crystals won from trials and grand trials are the `badges`, so level caps follow the island challenge. Breeding is the Paniola Ranch Nursery.
+- **Encounters.** `land`, `tall_grass`, the flower beds, `sand`, `surf`, `fishing_rod` (one rod, from Lana's trial) and `fishing_bubbles`, and Alola's ambushes: `rustling_grass`, `rustling_bush`, `rustling_tree`, `shadows`, `dust_cloud`, `sand_cloud`, `water_splashes`, `berry_pile` and `chase` (Pokémon that flee). Where day and night differ, a table is given twice with `time:day` and `time:night`. `sos` tables hold the allies each area's callers bring (each caller's rate split over its allies, at least 1% each, marked approximate); `island_scan` tables are one Pokémon on one weekday (`daily:<day>`). Both are opt-in (`EncounterMethod.isOptIn`): they count only when the ruleset's `sosAndIslandScan` is on.
+- **Specials.** The starters, Eevee's egg, the fossils, Porygon, Aerodactyl, Type: Null, Cosmog, Zygarde, the cover legendary, Necrozma, the Tapus, the Ultra Beasts and the in-game trades; in the Ultra games also Pikachu, the Totem sticker gifts, Bewear, Hypno, Ditto, Poipole, Blacephalon or Stakataka, and the Ultra Space Wilds legendaries. Postgame ones need `flag:champion`; Magearna (an event) is left out.
+- **Bosses.** Totems and captains, kahunas, Hau (keyed by the player's starter, the one weak to it), Gladion, Team Skull and the Aether Foundation, the Elite Four and the champion (Kukui in Sun and Moon, Hau after him in the Ultra games, both by starter). In the Ultra games the captains' rematches come after Ultra Necrozma (`after`).
+- **Status.** All four are `complete`.
+- **Checks.** `tgxdata/gen7_checks.py` (about 40 per game) and `Gen7GameTest`, which covers the rules, a run per starter and player, SOS and Island Scan behind the toggle, day and night, exclusives, gates, the caps in trial order, Hau's and the champion's teams, and the nzsav keys.
+
+**Not modelled:** trainers other than the bosses; tutors (`tutors.json` is empty: the move tutors are in the learnsets' tutor tab); Ultra Space Wilds' wild Pokémon, Ultra Wormholes, Episode RR, the Battle Tree and the Battle Agency; Dusk Lycanroc (its Rockruff is an event).
+
 ## Changes from v1
 
 Every change is additive; nothing a v1 file says changes meaning.

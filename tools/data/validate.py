@@ -35,6 +35,7 @@ from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata import gen5_checks  # noqa: E402
 from tgxdata import gen6_checks  # noqa: E402
+from tgxdata import gen7_checks  # noqa: E402
 from tgxdata import redux_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
@@ -456,6 +457,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: gen5_checks.spot_checks(g, D, check))(g)
                   for g in ("black", "white", "black_2", "white_2", "black_2_challenge", "white_2_challenge")},
                **{g: (lambda g: lambda D: gen6_checks.spot_checks(g, D, check))(g) for g in ("x", "y", "omega_ruby", "alpha_sapphire")},
+               **{g: (lambda g: lambda D: gen7_checks.spot_checks(g, D, check))(g) for g in ("sun", "moon", "ultra_sun", "ultra_moon")},
                **{g: (lambda g: lambda D: redux_checks.spot_checks(g, D, check))(g)
                   for g in ("blaze_black_2_redux", "volt_white_2_redux", "blaze_black_2_redux_challenge", "volt_white_2_redux_challenge")}}
 

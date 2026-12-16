@@ -19,6 +19,7 @@ it runs them from an empty data/ in the order each one needs the last:
     build_gen5.py     Black, White, Black 2, White 2 and the Challenge Mode overlays
     build_redux.py    Blaze Black 2 and Volt White 2 Redux, with Challenge Mode (over Black 2 and White 2)
     build_gen6.py     X, Y, Omega Ruby, Alpha Sapphire (reuses Black 2's species records and Generation V's sprites)
+    build_gen7.py     Sun, Moon, Ultra Sun, Ultra Moon (reuses X's species and item ids and X and Y's moves)
     build_renegade.py Renegade Platinum (over Platinum)
     build_radred.py   Radical Red (over FireRed)
     build_unbound.py  Unbound (over FireRed)
@@ -43,9 +44,10 @@ REPO = HERE.parent.parent
 
 # Fetchers first (network), each run like its docstring says.
 FETCHERS = ["fetch.py", "tgxdata/platinum.py", "tgxdata/hgss.py", "tgxdata/gen5.py", "tgxdata/renegade.py",
-            "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py", "tgxdata/kaizo.py", "tgxdata/redux.py", "tgxdata/gen6.py"]
+            "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py", "tgxdata/kaizo.py", "tgxdata/redux.py", "tgxdata/gen6.py",
+            "tgxdata/gen7.py"]
 # Builders, in dependency order.
-BUILDERS = ["build.py", "build_platinum.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py",
+BUILDERS = ["build.py", "build_platinum.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py", "build_gen7.py",
             "build_renegade.py", "build_radred.py", "build_unbound.py", "build_kaizo.py"]
 # Committed files no builder writes.
 HAND_MAINTAINED = {"registry.json"}
