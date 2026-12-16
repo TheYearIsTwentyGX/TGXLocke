@@ -1,5 +1,6 @@
 package com.twentygx.tgxlocke.domain.logic
 
+import com.twentygx.tgxlocke.domain.model.Boss
 import com.twentygx.tgxlocke.domain.model.BossVictory
 import com.twentygx.tgxlocke.domain.model.CustomLocation
 import com.twentygx.tgxlocke.domain.model.Death
@@ -243,6 +244,14 @@ object RunEdits {
         val paths = data.game.rivalPaths ?: return Edit.Rejected("${data.game.name} has no rival paths.")
         if (paths.options.none { it.id == pathId }) return Edit.Rejected("${data.game.name} has no rival path called $pathId.")
         return Edit.Ok(run.copy(rivalPath = pathId, updatedAt = now))
+    }
+
+    /** Picks which of a boss's alternate teams to prepare for; the damage calculator and Who to bring follow it. */
+    fun pickTeam(run: Run, boss: Boss, index: Int, now: Long): Edit {
+        val teams = boss.teamsFor(run)
+        if (index !in teams.indices) return Edit.Rejected("${boss.name} has no team ${index + 1}.")
+        val picks = if (index == 0) run.teamPicks - boss.id else run.teamPicks + (boss.id to index)
+        return Edit.Ok(run.copy(teamPicks = picks, updatedAt = now))
     }
 
     fun newAttempt(run: Run, now: Long): Run = run.copy(attempts = run.attempts + 1, updatedAt = now)

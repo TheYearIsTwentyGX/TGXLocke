@@ -116,27 +116,27 @@ NEW_BOSSES = [
     # Trainer Pokemon.txt:118 lists this Jubilife City section after the Oreburgh Gym (:104): the fight on the way back
     # north after Roark, not on the first visit.
     ("lucas_dawn_jubilife", "Lucas or Dawn (Jubilife City)", "rival", "Jubilife City", ("boss", "roark"), {}, None),
-    ("cheryl_eterna_forest", "Cheryl (Eterna Forest)", "rival", "Eterna Forest", ("location", "eterna_forest"), {"optional": True}, "cheryl"),
+    ("cheryl_eterna_forest", "Cheryl (Eterna Forest)", "mini_boss", "Eterna Forest", ("location", "eterna_forest"), {"optional": True}, "cheryl"),
     ("lucas_dawn_route_207", "Lucas or Dawn (Route 207)", "rival", "Route 207", ("location", "route_207"), {}, "d1"),
-    ("mira_wayward_cave", "Mira (Wayward Cave)", "rival", "Wayward Cave", ("location", "wayward_cave"), {"optional": True}, "mira"),
-    ("aaron_route_208", "Aaron (Route 208)", "rival", "Route 208", ("location", "route_208"), {"optional": True}, "aaron"),
+    ("mira_wayward_cave", "Mira (Wayward Cave)", "mini_boss", "Wayward Cave", ("location", "wayward_cave"), {"optional": True}, "mira"),
+    ("aaron_route_208", "Aaron (Route 208)", "mini_boss", "Route 208", ("location", "route_208"), {"optional": True}, "aaron"),
     # Trainer Pokemon.txt:416 lists Route 212 North right after the Hearthome Gym, and Saturn's Lv34 sits between
     # Fantina's 33 and Maylene's 39 (nuzlocke.app's renplat.txt has the same order); Platinum's timeline reaches
     # the rest of Route 212 from Pastoria.
     ("saturn_route_212", "Saturn (Route 212)", "evil_team", "Route 212 ~ North", ("boss", "rival_route_209"), {}, "sat1"),
     # Route 210 North (Trainer Pokemon.txt:679) comes after the Pastoria Gym (:661): the SecretPotion clears the Psyduck.
     ("lucas_dawn_route_210", "Lucas or Dawn (Route 210)", "rival", "Route 210 ~ North", ("boss", "wake"), {}, "d2"),
-    ("darach_pal_park", "Darach (Pal Park)", "rival", "Pal Park", ("location", "route_221"), {"optional": True}, "darach"),
-    ("riley_iron_island", "Riley (Iron Island)", "rival", "Iron Island", ("location", "iron_island"), {"optional": True}, "riley"),
-    ("dahlia_sunyshore", "Dahlia (Sunyshore City)", "rival", "Sunyshore City", ("location", "sunyshore_city"), {"optional": True}, "dahlia"),
-    ("marley_victory_road", "Marley (Victory Road)", "rival", "Victory Road ~ East", ("location", "victory_road"), {"optional": True}, "marley"),
+    ("darach_pal_park", "Darach (Pal Park)", "mini_boss", "Pal Park", ("location", "route_221"), {"optional": True}, "darach"),
+    ("riley_iron_island", "Riley (Iron Island)", "mini_boss", "Iron Island", ("location", "iron_island"), {"optional": True}, "riley"),
+    ("dahlia_sunyshore", "Dahlia (Sunyshore City)", "mini_boss", "Sunyshore City", ("location", "sunyshore_city"), {"optional": True}, "dahlia"),
+    ("marley_victory_road", "Marley (Victory Road)", "mini_boss", "Victory Road ~ East", ("location", "victory_road"), {"optional": True}, "marley"),
     ("lucas_dawn_route_224", "Lucas or Dawn (Route 224)", "rival", "Route 224", ("location", "route_224"), {"postgame": True}, "d3"),
-    ("buck_route_227", "Buck (Route 227)", "rival", "Route 227", ("location", "route_227"), {"optional": True, "postgame": True}, None),
+    ("buck_route_227", "Buck (Route 227)", "mini_boss", "Route 227", ("location", "route_227"), {"optional": True, "postgame": True}, None),
     ("mars_stark_mountain", "Mars (Stark Mountain)", "evil_team", "Stark Mountain ~ Entrance", ("location", "stark_mountain"),
      {"postgame": True}, None),
     ("jupiter_stark_mountain", "Jupiter (Stark Mountain)", "evil_team", "Stark Mountain ~ Entrance", ("location", "stark_mountain"),
      {"postgame": True}, None),
-    ("steven_oreburgh", "Steven (Oreburgh City)", "rival", "Oreburgh City", ("location", "pokemon_league"), {"optional": True, "postgame": True}, None),
+    ("steven_oreburgh", "Steven (Oreburgh City)", "mini_boss", "Oreburgh City", ("location", "pokemon_league"), {"optional": True, "postgame": True}, None),
 ]
 # Who each new boss's trainer label is.
 NEW_BOSS_LABELS = {

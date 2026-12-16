@@ -230,7 +230,7 @@ EXCLUDED_MAPSECS = {"MYSTERY_ZONE", "PAL_PARK", "ROTOMS_ROOM", "FIGHT_AREA", "BA
 # postgame, rematch, nzsav, after (timeline: after that location), notes.
 BOSSES = [
     ("rival_cherrygrove", "Rival (Cherrygrove City)", "rival", "cherrygrove_city", ("RIVAL", "MAP_CHERRYGROVE"), {"nzsav": "r1", "after": "route_30"}),
-    ("elder_li", "Elder Li", "rival", "sprout_tower", "TRAINER_ELDER_LI", {"nzsav": "li", "optional": True}),
+    ("elder_li", "Elder Li", "mini_boss", "sprout_tower", "TRAINER_ELDER_LI", {"nzsav": "li", "optional": True}),
     ("falkner", "Falkner", "gym_leader", "violet_city", "TRAINER_LEADER_FALKNER_FALKNER", {"badge": "zephyr", "gym": "MAP_VIOLET_GYM", "after": "sprout_tower"}),
     ("proton_slowpoke_well", "Executive Proton (Slowpoke Well)", "evil_team", "slowpoke_well", "TRAINER_EXECUTIVE_PROTON_PROTON", {"nzsav": "proton1"}),
     ("bugsy", "Bugsy", "gym_leader", "azalea_town", "TRAINER_LEADER_BUGSY_BUGSY", {"badge": "hive", "gym": "MAP_AZALEA_GYM", "after": "slowpoke_well"}),
@@ -238,7 +238,7 @@ BOSSES = [
     ("whitney", "Whitney", "gym_leader", "goldenrod_city", "TRAINER_LEADER_WHITNEY", {"badge": "plain", "gym": "MAP_GOLDENROD_GYM", "after": "goldenrod_tunnel"}),
     ("rival_burned_tower", "Rival (Burned Tower)", "rival", "burned_tower", ("RIVAL", "MAP_BURNED_TOWER_1F"), {"nzsav": "r3"}),
     ("morty", "Morty", "gym_leader", "ecruteak_city", "TRAINER_LEADER_MORTY_MORTY", {"badge": "fog", "gym": "MAP_ECRUTEAK_GYM", "after": "burned_tower"}),
-    ("eusine", "Eusine", "rival", "cianwood_city", "TRAINER_MYSTERY_MAN_EUSINE", {"nzsav": "eusine", "optional": True}),
+    ("eusine", "Eusine", "mini_boss", "cianwood_city", "TRAINER_MYSTERY_MAN_EUSINE", {"nzsav": "eusine", "optional": True}),
     ("chuck", "Chuck", "gym_leader", "cianwood_city", "TRAINER_LEADER_CHUCK_CHUCK", {"badge": "storm", "gym": "MAP_CIANWOOD_GYM"}),
     ("jasmine", "Jasmine", "gym_leader", "olivine_city", "TRAINER_LEADER_JASMINE_JASMINE", {"badge": "mineral", "gym": "MAP_OLIVINE_GYM", "after": "safari_zone"}),
     ("petrel_rocket_hq", "Executive Petrel (Rocket HQ)", "evil_team", "team_rocket_hq", "TRAINER_EXECUTIVE_PETREL_PETREL_2", {"nzsav": "petrel1"}),
@@ -250,7 +250,7 @@ BOSSES = [
     ("rival_goldenrod_tunnel", "Rival (Goldenrod Tunnel)", "rival", "goldenrod_tunnel", ("RIVAL", "MAP_GOLDENROD_TUNNEL_B2F"), {"nzsav": "r4", "after": "radio_tower"}),
     ("ariana_radio_tower", "Executive Ariana (Radio Tower)", "evil_team", "radio_tower", "TRAINER_EXECUTIVE_ARIANA_ARIANA", {"nzsav": "ariana2", "after": "radio_tower"}),
     ("archer", "Executive Archer", "evil_team", "radio_tower", "TRAINER_EXECUTIVE_ARCHER_ARCHER", {"nzsav": "archer", "after": "radio_tower"}),
-    ("kimono_girls", "Kimono Girls", "rival", "ecruteak_city",
+    ("kimono_girls", "Kimono Girls", "mini_boss", "ecruteak_city",
      ["TRAINER_KIMONO_GIRL_ZUKI", "TRAINER_KIMONO_GIRL_NAOKO", "TRAINER_KIMONO_GIRL_MIKI", "TRAINER_KIMONO_GIRL_SAYO", "TRAINER_KIMONO_GIRL_KUNI"],
      {"nzsav": "kimono", "after": "radio_tower", "gym": "MAP_ECRUTEAK_DANCE_THEATER"}),
     ("clair", "Clair", "gym_leader", "blackthorn_city", "TRAINER_LEADER_CLAIR_CLAIR", {"badge": "rising", "gym": "MAP_BLACKTHORN_GYM", "after": "ice_path"}),

@@ -261,6 +261,13 @@ def validate_game(game, resolver=None):
             if v.get("rival_path"):  # Yellow: the rival's team follows the run's rival path
                 check(v["rival_path"] in {o["id"] for o in g.get("rival_paths", {}).get("options", [])}, f"{ctx}: rival path {v['rival_path']}")
         check(b["level_cap"] == max(trainers[v["trainer"]]["max_level"] for v in b["variants"]), f"{ctx}: level cap")
+        # several variants for one player (same starter, character and rival path) are alternate teams: say how one is chosen
+        picks = [(v["player_starter"], v.get("player"), v.get("rival_path")) for v in b["variants"]]
+        alt = b.get("alternate_teams")
+        check((len(set(picks)) < len(picks)) == (alt is not None), f"{ctx}: alternate_teams iff variants repeat a player")
+        if alt is not None:
+            check(alt.get("rule") in ("random", "day_of_week", "player_choice", "other"), f"{ctx}: alternate_teams rule {alt.get('rule')}")
+        check(b["kind"] in ("gym_leader", "rival", "evil_team", "elite_four", "champion", "mini_boss"), f"{ctx}: kind {b['kind']}")
         check(b.get("enforced_level_cap") is None or b["enforced_level_cap"] >= 1, f"{ctx}: enforced level cap")
     for t in tutors:
         ctx = f"tutor {t['move']}"

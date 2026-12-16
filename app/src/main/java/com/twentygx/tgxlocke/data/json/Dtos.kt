@@ -357,7 +357,12 @@ internal class BossDto(
     @SerialName("enforced_level_cap") val enforcedLevelCap: Int? = null,
     val nzsav: String? = null,
     val notes: String? = null,
+    /** v2: several variants share one selector (starter, player, rival path); this says how the game picks one. */
+    @SerialName("alternate_teams") val alternateTeams: AlternateTeamsDto? = null,
 )
+
+@Serializable
+internal class AlternateTeamsDto(val rule: String, val note: String? = null)
 
 @Serializable
 internal class BossVariantDto(
@@ -365,6 +370,7 @@ internal class BossVariantDto(
     val player: String? = null,
     @SerialName("rival_path") val rivalPath: String? = null,
     val trainer: String,
+    val label: String? = null,
 )
 
 /** `data/registry.json`: the games the app knows about (docs/data-schema.md, "registry.json"). */

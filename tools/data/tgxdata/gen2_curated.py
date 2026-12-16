@@ -297,7 +297,7 @@ def bosses(game):
         ("rival_burned_tower", "Rival", "rival", "burned_tower", "RIVAL1_3", {"nzsav": "r3"}),
         ("morty", "Morty", "gym_leader", "ecruteak_city", "MORTY1", {"badge": "fog", "gym": True}),
         ("chuck", "Chuck", "gym_leader", "cianwood_city", "CHUCK1", {"badge": "storm", "gym": True}),
-        ("eusine", "Eusine", "rival", "cianwood_city", "EUSINE", {"optional": True, "nzsav": "eusine", "games": ["crystal"]}),
+        ("eusine", "Eusine", "mini_boss", "cianwood_city", "EUSINE", {"optional": True, "nzsav": "eusine", "games": ["crystal"]}),
         ("jasmine", "Jasmine", "gym_leader", "olivine_city", "JASMINE1", {"badge": "mineral", "gym": True}),
         ("executive_rocket_hq_b3f", "Rocket Executive (HQ B3F)", "evil_team", "team_rocket_base", "EXECUTIVEM_4", {"nzsav": "petrel1"}),
         ("executive_rocket_hq_b2f", "Rocket Executive (HQ B2F)", "evil_team", "team_rocket_base", "EXECUTIVEF_2", {"nzsav": "ariana1"}),

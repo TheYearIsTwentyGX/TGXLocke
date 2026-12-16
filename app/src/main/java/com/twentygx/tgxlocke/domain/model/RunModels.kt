@@ -97,6 +97,8 @@ data class Run(
     /** Slot keys of the team, in order; at most [com.twentygx.tgxlocke.domain.logic.Party.MAX]. */
     val team: List<String> = emptyList(),
     val victories: Map<String, BossVictory> = emptyMap(),
+    /** Boss id to the index of the alternate team the player picked to prepare for (see [Boss.alternates]). Absent: the first. */
+    val teamPicks: Map<String, Int> = emptyMap(),
     val customLocations: List<CustomLocation> = emptyList(),
     val hiddenLocationIds: Set<String> = emptySet(),
     val renamedLocations: Map<String, String> = emptyMap(),

@@ -991,6 +991,9 @@ class HackBuild(HoennGameBuild):
             if bid in nz:
                 rec["nzsav"] = nz[bid]
             rec["level_cap"] = max(v["max_level"] for v in variants)
+            picks = [(v["player_starter"], v.get("player")) for v in variants]
+            if len(set(picks)) < len(picks):  # several teams for one player: the game picks one
+                rec["alternate_teams"] = OrderedDict(rule="random", note=extra["alternate_note"])
             rec["variants"] = variants
             bosses.append(rec)
         self.bosses = bosses
@@ -1240,6 +1243,9 @@ def _e4():
     return {b[0]: b for b in C.bosses("emerald") if b[2] == "elite_four"}
 
 
+E4_DRAW = "The room's script draws one of two teams at random each challenge (`random 2`)."
+
+
 def _imperium_bosses(build):
     g = _gyms()
     E = "evil_team"
@@ -1280,9 +1286,9 @@ def _imperium_bosses(build):
         ("dawn_ever_grande", "Dawn (Ever Grande City)", "rival", None, "TRAINER_DAWN_EVERGRANDE", {}),
         ("wally_victory_road", "Wally (Victory Road)", "rival", None, "TRAINER_WALLY_VR_1", {}),
         # `random 2` picks one of two teams for each of the first three (EverGrandeCity_*Room/scripts.inc)
-        ("sidney", "Sidney", "elite_four", "ever_grande_city", [(None, None, "TRAINER_SIDNEY1"), (None, None, "TRAINER_SIDNEY2")], {}),
-        ("phoebe", "Phoebe", "elite_four", "ever_grande_city", [(None, None, "TRAINER_PHOEBE1"), (None, None, "TRAINER_PHOEBE2")], {}),
-        ("glacia", "Glacia", "elite_four", "ever_grande_city", [(None, None, "TRAINER_GLACIA1"), (None, None, "TRAINER_GLACIA2")], {}),
+        ("sidney", "Sidney", "elite_four", "ever_grande_city", [(None, None, "TRAINER_SIDNEY1"), (None, None, "TRAINER_SIDNEY2")], {"alternate_note": E4_DRAW}),
+        ("phoebe", "Phoebe", "elite_four", "ever_grande_city", [(None, None, "TRAINER_PHOEBE1"), (None, None, "TRAINER_PHOEBE2")], {"alternate_note": E4_DRAW}),
+        ("glacia", "Glacia", "elite_four", "ever_grande_city", [(None, None, "TRAINER_GLACIA1"), (None, None, "TRAINER_GLACIA2")], {"alternate_note": E4_DRAW}),
         ("cynthia", "Cynthia", "elite_four", "ever_grande_city", "TRAINER_CYNTHIA", {}),
         ("champion", "Champions Steven & Wallace", "champion", "ever_grande_city", "TRAINER_STEVEN_WITH_WALLACE+TRAINER_WALLACE_WITH_STEVEN", {}),
     ]

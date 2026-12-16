@@ -293,7 +293,7 @@ BOSSES = {
             "notes": "N has beaten Alder and is the Champion. His legendary is Zekrom in Black, Reshiram in White; yours is the other, caught just before at Lv50."}),
         ("ghetsis", "Ghetsis", "evil_team", "ns_castle", ["gh"], {"notes": "Right after N, with no chance to heal in between."}),
         ("cheren_victory_road", "Cheren (Victory Road)", "rival", "victory_road", ["c7"], {"optional": True, "postgame": True}),
-        ("cynthia", "Cynthia", "rival", "undella_town", ["cc"], {"optional": True, "postgame": True,
+        ("cynthia", "Cynthia", "mini_boss", "undella_town", ["cc"], {"optional": True, "postgame": True,
             "notes": "At her villa in Undella Town, in spring, summer and autumn; once a day."}),
         ("shauntal_rematch", "Shauntal (rematch)", "elite_four", "pokemon_league", ["e5"], {"postgame": True, "rematch": True}),
         ("grimsley_rematch", "Grimsley (rematch)", "elite_four", "pokemon_league", ["e6"], {"postgame": True, "rematch": True}),

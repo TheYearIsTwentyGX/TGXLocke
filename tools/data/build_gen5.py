@@ -54,7 +54,7 @@ METHOD_NOTES = {
     "rippling_water": "Rippling water: a phenomenon on water; surf into it.",
     "fishing_bubbles": "Fishing in rippling water: cast the Super Rod into a phenomenon spot.",
 }
-CLASS_NAME = {"gym_leader": "Leader", "elite_four": "Elite Four", "champion": "Champion", "rival": "Pokémon Trainer", "evil_team": "Team Plasma"}
+CLASS_NAME = {"gym_leader": "Leader", "elite_four": "Elite Four", "champion": "Champion", "rival": "Pokémon Trainer", "mini_boss": "Pokémon Trainer", "evil_team": "Team Plasma"}
 # Bosses whose timeline slot follows a place other than their own (curated order, gen5_curated).
 AFTER = {
     "black_white": {"striaton_trio": "dreamyard", "clay": "cold_storage", "cheren_victory_road": "route_11",

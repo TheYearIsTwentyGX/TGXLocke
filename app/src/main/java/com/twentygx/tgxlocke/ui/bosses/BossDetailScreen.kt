@@ -50,6 +50,7 @@ import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.TeamAnalysis
 import com.twentygx.tgxlocke.domain.logic.Verdict
 import com.twentygx.tgxlocke.domain.model.Boss
+import com.twentygx.tgxlocke.domain.model.BossVariant
 import com.twentygx.tgxlocke.ui.RunState
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.calc.CalcStart
@@ -86,6 +87,8 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
     val c = Locke.colors
     val run = s.run
     val team = boss.teamFor(run)
+    val teams = boss.teamsFor(run)
+    val picked = boss.pickedTeam(run)
     val victory = run.victories[boss.id]
     val rules = run.ruleset
     var scope by rememberSaveable { mutableStateOf(PrepScope.entries[initialScope]) }
@@ -105,13 +108,19 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
                 Text("${boss.levelCap(run)}", style = MaterialTheme.typography.displayLarge, color = if (c.isDark) c.gold else c.goldInk)
                 Column(Modifier.padding(start = 14.dp, bottom = 10.dp)) {
                     Text("Level cap", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
-                    Text("Highest level in the party", style = MaterialTheme.typography.titleSmall)
+                    val capNote = when {
+                        boss.enforcedLevelCap != null -> "Set by the game"
+                        teams.size < 2 -> "Highest level in the party"
+                        picked != null && boss.alternates?.rule?.knownInAdvance == true -> "Highest level in ${boss.teamLabel(teams, picked).lowercase()}"
+                        else -> "Highest level of the ${teams.size} teams"
+                    }
+                    Text(capNote, style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
         if (boss.notes.isNotEmpty()) item { DataNotes(boss.notes, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
         val starterName = run.starter?.let(s.data::species)?.name
-        if (boss.variants.size > 1 && starterName != null) {
+        if (boss.variants.map { Triple(it.playerStarter, it.player, it.rivalPath) }.distinct().size > 1 && starterName != null) {
             item {
                 Text(
                     "The team they bring against a $starterName start. Change your starter in Run settings.",
@@ -119,6 +128,11 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
                     color = c.inkMuted,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
+            }
+        }
+        if (teams.size > 1) {
+            item {
+                TeamPicker(boss, teams, picked ?: 0, onPick = { i -> vm.edit { r, now -> RunEdits.pickTeam(r, boss, i, now) } })
             }
         }
         if (reminders.isNotEmpty()) {
@@ -181,6 +195,29 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
     }
 
     calc?.let { DamageCalcSheet(s, boss, it, onDismiss = { calc = null }) }
+}
+
+/** Which of a boss's alternate teams to prepare for: "Team 1 of 4", a switcher, and how the game picks one. */
+@Composable
+private fun TeamPicker(boss: Boss, teams: List<BossVariant>, selected: Int, onPick: (Int) -> Unit) {
+    val c = Locke.colors
+    val rule = boss.alternates
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(LockeShapes.slot).background(c.surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("${boss.teamLabel(teams, selected)} of ${teams.size}", style = MaterialTheme.typography.titleMedium, color = c.leaf, modifier = Modifier.weight(1f))
+            Text("${teams[selected].party.maxOf { it.level }}", style = MaterialTheme.typography.displaySmall)
+            Text("  top level", style = MaterialTheme.typography.labelMedium, color = c.inkMuted, modifier = Modifier.padding(bottom = 6.dp))
+        }
+        PillSegments(teams.indices.toList(), selected, { boss.teamLabel(teams, it) }, onPick, Modifier.fillMaxWidth())
+        Text(
+            (rule?.describe(teams.size) ?: "This boss has ${teams.size} teams.") + " Pick the one you want to prepare for.",
+            style = MaterialTheme.typography.bodySmall,
+            color = c.inkMuted,
+        )
+    }
 }
 
 @Composable
