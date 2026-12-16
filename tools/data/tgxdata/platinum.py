@@ -13,7 +13,11 @@ import json
 import sys
 from pathlib import Path
 
-from .remote import PinnedRepo
+try:
+    from .remote import PinnedRepo
+except ImportError:  # run as a script (python3 -I tools/data/tgxdata/platinum.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from tgxdata.remote import PinnedRepo
 
 LOCK = Path(__file__).resolve().parent.parent / "sources.lock.json"
 

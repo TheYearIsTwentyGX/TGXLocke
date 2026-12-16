@@ -81,6 +81,15 @@ python3 -I tools/data/tgxdata/unbound.py    # once; needs network. Source files,
 python3 -I tools/data/build_unbound.py      # offline; cross-checks, then rewrites data/games/unbound, unbound_difficult and unbound_insane only
 ```
 
+**Is `data/` what the builders write?** One command rebuilds everything into a temp directory, in the order above, and diffs it against `data/`:
+
+```sh
+python3 -I tools/data/check.py            # offline; exits 0 when byte-identical, 1 when files differ, 2 when a builder fails
+python3 -I tools/data/check.py --fetch    # fetch every pinned source into .cache first (network; resumable; a few thousand files)
+```
+
+It runs `build.py` (the Gen 1–3 bases, the Emerald hacks and Run & Bun, which `build.py` builds too), then `build_platinum.py`, `build_gen1.py`, `build_hgss.py`, `build_gen5.py`, `build_renegade.py`, `build_radred.py` and `build_unbound.py`, each from an empty `data/` (only `data/registry.json`, which is hand-maintained, is copied in). The repo is never written to. Run it after changing any builder, curated table or `data/` file; a hand edit of generated data is a diff here, and the fix is to change the builder. Allow several minutes.
+
 `build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
 
 To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.lock.json`, then run fetch, build and validate, and review the diff in `data/`.
