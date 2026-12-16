@@ -11,9 +11,9 @@ import com.twentygx.tgxlocke.domain.model.Run
 
 /** Run history across attempts: archiving a wipe, and starting the next attempt. */
 object AttemptHistory {
-    /** The boss the run has most recently beaten in this attempt, by progression order. */
+    /** The boss the run has most recently beaten in this attempt, by the run's order. */
     private fun lastBoss(run: Run, data: GameData): String? =
-        data.bosses.lastOrNull { it.id in run.victories }?.id
+        StoryOrder.bosses(run, data).lastOrNull { it.id in run.victories }?.id
 
     private fun archived(e: Encounter) = ArchivedMon(e.speciesId.orEmpty(), e.nickname, e.level ?: e.metLevel)
 

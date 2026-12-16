@@ -110,6 +110,12 @@ data class Run(
     val journal: List<JournalEntry> = emptyList(),
     /** Finished attempts, oldest first. The running attempt is [attempts]. */
     val attemptHistory: List<AttemptRecord> = emptyList(),
+    /**
+     * The player's own order for the route line, in games whose story is free ([Game.freeOrder]):
+     * route entry ids, a location's id or `boss:<id>`. Empty: the game's recommended order.
+     * `StoryOrder` reads it; ids it lacks keep their recommended place.
+     */
+    val storyOrder: List<String> = emptyList(),
 ) {
     fun encounter(key: String): Encounter? = encounters[key]
 

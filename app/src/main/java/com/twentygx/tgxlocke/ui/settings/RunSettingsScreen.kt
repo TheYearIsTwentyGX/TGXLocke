@@ -30,10 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.twentygx.tgxlocke.domain.logic.Edit
 import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.RouteBuilder
 import com.twentygx.tgxlocke.domain.logic.RunCodec
 import com.twentygx.tgxlocke.domain.logic.RunEdits
+import com.twentygx.tgxlocke.domain.logic.StoryOrder
 import com.twentygx.tgxlocke.domain.logic.WildTables
 import com.twentygx.tgxlocke.domain.model.SubAreaMode
 import com.twentygx.tgxlocke.ui.RunViewModel
@@ -181,6 +183,24 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             offerSosAndIslandScan = WildTables.hasOptInMethods(s.data),
             offerHideaways = WildTables.hasHideaways(s.data),
         )
+
+        if (s.data.game.freeOrder) {
+            GroupHeading("Story order")
+            if (StoryOrder.isCustom(run)) {
+                ActionRow(
+                    title = "Back to the recommended order",
+                    detail = "Places and bosses go back to the order most players take. What you logged stays.",
+                    onClick = { vm.edit { r, now -> Edit.Ok(StoryOrder.reset(r, now)) } },
+                )
+            } else {
+                Text(
+                    "You're on the recommended order. Move places and bosses from their menu on the route (long-press), or with Reorder on the Bosses tab.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.inkMuted,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
 
         if (run.hiddenLocationIds.isNotEmpty()) {
             GroupHeading("Hidden places")

@@ -81,7 +81,8 @@ sealed interface RouteEntry {
 
 /**
  * Turns static game data plus a run's rules and edits into the run's route line: the
- * game's timeline (locations and bosses interleaved by `order`), each location split
+ * game's timeline (locations and bosses in [StoryOrder]: the data's `order`, or the run's own
+ * in a game whose story is free), each location split
  * into encounter slots, custom places spliced in, hidden ones dropped.
  */
 object RouteBuilder {
@@ -119,17 +120,14 @@ object RouteBuilder {
         return result
     }
 
-    private const val BOSS_PREFIX = "boss:"
+    private const val BOSS_PREFIX = StoryOrder.BOSS_PREFIX
 
     /**
      * The timeline as ids (locations bare, bosses as `boss:<id>`), with the run's custom
      * places spliced in after their anchors. A custom place whose anchor is gone goes last.
      */
     internal fun orderedIds(run: Run, data: GameData): List<String> {
-        val timeline = (data.locations.map { Triple(it.order, 0, it.id) } + data.bosses.map { Triple(it.order, 1, BOSS_PREFIX + it.id) })
-            .sortedWith(compareBy({ it.first }, { it.second }))
-            .map { it.third }
-        val ids = timeline.toMutableList()
+        val ids = StoryOrder.ids(run, data).toMutableList()
         val pending = run.customLocations.toMutableList()
         var progress = true
         while (pending.isNotEmpty() && progress) {

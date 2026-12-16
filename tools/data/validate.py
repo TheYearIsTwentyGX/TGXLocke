@@ -61,6 +61,36 @@ def load(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
 
+def story_order_ok(g, locs, bosses):
+    """A free-order game's recommended order (the app's StoryOrder) must meet its own gates:
+    nothing comes before a boss its gate names (boss:, badge:, badges:n, a field move's gates)."""
+    by_loc = {l["id"]: l for l in locs}
+    badge_boss = {b["id"]: b["boss"] for b in g["badges"]}
+    fms = g["field_moves"]
+
+    def met(t, beaten, depth=0):
+        kind, _, val = t.partition(":")
+        if kind == "boss":
+            return val in beaten
+        if kind == "badge":
+            return badge_boss.get(val) in beaten
+        if kind == "badges":
+            return sum(1 for b in badge_boss.values() if b in beaten) >= int(val)
+        if kind == "field_move" and depth < 5:
+            return all(met(r, beaten, depth + 1) for r in fms.get(val, {}).get("requires", []))
+        return True
+
+    entries = sorted([(l["order"], 0, l["id"], l["requires"]) for l in locs] +
+                     [(b["order"], 1, b["id"], b.get("requires", []) + by_loc[b["location"]]["requires"])
+                      for b in bosses if b.get("before_gym") is None])
+    beaten = set()
+    for _, is_boss, eid, reqs in entries:
+        for t in reqs:
+            check(met(t, beaten), f"story order: {eid} comes before what {t!r} needs")
+        if is_boss:
+            beaten.add(eid)
+
+
 def validate_game(game, resolver=None):
     """One game as the app loads it: a ROM hack is resolved over its base through tgxdata/overlay.py."""
     R = resolver or Resolver(DATA)
@@ -108,7 +138,8 @@ def validate_game(game, resolver=None):
             kind, _, val = t.partition(":")
             ok = (kind == "badge" and val in badges) or (kind == "item" and val in items) or \
                  (kind == "field_move" and val in field_moves) or (kind == "flag" and val in flags) or \
-                 (kind == "boss" and val in boss_ids)
+                 (kind == "boss" and val in boss_ids) or \
+                 (kind == "badges" and val.isdigit() and 0 < int(val) <= len(badges))  # any n badges (Scarlet and Violet)
             check(ok, f"{ctx}: bad requirement token {t!r}")
 
     def sp(x, ctx):
@@ -273,8 +304,13 @@ def validate_game(game, resolver=None):
         check((len(set(picks)) < len(picks)) == (alt is not None), f"{ctx}: alternate_teams iff variants repeat a player")
         if alt is not None:
             check(alt.get("rule") in ("random", "day_of_week", "player_choice", "other"), f"{ctx}: alternate_teams rule {alt.get('rule')}")
-        check(b["kind"] in ("gym_leader", "rival", "evil_team", "elite_four", "champion", "mini_boss"), f"{ctx}: kind {b['kind']}")
+        check(b["kind"] in ("gym_leader", "rival", "evil_team", "elite_four", "champion", "mini_boss", "titan"), f"{ctx}: kind {b['kind']}")
+        req_ok(b.get("requires", []), ctx)
+        if b.get("before_gym") is not None:  # placed before the player's n-th gym: only where the story is free
+            check(g.get("free_order") is True and 1 <= b["before_gym"] <= len(badges), f"{ctx}: before_gym {b['before_gym']}")
         check(b.get("enforced_level_cap") is None or b["enforced_level_cap"] >= 1, f"{ctx}: enforced level cap")
+    if g.get("free_order"):
+        story_order_ok(g, locs, bosses)
     for t in tutors:
         ctx = f"tutor {t['move']}"
         mv(t["move"], ctx)
