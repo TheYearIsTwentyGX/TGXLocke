@@ -14,6 +14,7 @@ it runs them from an empty data/ in the order each one needs the last:
     build.py          Gen 1-3 bases (FireRed, LeafGreen, Ruby, Sapphire, Emerald, Gold, Silver, Crystal), the Emerald
                       hacks and Run & Bun (it builds those too, so build_hacks.py and build_runbun.py are not repeated)
     build_platinum.py Platinum
+    build_dp.py       Diamond, Pearl (derived from the built Platinum data, so it runs right after it)
     build_gen1.py     Red, Blue, Yellow
     build_hgss.py     HeartGold, SoulSilver
     build_gen5.py     Black, White, Black 2, White 2 and the Challenge Mode overlays
@@ -45,9 +46,9 @@ REPO = HERE.parent.parent
 # Fetchers first (network), each run like its docstring says.
 FETCHERS = ["fetch.py", "tgxdata/platinum.py", "tgxdata/hgss.py", "tgxdata/gen5.py", "tgxdata/renegade.py",
             "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py", "tgxdata/kaizo.py", "tgxdata/redux.py", "tgxdata/gen6.py",
-            "tgxdata/gen7.py"]
+            "tgxdata/gen7.py", "tgxdata/dp.py"]
 # Builders, in dependency order.
-BUILDERS = ["build.py", "build_platinum.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py", "build_gen7.py",
+BUILDERS = ["build.py", "build_platinum.py", "build_dp.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py", "build_gen6.py", "build_gen7.py",
             "build_renegade.py", "build_radred.py", "build_unbound.py", "build_kaizo.py"]
 # Committed files no builder writes.
 HAND_MAINTAINED = {"registry.json"}

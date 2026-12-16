@@ -156,6 +156,34 @@ python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/plati
 - The daily pools are spread evenly over the day's two slots, so their rates are rounded whole numbers; they are marked `approximate`.
 - The Underground isn't modelled.
 
+## Diamond and Pearl
+
+`data/games/diamond`, `data/games/pearl` and `data/shared/diamond_pearl`. pret/pokediamond keeps its data in binary archives, so there is no source tree to read. `tools/data/build_dp.py` derives from the *built* Platinum data (species, abilities, natures, types, Smogon sets, the item catalogue, sprites and the map's areas are copied, so run it after `build_platinum.py`) and reads what differs from pinned public sources, listed in `sources.lock.json` under `diamond_pearl`.
+
+```sh
+python3 -I tools/data/tgxdata/dp.py         # once: PokeAPI files and Bulbapedia pages, cached
+python3 -I tools/data/build_dp.py           # offline; rewrites data/games/{diamond,pearl} and data/shared/diamond_pearl
+```
+
+- **Mechanics:** the `diamond_pearl` version group (the same Gen 4 rules as Platinum). `shared/diamond_pearl` holds Platinum's moves with the 20 that differ in D/P (from PokeAPI's `past_values`: Dig 60, Fly 70, Hypnosis 60%, Absorb 20 PP, Leaf Blade 70…). The machines are identical to Platinum's.
+- **Badge order:** Coal, Forest, Cobble, Fen, **Relic** (Fantina), Mine, Icicle, Beacon. Platinum puts Fantina third. Caps: 14, 22, 30, 30, 36, 39, 42, 49; Elite Four 57, 59, 61, 63; Cynthia 66 (her D/P team has Spiritomb, Roserade, Gastrodon, Lucario, Milotic, Garchomp, no Togekiss).
+- **Wild tables:** PokeAPI gives one record per slot with one condition each (time of day, swarm, Poké Radar, a GBA cartridge in slot 2). `tgxdata/dp_encounters.py` sums the records compatible with each state into the same table shapes Platinum uses. A `swarm`, `radar` or `dual_slot:<game>` variant is written only where it adds a species. PokeAPI has no slot numbers, so the Platinum `slots[]` are not written. The Great Marsh and Trophy Garden daily pools are equal-share `approximate` tables. Honey trees come from Bulbapedia's Honey tree page and Feebas from the `feebas_tiles` variant.
+- **Cross-check:** every build compares each place's species per method (swarm and radar apart) between PokeAPI and Bulbapedia's catch tables (`tgxdata/dp_xcheck.py`: 594 sets compared, 0 unexplained; the 36 explained are honey trees and Feebas). It fails the build on an unexplained difference.
+- **Places:** Platinum's locations and areas reused where the place exists in D/P (Lake Verity has before and after areas; the Lost Tower has its floors), the Platinum-only places dropped (the Regis' ruins, the Distortion World, the Battle Frontier), the Resort Area kept for its water tables (Golduck, Goldeen, Seaking, Gyarados), the postgame routes 224–230 and the Sendoff Spring, Snowpoint Temple and Stark Mountain kept, and the event islands (Newmoon, Flower Paradise, Hall of Origin) behind `flag:event`.
+- **Bosses:** 26 bosses, 36 team variants. nuzlocke.app's league list (`leagues/dp.txt`) gives the order and the teams; each is matched to Bulbapedia's D/P `{{Party}}` for moves, ability and held item (36 of 36 matched). Where the two disagree on a level, Bulbapedia is followed and the difference is in `NZ_LEVEL_FIX`. Barry has three teams at each of his five battles, keyed by the player's starter. Mars and Jupiter at Spear Pillar are one double battle. Cyrus fights twice. Boss IVs and natures are not published for D/P, so they are null.
+- **Specials:** the starter (Lake Verity, Lv5), the roamers (Mesprit and Cresselia), the four in-game trades, Eevee, the Happiny and Riolu eggs, the fossils, and the statics (Spiritomb, Drifloon, Rotom, Uxie, Azelf, Heatran, Regigigas, and Dialga in Diamond or Palkia in Pearl). Darkrai, Shaymin and Arceus are event-only. There is no Porygon, Togepi egg or Giratina gift, and the Regis' ruins are Platinum's. Togepi is wild on Route 230's Poké Radar (Lv18 and 23).
+- **Tutors:** Draco Meteor (Route 210) and the starters' ultimate moves (Route 228). There are no shard tutors.
+- **Import:** nuzlocke.app's keys are `d` and `p`.
+- **Checks:** `tgxdata/dp_checks.py` (28 spot checks in validate.py), the pokemondb `/moves/4` learnset cross-check (54 of 54 identical in both games), and `DiamondPearlTest`.
+
+### Known gaps
+
+- **Super Rod:** Bulbapedia lists one spot for Diamond, Pearl and Platinum together (the Fisherman near Route 225's gate, after the champion). It is not independently checked for D/P.
+- Marts are not placed in the item list, and the Underground's goods are not modelled.
+- Platinum's item catalogue (445 entries) is reused for names and descriptions; items only Platinum adds stay in it, though nothing places them.
+- Only the bosses' trainers are listed: Platinum's other trainers come from the decompilation's scripts, which D/P has no equivalent of.
+- The daily pools are approximate; there are no slot numbers.
+
 ## HeartGold and SoulSilver
 
 `data/games/heartgold`, `data/games/soulsilver` and `data/shared/heartgold_soulsilver` come from pret/pokeheartgold, read file by file at the commit pinned in `sources.lock.json` (JSON where the decomp has it, plus NARCs for moves, learnsets, egg moves and NPC trades, and the map scripts and events).

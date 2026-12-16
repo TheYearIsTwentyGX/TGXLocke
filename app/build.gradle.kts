@@ -48,6 +48,8 @@ android {
             // Robolectric needs merged resources (fonts, themes) for the screenshot test.
             isIncludeAndroidResources = true
             all { test ->
+                // The suite loads every game's data into one JVM; the default 512 MB heap runs out with a few dozen games.
+                test.maxHeapSize = "2g"
                 // ./gradlew :app:testDebugUnitTest -Pscreenshots writes PNGs to app/build/screenshots.
                 test.systemProperty("tgx.screenshots", if (project.hasProperty("screenshots")) "on" else "")
                 test.systemProperty("tgx.screenshotDir", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
