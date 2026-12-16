@@ -76,5 +76,25 @@
     "dir": "pokeemerald-93e96730fb3c771f7f08f9623ae36f0643c52d3d",
     "license": null,
     "note": "Inclement Emerald (BuffelSaft) v1.13 plus a README-only commit. Built on pokeemerald and an early RHH battle engine. No licence: facts extraction with credit."
+  },
+  "pokered": {
+    "url": "https://github.com/pret/pokered",
+    "commit": "1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7",
+    "tarball": "https://codeload.github.com/pret/pokered/tar.gz/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7",
+    "sha256": "6f1333e842786d4ed71a8c8adb4938b08dd1dc419eb92df30984bdd931e15cbe"
+  },
+  "pokeyellow": {
+    "url": "https://github.com/pret/pokeyellow",
+    "commit": "b452f2ab07185075140061c5084ab866d5e4a794",
+    "tarball": "https://codeload.github.com/pret/pokeyellow/tar.gz/b452f2ab07185075140061c5084ab866d5e4a794",
+    "sha256": "834b3530d9295e0e8e821af4203b16a22ce7c87a6e1e6d3e1ef8692de19fa1c9"
+  },
+  "smogon_sets_gen1": {
+    "url": "https://github.com/pkmn/smogon",
+    "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+    "path": "data/sets/gen1.json",
+    "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen1.json",
+    "sha256": "cf23b8c7bc70f6db5620a7c60c8cec25a7f6120553ab8297cc096dcb71aafcb1",
+    "license": "MIT"
   }
 }
