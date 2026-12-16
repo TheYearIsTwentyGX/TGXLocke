@@ -308,6 +308,10 @@ data class WildEncounter(
     val requires: List<Requirement> = emptyList(),
     /** The table's conditions (`time:night`, `swarm`); empty for the default table. */
     val conditions: List<String> = emptyList(),
+    /** The method's own note ("The Old Rod hooks a Lv5 Magikarp everywhere"); null when it has none. */
+    val notes: String? = null,
+    /** The table is approximated or unverified in the data. */
+    val approximate: Boolean = false,
 ) {
     /** The table this entry belongs to: its rate is a share of that table. */
     val table: EncounterTable get() = EncounterTable(method, conditions)
@@ -331,6 +335,8 @@ data class Area(
     val name: String,
     val wild: List<WildEncounter> = emptyList(),
     val requires: List<Requirement> = emptyList(),
+    /** Notes that apply to the area's tables as a whole (Safari Zone rules). */
+    val notes: List<String> = emptyList(),
 )
 
 enum class LocationKind { TOWN, CITY, ROUTE, SEA, CAVE, FOREST, BUILDING, SAFARI, EVENT, OTHER }
@@ -467,6 +473,8 @@ data class Boss(
     val enforcedLevelCap: Int? = null,
     /** Its id in a nuzlocke.app save, where the data gives one (Hoenn: `r1`, `mt1`, `c1`). */
     val nzsav: String? = null,
+    /** What the data says about the fight itself (a multi battle, who fights beside you), boss and trainer notes together. */
+    val notes: List<String> = emptyList(),
 ) {
     /**
      * The party this run faces: the variant for its starter and, where the game has player
@@ -522,6 +530,7 @@ data class ItemLocation(
     val price: Int? = null,
     /** For [ItemMethod.PICKUP]: the item's share of Pickup finds, in percent. */
     val chancePercent: Double? = null,
+    val notes: String? = null,
 )
 
 /** An item in the catalogue: the contract's items.json. */

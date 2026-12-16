@@ -42,6 +42,9 @@ import com.twentygx.tgxlocke.domain.model.ItemMethod
 import com.twentygx.tgxlocke.domain.model.Location
 import com.twentygx.tgxlocke.ui.RunState
 import com.twentygx.tgxlocke.ui.RunViewModel
+import com.twentygx.tgxlocke.ui.components.ApproximateMark
+import com.twentygx.tgxlocke.ui.components.DataNote
+import com.twentygx.tgxlocke.ui.components.DataNotes
 import com.twentygx.tgxlocke.ui.components.CapCapsule
 import com.twentygx.tgxlocke.ui.components.CapsuleEmphasis
 import com.twentygx.tgxlocke.ui.components.DexToken
@@ -141,6 +144,7 @@ fun LocationContent(
                                     sp.requires.forEach { GateChip(gateText(data, it), gateState(it, missing)) }
                                 }
                             }
+                            sp.notes?.let { DataNote(it, Modifier.padding(top = 4.dp)) }
                             Text(treatment.sentence, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium, color = c.leaf)
                         }
                     }
@@ -236,6 +240,7 @@ private fun AreaBlock(state: RunState, location: Location, area: AreaTable, show
     val c = Locke.colors
     Column(Modifier.padding(top = 8.dp)) {
         if (showName) Text(area.area.name, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.titleMedium)
+        DataNotes(area.area.notes, Modifier.padding(horizontal = 20.dp, vertical = 2.dp))
         area.methods.forEach { table -> MethodBlock(state, table) }
     }
 }
@@ -252,7 +257,9 @@ private fun MethodBlock(state: RunState, table: MethodTable) {
                 Text(table.method.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = if (table.locked) c.inkMuted else c.ink)
                 // Which of the method's tables this is: the time of day, a swarm, the Poké Radar.
                 table.conditionLabel(data.game::nameOf)?.let { Text(it, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge, color = c.inkMuted) }
+                if (table.approximate) ApproximateMark(Modifier.padding(start = 8.dp))
             }
+            DataNotes(table.notes, Modifier.padding(top = 2.dp))
             if (table.requires.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     table.requires.forEach { GateChip(gateText(data, it), gateState(it, table.missing)) }
@@ -316,6 +323,7 @@ internal fun ItemRow(data: GameData, place: ItemLocation, got: Boolean, onSetObt
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(if (move != null) "$name, $move" else name + (place.quantity?.takeIf { it > 1 }?.let { " x$it" } ?: ""), style = MaterialTheme.typography.titleSmall)
             Text(sourceText(data, place), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+            place.notes?.let { DataNote(it) }
         }
         if (isMachine || item?.keyItem == true) GotMark(got, "$name, got it", { onSetObtained(ItemReference.token(place.itemId), it) })
     }

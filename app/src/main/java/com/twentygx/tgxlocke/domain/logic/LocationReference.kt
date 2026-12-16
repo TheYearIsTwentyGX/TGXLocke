@@ -42,6 +42,10 @@ data class MethodTable(
     val rows: List<WildRow>,
     /** The table's conditions (`time:night`, `swarm`); empty for the default table. */
     val conditions: List<String> = emptyList(),
+    /** The data's notes on this method; one a sibling table already carries is left off. */
+    val notes: List<String> = emptyList(),
+    /** The data marks the table as approximated or unverified. */
+    val approximate: Boolean = false,
 ) {
     val locked: Boolean get() = missing.isNotEmpty()
     val table: EncounterTable get() = EncounterTable(method, conditions)
@@ -107,9 +111,15 @@ object LocationReference {
                         oddsNow = if (dupe || liveTotal == 0) null else Math.round(rate * 100f / liveTotal),
                     )
                 }.sortedByDescending { it.rate }
-                MethodTable(table.method, gates, missing, rows, table.conditions)
+                MethodTable(
+                    table.method, gates, missing, rows, table.conditions,
+                    notes = list.mapNotNull { it.notes }.distinct(),
+                    approximate = list.any { it.approximate },
+                )
             }.sortedBy { it.method.sortOrder } // stable: a method's tables keep the data's order (morning, day, night, swarm…)
-            AreaTable(area, methods)
+            // A note shared by several tables of an area (Safari Zone rules) is said once, under the first.
+            val seen = mutableSetOf<String>()
+            AreaTable(area, methods.map { m -> m.copy(notes = m.notes.filter { seen.add(it) }) })
         }
     }
 
