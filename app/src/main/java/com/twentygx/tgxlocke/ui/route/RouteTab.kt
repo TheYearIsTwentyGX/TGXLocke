@@ -58,6 +58,7 @@ import com.twentygx.tgxlocke.domain.logic.RouteEntry
 import com.twentygx.tgxlocke.domain.logic.RouteFilter
 import com.twentygx.tgxlocke.domain.logic.RouteFilters
 import com.twentygx.tgxlocke.domain.logic.RunEdits
+import com.twentygx.tgxlocke.domain.logic.StoryOrder
 import com.twentygx.tgxlocke.domain.model.BossGroup
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.ui.RunActions
@@ -109,6 +110,9 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
         }
     }
     val routeIndex = state.route.withIndex().associate { (i, e) -> e.id to i }
+    // In a game whose story is free, places and bosses move up and down the line from their menus.
+    val visibleKeys = entries.map(StoryOrder::keyOf)
+    fun step(key: String, up: Boolean) = vm.edit { r, now -> StoryOrder.step(r, state.data, visibleKeys, key, up, now) }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -187,21 +191,34 @@ fun RouteTab(state: RunState, vm: RunViewModel, padding: PaddingValues, actions:
                         }
                         DropdownMenuItem(text = { Text("Rename") }, onClick = { menuFor = null; renaming = entry })
                         DropdownMenuItem(text = { Text("Add a place after this") }, onClick = { menuFor = null; inserting = entry })
+                        StoryOrder.keyOf(entry)?.takeIf { StoryOrder.canMove(state.data, it) }?.let { key ->
+                            DropdownMenuItem(text = { Text("Move up") }, onClick = { menuFor = null; step(key, up = true) })
+                            DropdownMenuItem(text = { Text("Move down") }, onClick = { menuFor = null; step(key, up = false) })
+                        }
                         DropdownMenuItem(
                             text = { Text(if (entry.isCustom) "Delete place" else "Hide place") },
                             onClick = { menuFor = null; hiding = entry },
                         )
                     }
                 }
-                is RouteEntry.BossStop -> BossStopRow(
-                    entry = entry,
-                    state = state,
-                    lineTop = !isFirst,
-                    lineBottom = !isLast,
-                    travelledAbove = travelledAbove,
-                    travelledBelow = travelledBelow,
-                    onOpen = { actions.openBoss(entry.boss.id) },
-                )
+                is RouteEntry.BossStop -> Box {
+                    val key = StoryOrder.keyOf(entry)!!
+                    val movable = StoryOrder.canMove(state.data, key)
+                    BossStopRow(
+                        entry = entry,
+                        state = state,
+                        lineTop = !isFirst,
+                        lineBottom = !isLast,
+                        travelledAbove = travelledAbove,
+                        travelledBelow = travelledBelow,
+                        onOpen = { actions.openBoss(entry.boss.id) },
+                        onMenu = if (movable) ({ menuFor = entry.id }) else null,
+                    )
+                    DropdownMenu(expanded = menuFor == entry.id, onDismissRequest = { menuFor = null }) {
+                        DropdownMenuItem(text = { Text("Move up") }, onClick = { menuFor = null; step(key, up = true) })
+                        DropdownMenuItem(text = { Text("Move down") }, onClick = { menuFor = null; step(key, up = false) })
+                    }
+                }
             }
         }
     }
@@ -396,6 +413,7 @@ private fun SlotRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BossStopRow(
     entry: RouteEntry.BossStop,
@@ -405,6 +423,8 @@ private fun BossStopRow(
     travelledAbove: Boolean,
     travelledBelow: Boolean,
     onOpen: () -> Unit,
+    /** Long-press: the boss's menu (moving it, in a game whose story is free); null for none. */
+    onMenu: (() -> Unit)? = null,
 ) {
     val c = Locke.colors
     val boss = entry.boss
@@ -415,7 +435,7 @@ private fun BossStopRow(
             .fillMaxWidth()
             .background(c.surface)
             .routeLine(c.line, c.leaf, LineX, lineTop, lineBottom, travelledAbove, travelledBelow)
-            .clickable(onClickLabel = "Open boss", onClick = onOpen)
+            .combinedClickable(onClickLabel = "Open boss", onClick = onOpen, onLongClickLabel = onMenu?.let { "Move" }, onLongClick = onMenu)
             .heightIn(min = 64.dp)
             .padding(end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

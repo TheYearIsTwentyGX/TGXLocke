@@ -115,7 +115,7 @@ fun RunHomeScreen(
         when (tab) {
             RunTab.ROUTE -> RouteTab(s, vm, padding, actions)
             RunTab.PARTY -> PartyTab(s, vm, padding, actions)
-            RunTab.BOSSES -> BossesTab(s, padding, actions)
+            RunTab.BOSSES -> BossesTab(s, padding, actions, onEdit = { block -> vm.edit(block = block) })
             RunTab.DEX -> DexTab(s, vm, padding)
         }
     }

@@ -51,7 +51,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
     val encounter = state.run.encounter(slotKey) ?: return
     val species = encounter.speciesId?.let(state.data::species) ?: return
     val name = encounter.nickname.ifBlank { species.name }
-    val nextBoss = state.nextCap?.boss ?: LevelCaps.progression(state.data).firstOrNull { it.id !in state.run.victories }
+    val nextBoss = state.nextCap?.boss ?: LevelCaps.progression(state.run, state.data).firstOrNull { it.id !in state.run.victories }
 
     var cause by rememberSaveable { mutableStateOf(DeathCause.WILD) }
     var bossId by rememberSaveable { mutableStateOf(nextBoss?.id) }
@@ -107,7 +107,7 @@ fun DeathSheet(state: RunState, vm: RunViewModel, slotKey: String, onDismiss: ()
             PillSegments(DeathCause.entries, cause, { it.label }, { cause = it }, Modifier.fillMaxWidth())
             if (cause == DeathCause.BOSS) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LevelCaps.progression(state.data).forEach { b ->
+                    LevelCaps.progression(state.run, state.data).forEach { b ->
                         FilterPill(b.name, bossId == b.id, onClick = { bossId = b.id })
                     }
                 }

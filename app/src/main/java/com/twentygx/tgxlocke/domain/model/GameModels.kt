@@ -62,6 +62,11 @@ data class Game(
     val gameNames: Map<String, String> = emptyMap(),
     /** Advice for choosing rules in this game (the Exp. Share that can't be turned off): shown, never enforced. */
     val ruleHints: List<String> = emptyList(),
+    /**
+     * The story can be played in any order (Scarlet and Violet's three storylines): a run may
+     * reorder its route line ([Run.storyOrder]), within what the gates allow. See `StoryOrder`.
+     */
+    val freeOrder: Boolean = false,
 ) {
     val isPreview: Boolean get() = status == GameStatus.PREVIEW
     /** A ROM hack, or a variant of one; a mode of the original game ([HackInfo.mode]) is listed with its generation instead. */
@@ -322,6 +327,8 @@ value class Requirement(val token: String) {
         fun badge(id: String) = Requirement("badge:$id")
         fun fieldMove(id: String) = Requirement("field_move:$id")
         fun flag(id: String) = Requirement("flag:$id")
+        fun boss(id: String) = Requirement("boss:$id")
+        fun badges(count: Int) = Requirement("badges:$count")
     }
 }
 
@@ -437,6 +444,8 @@ enum class BossGroup(val id: String, val label: String, val single: String) {
     CHAMPION("champion", "Champion", "Champion"),
     /** Notable optional or mid-game fights that are not a rival, gym leader or evil team (Run & Bun's Chelle, Eusine, Elder Li). */
     MINI_BOSS("mini_boss", "Mini-bosses", "Mini-boss"),
+    /** Scarlet and Violet's Titans: a storyline of its own, which sets the cap under "Every boss". */
+    TITAN("titan", "Titans", "Titan"),
     ;
 
     /** [label] in [game]: the evil team goes by the game's name for it ("Team Galactic"). */
@@ -541,6 +550,13 @@ data class Boss(
     val notes: List<String> = emptyList(),
     /** Set when [variants] holds several teams for the same player: how the game picks one. */
     val alternates: AlternateTeams? = null,
+    /** The fight's own gate, beyond its place's: the bosses or badges it waits for (Clavell after Team Star's five leaders). */
+    val requires: List<Requirement> = emptyList(),
+    /**
+     * Fought on the way to the player's n-th gym, whichever gym that is (Nemona at the 3rd, 5th
+     * and 7th): `StoryOrder` places it just before that gym, and the player can't move it.
+     */
+    val beforeGym: Int? = null,
 ) {
     /**
      * Every team that can face this player, in data order: the variants that share the selector

@@ -64,6 +64,7 @@ Wherever something can be gated, a `requires` array lists tokens that must **all
 | `item:<item id>` | Has that item, usually a key item or HM: `item:old_rod`, `item:silph_scope`, `item:poke_flute`, `item:coin_case`, `item:tea`. |
 | `field_move:<id>` | Can use the HM move in the field. `game.json.field_moves[id].requires` expands it to `item:hmNN` + `badge:x`, which the build reads from the decomp's `FIELD_MOVE_*` → badge mapping (FRLG) or `FIELD_MOVE_BADGE` in `hoenn_curated.py` (Hoenn). Ids: `flash`, `cut`, `fly`, `strength`, `surf`, `rock_smash`, `waterfall`, and in Hoenn `dive` (HM08, Mind Badge). |
 | `flag:<id>` | A story flag from `game.json.story_flags`. FRLG: `champion`, `national_dex`, `sevii_1_3`, `sevii_4_7`, `sevii_quest_complete`, `tanoby_key_solved`, `event`. Hoenn: `champion`, `regis_unlocked`, `mirage_island`, `event`, and in Emerald also `national_dex` and `hoenn_dex_complete`. Each flag has an `implies` list. `event` has `"unobtainable": true`: it means a Mystery Gift or event ticket that normal play cannot obtain. |
+| `badges:<n>` | v2. Holds at least n of the game's badges, whichever they are: for games whose gyms come in any order (Scarlet and Violet's Tera Raid tiers unlock after three and six). |
 | `boss:<id>` | v2. Has beaten that boss (an id in `bosses.json`): a story event with a battle that no badge marks. Platinum gates on Team Galactic's events this way, such as `boss:mars_valley_windworks` for the Route 205 bridge. |
 
 New token kinds or flag ids may be added later. An app that meets an unknown token should treat it as unsatisfied.
@@ -94,6 +95,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `mechanics{}` | object? | v2. Overrides of the version group's mechanics, all optional: `stat_model` (`gen1_special`, `gen2_dv`, `modern`), `abilities`, `natures`, `genders`, `held_items` (bool), `category_split` (`by_type`, `per_move`), `type_chart` (`gen1`, `gen2_5`, `gen6_plus`), `damage_formula` (`gen1` … `gen6_plus`), `crit_multiplier`, `max_ev`, `badge_boosts` (stat id → badge id, replaces the map), `encounter_conditions[]`, `smogon_gen`, `breeding{location, label, requires[]}` |
 | `hack{}` | object? | v2. ROM hacks only: `{base, version?, url?, credits?, mode?}`. The file is then a merge patch over the base's `game.json` (`docs/multi-gen.md`). `mode: true` marks an overlay that is one of the original game's own modes, not a hack (Black 2's Challenge Mode): the picker lists it with its generation. |
 | `rule_hints[]` | string? | v2. Advice for choosing rules in this game, in plain sentences (X and Y's Exp. Share). Shown beside the ruleset, never enforced. |
+| `free_order` | bool? | v2. The story can be played in any order (Scarlet and Violet's three storylines). A run may then keep its own order of places and bosses; the app's `StoryOrder` reads it and refuses a move that puts anything before a boss its gate names. `timeline` is then the *recommended* order. Absent: the order is fixed. |
 | `patches{}` | map? | v2. ROM hacks only: logical file name (`species`, `types`, …) → patch file path in this folder |
 
 ## registry.json
@@ -355,7 +357,9 @@ A trainer may also carry `notes`. A boss fought as two trainers (Tate & Liza, a 
 | Field | Notes |
 |---|---|
 | `id`, `name` | |
-| `kind` | `gym_leader`, `rival`, `evil_team`, `elite_four`, `champion` or `mini_boss` (v2: a notable optional or mid-game fight that is no rival, gym leader or evil team: Run & Bun's Chelle and Vito, Eusine, Elder Li, Renegade Platinum's Cheryl, Mira and Dahlia). A mini-boss sets the level cap only under the "Every boss" scope. |
+| `kind` | `gym_leader`, `rival`, `evil_team`, `elite_four`, `champion`, `mini_boss` (v2: a notable optional or mid-game fight that is no rival, gym leader or evil team: Run & Bun's Chelle and Vito, Eusine, Elder Li, Renegade Platinum's Cheryl, Mira and Dahlia) or `titan` (v2: Scarlet and Violet's Titans). A mini-boss or a Titan sets the level cap only under the "Every boss" scope, as the evil team does. |
+| `requires[]` | v2, optional. The fight's own gate, beyond its location's: Clavell waits for Team Star's five leaders (`boss:` tokens), the League for eight badges. In a `free_order` game these are what keep a run's own order sensible. |
+| `before_gym` | v2, optional, `free_order` games only. Fought on the way to the player's n-th gym, whichever gym that is (Nemona at the 3rd, 5th and 7th). The app places it just before that gym in the run's order; the player can't move it. Its `order` is where it falls in the recommended order. |
 | `location`, `area`, `order` | `order` is the timeline position. A boss can appear after a later location than its own. The late Route 22 rival, for example, comes after the Sevii 1–3 locations. |
 | `badge?`, `gym?` | gym leaders only |
 | `optional?`, `postgame?`, `rematch?` | flags |

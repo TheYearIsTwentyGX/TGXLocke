@@ -280,6 +280,19 @@ python3 -I tools/data/build_bdsp.py     # offline
 - Trainers are the bosses only.
 - The Hideaways' type-preference weights are not modelled (an equal share each), nor the statues that raise them. Super Contests, the Battle Tower, Pokémon Hotels and the Amity Square walks are not modelled.
 
+## A story in any order
+
+Scarlet and Violet's three storylines (8 gyms, 5 Titans, 5 Team Star bases) can be played in any order. A game whose `game.json` says `free_order: true` lets each run keep its own order of the route line.
+
+- **One owner.** `domain/logic/StoryOrder.kt` decides the order. `RouteBuilder`, `LevelCaps` (`progression(run, data)` and `next`), the Bosses tab, the death sheet and the attempt history all read it. For every other game it is the data's `order`, as before. `StoryOrderTest` checks every bundled game's line and caps against the old sort.
+- **The run's order.** `Run.storyOrder` holds route entry ids: a location's id, or `boss:<id>`. It is empty until the player moves something, and empty again after "Back to recommended". Ids it lacks (new data) go back after their predecessor in the recommended order, and unknown ids drop.
+- **Gates are the only constraints.** A move is refused when it would put a place or boss before a boss its gate names: `boss:`, `badge:`, `badges:<n>`, and a field move through its own gates. The refusal names what is missing ("Sea needs Titan first."). Nothing is pinned by hand.
+- **Bosses placed by gym count.** A boss with `before_gym: n` sits just before the player's n-th gym in the run's order, and moves with the gyms.
+- **The level cap** is the first unbeaten, non-optional, in-scope boss in the run's order: the same rule as every game, over the player's order. Under "Every boss" the Titans and the evil team count.
+- **Beating ahead of the plan.** `RunEdits.beatBoss(run, data, …)` moves a boss beaten out of order up to just before the first boss still unbeaten, unless that breaks a gate. The line records the path the player took.
+- **Moving things.** On the route line, a place's or boss's long-press menu has "Move up" and "Move down". On the Bosses tab, "Reorder" adds up and down arrows to each row, steps within the current filter (so moving among gyms steps past gyms), and offers "Back to recommended". Run settings has "Story order" with the same reset. Renders: `docs/screenshots/story-order-{bosses,route}-{light,dark}.png`.
+- **Known gaps.** `StoryTiming` ("After Katy") and the Dex's "where to find" use the recommended order: they are cached per game, and they are advice, not rules.
+
 ## ROM hacks: the overlay
 
 A hack is a folder under `data/games/<id>/` whose `game.json` names a base:

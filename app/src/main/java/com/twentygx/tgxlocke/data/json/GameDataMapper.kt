@@ -138,6 +138,7 @@ internal object GameDataMapper {
             players = g.players.map { PlayerCharacter(it.id, it.name) },
             rivalPaths = g.rivalPaths?.let { r -> RivalPaths(r.name, r.description, r.options.map { RivalPath(it.id, it.name, it.description) }) },
             ruleHints = g.ruleHints,
+            freeOrder = g.freeOrder,
         )
     }
 
@@ -322,6 +323,8 @@ internal object GameDataMapper {
         enforcedLevelCap = b.enforcedLevelCap,
         nzsav = b.nzsav,
         alternates = b.alternateTeams?.let { AlternateTeams(TeamRule.fromId(it.rule), it.note) },
+        requires = b.requires.map(::Requirement),
+        beforeGym = b.beforeGym,
         notes = (listOfNotNull(b.notes) + b.variants.mapNotNull { trainers[it.trainer]?.notes }).distinct(),
     )
 

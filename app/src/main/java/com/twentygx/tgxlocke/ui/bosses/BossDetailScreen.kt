@@ -165,7 +165,7 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
             Column(Modifier.padding(16.dp).navigationBarsPadding()) {
                 if (victory == null) {
                     Button(
-                        onClick = { vm.apply { r, now -> RunEdits.beatBoss(r, boss.id, now) } },
+                        onClick = { vm.apply { r, now -> RunEdits.beatBoss(r, s.data, boss.id, now) } },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         shape = LockeShapes.slot,
                         colors = ButtonDefaults.buttonColors(containerColor = c.leaf, contentColor = c.onLeaf),

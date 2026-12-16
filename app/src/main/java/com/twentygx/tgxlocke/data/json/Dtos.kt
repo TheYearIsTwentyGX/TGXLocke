@@ -31,6 +31,8 @@ internal class GameFileDto(
     val players: List<PlayerDto> = emptyList(),
     @SerialName("rival_paths") val rivalPaths: RivalPathsDto? = null,
     @SerialName("rule_hints") val ruleHints: List<String> = emptyList(),
+    /** v2: the story can be played in any order, so a run may reorder its line (Scarlet and Violet). */
+    @SerialName("free_order") val freeOrder: Boolean = false,
 )
 
 /** `game.json` `players[]`: the player characters to pick from, when the game's bosses differ by them. */
@@ -360,6 +362,10 @@ internal class BossDto(
     val notes: String? = null,
     /** v2: several variants share one selector (starter, player, rival path); this says how the game picks one. */
     @SerialName("alternate_teams") val alternateTeams: AlternateTeamsDto? = null,
+    /** v2: the fight's own gate, beyond its location's. */
+    val requires: List<String> = emptyList(),
+    /** v2: fought on the way to the player's n-th gym, whichever it is. */
+    @SerialName("before_gym") val beforeGym: Int? = null,
 )
 
 @Serializable

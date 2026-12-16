@@ -204,6 +204,10 @@ object RunEdits {
     fun beatBoss(run: Run, bossId: String, now: Long): Run =
         run.copy(victories = run.victories + (bossId to BossVictory(bossId, run.team, now)), updatedAt = now)
 
+    /** [beatBoss], and where the story is free, the line moves the boss up to where it was fought ([StoryOrder.afterVictory]). */
+    fun beatBoss(run: Run, data: GameData, bossId: String, now: Long): Run =
+        StoryOrder.afterVictory(beatBoss(run, bossId, now), data, bossId, now)
+
     fun unbeatBoss(run: Run, bossId: String, now: Long): Run =
         run.copy(victories = run.victories - bossId, updatedAt = now)
 
