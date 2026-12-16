@@ -1,0 +1,14 @@
+{
+"schema_version":2,
+"kind":"item_locations",
+"game":"white",
+"item_locations":[
+{"item":"hm01","quantity":1,"method":"gift","location":"striaton_city","area":null,"requires":["badge:trio"],"hint":"Received HM01 in Striaton City","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm04","quantity":1,"method":"gift","location":"nimbasa_city","area":null,"requires":["badge:insect"],"hint":"Received HM04 in Nimbasa City","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm02","quantity":1,"method":"gift","location":"driftveil_city","area":null,"requires":["badge:bolt","badge:quake"],"hint":"Received HM02 in Driftveil City","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm03","quantity":1,"method":"gift","location":"twist_mountain","area":null,"requires":["badge:jet"],"hint":"Received HM03 in Twist Mountain","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm05","quantity":1,"method":"gift","location":"route_18","area":null,"requires":["field_move:surf"],"hint":"Received HM05 on Route 18","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm06","quantity":1,"method":"gift","location":"undella_town","area":null,"requires":["boss:ghetsis"],"hint":"Received HM06 in Undella Town","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"super_rod","quantity":1,"method":"gift","location":"nuvema_town","area":null,"requires":["boss:ghetsis"],"hint":"Received the Super Rod from Looker after defeating Ghetsis","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}}
+]
+}

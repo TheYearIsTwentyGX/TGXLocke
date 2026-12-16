@@ -1028,5 +1028,34 @@
         ]
       }
     }
+  },
+  "pokebw2": {
+    "repo": "fuddlesworth/pokebw2",
+    "url": "https://github.com/fuddlesworth/pokebw2",
+    "commit": "0d9be105b563c48dbff260a1e8d2e127f91ae35b",
+    "license": "GPL-3.0 (the decomp's code); only facts (stats, learnsets, parties, tables) and Nintendo's sprites are read, none of its code",
+    "note": "Byte-matching decompilation of Black 2 and White 2 (US). res/ holds the ROM's data as JSON, which the build packs and checks against the cartridge. Files are read raw at this commit through tgxdata/remote.py; directory listings come from GitHub's contents API, cached. tgxdata/gen5.py lists them."
+  },
+  "pokeblack": {
+    "repo": "squiddonaut/pokeblack",
+    "url": "https://github.com/squiddonaut/pokeblack",
+    "commit": "67d91a78b16caccbd4fbecdddf8a74c823d208a6",
+    "license": "none stated (decompilation; data used for this personal, non-commercial app)",
+    "note": "Decompilation of Black (US), which commits the ROM's archives under files/. Only the trainer archives a/0/9/2 (records) and a/0/9/3 (parties) are read, as the second source for Black and White's bosses."
+  },
+  "nuzlocke_data": {
+    "repo": "domtronn/nuzlocke.data",
+    "url": "https://github.com/domtronn/nuzlocke.data",
+    "commit": "baf5df5a00b5f0772a9e5c9867ec9fe6b2891278",
+    "license": "none stated: facts with credit",
+    "note": "nuzlocke.app's league and route files (leagues/bw.txt, leagues/b2w2.txt, routes/bl|wh|bl2|wh2.txt): boss identities, order and nzsav ids for Gen 5, and a second source for wild species."
+  },
+  "smogon_sets_gen5": {
+    "url": "https://github.com/pkmn/smogon",
+    "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+    "path": "data/sets/gen5.json",
+    "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen5.json",
+    "sha256": "19d583aed9078ba5ad33bc7d1b6e40ed57d27a10ff00411e9cfa4a730c6ef015",
+    "license": "MIT"
   }
 }

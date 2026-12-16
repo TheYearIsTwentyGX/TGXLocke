@@ -82,7 +82,7 @@ class GameCatalogTest {
         catalog.filter { it.id.value !in withData }.forEach { assertEquals(it.id.value, GameStatus.COMING_SOON, it.status) }
         // Every bundled game is in the catalog; the picker groups put the supported generations first, oldest first.
         assertTrue(withData.all { it in byId })
-        assertEquals(listOf(1, 2, 3, 4, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
+        assertEquals(listOf(1, 2, 3, 4, 5, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
         // Every group in the picker has at least one game and a title; the hacks have one group, after the playable generations.
         val groups = GameCatalog.groups(catalog)
         assertTrue(groups.all { it.games.isNotEmpty() && (it.title.startsWith("Generation ") || it.hacks) })
@@ -119,6 +119,21 @@ class GameCatalogTest {
     }
 
     @Test
+    fun `a mode of the original game sits with its generation, not with the hacks`() {
+        val b2 = game("black_2", 5)
+        val challenge = game("black_2_challenge", 5).copy(hack = HackInfo(GameId("black_2"), mode = true))
+        val catalog = GameCatalog.build(listOf(reg("black_2", 5, "unova"), reg("black_2_challenge", 5, "unova")), listOf(b2, challenge))
+        val groups = GameCatalog.groups(catalog)
+        assertEquals(listOf("Generation V"), groups.map { it.title })
+        assertEquals(listOf("black_2", "black_2_challenge"), groups.single().games.map { it.id.value })
+        assertFalse(catalog.last().isHack)
+        assertEquals(null, catalog.last().hackOfName)
+        val named = challenge.copy(name = "Black 2 (Challenge Mode)")
+        assertEquals("Challenge Mode" to "Black 2", named.modeName to named.nameWithoutMode)
+        assertEquals(null to "Black 2", b2.copy(name = "Black 2").let { it.modeName to it.nameWithoutMode })
+    }
+
+    @Test
     fun `nuzlocke app game keys come from the registry`() {
         val keys = gameDataRepository.games().filter { it.supported }.mapNotNull { e -> e.nzsav?.let { it to e.id } }.toMap()
         assertEquals(
@@ -127,6 +142,7 @@ class GameCatalogTest {
                 "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"), "fr" to fireRed, "lg" to leafGreen,
                 "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
                 "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
+                "bl" to GameId("black"), "wh" to GameId("white"), "bl2" to GameId("black_2"), "wh2" to GameId("white_2"),
                 "incem" to GameId("inclement_emerald"), "emrunbun" to GameId("run_and_bun"), "radred" to GameId("radical_red"),
                 "radred_hard" to GameId("radical_red_hardcore"), "renplat" to GameId("renegade_platinum"),
             ),

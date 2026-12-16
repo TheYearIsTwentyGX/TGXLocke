@@ -238,8 +238,9 @@ private fun Identity(state: RunState, species: Species) {
                 species.types.forEach { TypeChip(it) }
             }
             if (data.game.mechanics.abilities) Column {
-                species.abilities.forEach { id ->
-                    Text(data.abilityName(id), style = MaterialTheme.typography.titleSmall)
+                species.allAbilities.forEach { id ->
+                    val hidden = if (id == species.hiddenAbility) " (hidden ability)" else ""
+                    Text(data.abilityName(id) + hidden, style = MaterialTheme.typography.titleSmall)
                     data.abilityDescriptions[id]?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkMuted) }
                 }
             }

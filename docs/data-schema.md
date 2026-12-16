@@ -92,7 +92,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `sources[]` | object | provenance: `{id, url, commit?, role}` |
 | `version_group` | string? | v2. PokeAPI's version-group name with underscores: `firered_leafgreen`, `ruby_sapphire`, `platinum`. Omitted in the Gen 3 files, where the game id picks it. It chooses the game's default mechanics. |
 | `mechanics{}` | object? | v2. Overrides of the version group's mechanics, all optional: `stat_model` (`gen1_special`, `gen2_dv`, `modern`), `abilities`, `natures`, `genders`, `held_items` (bool), `category_split` (`by_type`, `per_move`), `type_chart` (`gen1`, `gen2_5`, `gen6_plus`), `damage_formula` (`gen1` … `gen6_plus`), `crit_multiplier`, `max_ev`, `badge_boosts` (stat id → badge id, replaces the map), `encounter_conditions[]`, `smogon_gen`, `breeding{location, label, requires[]}` |
-| `hack{}` | object? | v2. ROM hacks only: `{base, version?, url?, credits?}`. The file is then a merge patch over the base's `game.json` (`docs/multi-gen.md`). |
+| `hack{}` | object? | v2. ROM hacks only: `{base, version?, url?, credits?, mode?}`. The file is then a merge patch over the base's `game.json` (`docs/multi-gen.md`). `mode: true` marks an overlay that is one of the original game's own modes, not a hack (Black 2's Challenge Mode): the picker lists it with its generation. |
 | `patches{}` | map? | v2. ROM hacks only: logical file name (`species`, `types`, …) → patch file path in this folder |
 
 ## registry.json
@@ -171,6 +171,7 @@ Set fields:
 | `types` | string[1-2] | |
 | `base_stats` | object | `{hp, atk, def, spa, spd, spe}`. Deoxys carries the forme this game uses (LeafGreen: Defense, FireRed: Attack) and has a `note`. |
 | `abilities` | string[0-2] | Gen 3 ability slots. A Pokémon's slot is `personality & 1` when there are two. Empty before Gen 3 (v2). |
+| `hidden_ability` | string? | v2, Gen 5+. The Hidden Ability (Dream World, Hidden Grottoes), when it differs from `abilities`. |
 | `growth_rate` | string | `medium_fast`, `medium_slow`, `slow`, `fast`, `erratic`, `fluctuating` |
 | `catch_rate`, `base_exp`, `egg_cycles`, `base_friendship`, `safari_flee_rate` | int | |
 | `ev_yield` | object | non-zero stats only |
@@ -497,6 +498,28 @@ Skeli's hack of FireRed (v2.1.1.1, region Borrius), as `unbound` (Expert, nuzloc
 **Not verified** (why the games are `preview`): learnsets and move data come from the DPE and CFRU sources alone. The Unbound Pokédex reads the same repositories, so no second source exists to check them against.
 
 **Not modelled, or approximate:** Vanilla difficulty; trainers other than the bosses; levels of gifts, statics and legendaries (the guide gives none); items other than TMs, HMs and rods; the Battle Tower's TMs; the island and Dream Lab legendaries; three maps the ROM leaves unnamed; the swarm schedule and raid odds; tutors other than the move tutor; badge names (none of the sources give them, so they read "Mirskle's Badge"). Unbound's own forms (Alolan Exeggcute, Alolan Cubone, Galarian Koffing, Galarian Mime Jr.) use the base species' sprite.
+
+## Black, White, Black 2 and White 2
+
+The four Gen 5 games (`black`, `white`, `black_2`, `white_2`, nuzlocke.app keys `bl`, `wh`, `bl2`, `wh2`) and Black 2 and White 2's Challenge Mode (`black_2_challenge`, `white_2_challenge`). `tools/data/tgxdata/gen5.py` fetches and pins the sources, `gen5_curated.py` holds what no source states in a usable form (places in story order and their gates, which battles are bosses, HM places, specials' gates and notes), and `build_gen5.py` writes `data/games/<id>` and `data/shared/gen5` (moves, abilities, natures, the Gen 2–5 chart, the 95 TMs and 6 HMs, Smogon's BW sets, and every sprite, content-addressed).
+
+| Source | Used for |
+|---|---|
+| fuddlesworth/pokebw2 (byte-matching decompilation of Black 2 and White 2; GPL-3 code, only data read) | Species (and Black and White's species records, `res/pokemon/black_white.json`), Hidden Abilities, B2W2 learnsets, moves, abilities, items, B2W2 boss parties and their Challenge Mode records, Hidden Grottoes, in-game trades, front and icon sprites |
+| PokeAPI api-data (pinned) | Wild tables for all four games, with seasons and phenomena; gifts, statics and trades; Black and White's learnsets; the TM list (both version groups must agree). B2W2 learnsets are cross-checked against it: 649 of 649 agree |
+| squiddonaut/pokeblack (Black's ROM archives `a/0/9/2`, `a/0/9/3`) | Black and White's boss parties: levels, moves, items, IVs, ability slots |
+| domtronn/nuzlocke.data (`leagues/bw.txt`, `leagues/b2w2.txt`) | Which battles are bosses, their order and nzsav ids, Challenge Mode levels, and the Pokémon World Tournament teams (not in the ROM's trainer files). Every other team is matched to the ROM, which wins where they differ |
+| Bulbapedia (CC BY-NC-SA; facts only) | Gates, HM places, Hugh's battles (with their Easy and Challenge levels), gym leader and Elite Four teams for the spot checks |
+
+- **Rules.** Gen 5 damage, per-move split, Gen 2–5 chart. TMs are reusable (Gen 5). HMs need only the HM (`requires: ["item:hmXX"]`), no badge.
+- **Encounters.** PokeAPI's methods map onto the contract: `land`, `dark_grass`, `rustling_grass` (shaking grass), `dust_cloud`, `shadows` (flying Pokémon's shadows), `surf`, `rippling_water`, `super_rod` and `fishing_bubbles`. A table that differs by season becomes one table per season (`conditions: ["season:spring"]`); a season with no table (Icirrus's grass is under snow in winter) has none. Phenomena tables say in their notes that phenomena appear at random and are entered on purpose. Surf and rippling water need Surf; both rod tables need the Super Rod, the only rod in Gen 5, given in the postgame.
+- **Specials.** Starters; Black and White's elemental monkey (one pick); the Relic Castle (BW) and Nacrene (B2W2) fossil choice of Tirtouga or Archen; Larvesta's and Happiny's eggs; Zorua (a B2W2 gift; event-only in BW, with Zoroark); the version dragons (Reshiram or Zekrom at N's Castle, with a postgame second chance at Dragonspiral Tower); Kyurem; the Swords of Justice; Landorus; the B2W2 legendaries (lake trio, Heatran, Cresselia, Latios or Latias, the Regis); roamers (Tornadus in Black, Thundurus in White, Lv40 after Ghetsis). The other version's Regi needs its Key System key from the other cartridge, so it is `event_only`. The 20 Hidden Grottoes are statics (`type: hidden_grotto`, shown as static) with the version's pool as `species_options` and a Hidden Ability note; with "statics separate" each is its own encounter.
+- **Hidden Abilities.** `species.hidden_ability`, shown on the Pokémon page and offered in the encounter sheet's ability picker as "(hidden)".
+- **Bosses.** Rivals by starter (Cheren, Bianca and Hugh), the Striaton trio as one boss whose leader beats your starter, N and Ghetsis (N is Black and White's Champion), Team Plasma's admins and the Shadow Triad, gyms, Elite Four, Iris, and the postgame (Cynthia, the BW Elite Four rematches and Alder). nuzlocke.data is a level off on Cheren's Striaton team and gives Bianca a Munna for the ROM's Musharna; the ROM's teams are used.
+- **Challenge Mode.** An overlay with `hack: {base, mode: true}` and `trainers` and `bosses` patches. Each gym leader, Elite Four member and Iris gets the ROM's Challenge record (`<trainer>_2`, or `_3` where `_2` is a rematch: the extra Pokémon and held items) at nuzlocke.data's Challenge levels, which sit 1 to 4 levels above the record, rising through the game as Bulbapedia describes. Other bosses keep their Normal teams, and their notes say so. Easy Mode is not in any source and is not modelled.
+- **Checks.** `tgxdata/gen5_checks.py` (about 35 per game), and pokemondb.net's `/moves/5` pages for 45 species per tab (Black/White and Black 2/White 2): all identical. `BlackWhiteTest` covers the rules, a run per starter and player, rivals and Striaton by starter, caps in both modes, seasons and phenomena, Hidden Abilities, grottoes, exclusives, the Gen 5 damage formula and the nzsav keys.
+
+**Not modelled:** trainers other than the bosses; items other than HMs, the Super Rod and the key items that gate specials; tutors (B2W2's shard tutors); Black City, White Forest, the Pokémon World Tournament beyond its story battles, Join Avenue, Funfest Missions, mass outbreaks, the Dream World and Unova Link (Key System); BW's other Fossils (Twist Mountain, after the National Dex); Easy Mode; trainer Pokémon natures (not stored in the trainer data).
 
 ## Changes from v1
 

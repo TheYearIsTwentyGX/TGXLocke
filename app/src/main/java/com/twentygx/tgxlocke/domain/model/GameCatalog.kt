@@ -51,7 +51,7 @@ object GameCatalog {
         return all.map { g ->
             g.copy(
                 counterpartName = g.counterpart?.let { names[it.value] ?: GameData.prettify(it.value) },
-                hackOfName = g.hack?.let { rootBase(g, byId).let { b -> names[b] ?: GameData.prettify(b) } },
+                hackOfName = g.hack?.takeIf { g.isHack }?.let { rootBase(g, byId).let { b -> names[b] ?: GameData.prettify(b) } },
             )
         }
     }

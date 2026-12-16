@@ -606,12 +606,12 @@ private fun DetailFields(state: RunState, species: Species?, draft: Encounter, o
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        val abilities = species?.abilities.orEmpty().takeIf { m.abilities }.orEmpty()
+        val abilities = species?.allAbilities.orEmpty().takeIf { m.abilities }.orEmpty()
         if (abilities.size > 1) {
             PillSegments(
                 options = abilities,
                 selected = draft.ability ?: "",
-                label = { state.data.abilityName(it) },
+                label = { state.data.abilityName(it) + if (it == species?.hiddenAbility) " (hidden)" else "" },
                 onSelect = { onChange(draft.copy(ability = it)) },
                 modifier = Modifier.fillMaxWidth(),
             )

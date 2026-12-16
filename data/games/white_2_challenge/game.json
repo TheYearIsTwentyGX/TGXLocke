@@ -1,0 +1,9 @@
+{
+"schema_version":2,
+"kind":"game",
+"id":"white_2_challenge",
+"name":"Pokémon White 2 (Challenge Mode)",
+"status":"complete",
+"hack":{"base":"white_2","mode":true,"credits":"Challenge Mode, unlocked by the Key System (native to Black 2)."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}

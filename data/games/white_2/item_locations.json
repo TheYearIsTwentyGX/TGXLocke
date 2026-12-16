@@ -1,0 +1,16 @@
+{
+"schema_version":2,
+"kind":"item_locations",
+"game":"white_2",
+"item_locations":[
+{"item":"hm01","quantity":1,"method":"gift","location":"virbank_city","area":null,"requires":["badge:basic"],"hint":"Received HM01 in Virbank City","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm04","quantity":1,"method":"gift","location":"castelia_sewers","area":null,"requires":["badge:toxic"],"hint":"Received HM04 in the Castelia Sewers","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm02","quantity":1,"method":"gift","location":"route_5","area":null,"requires":["badge:bolt"],"hint":"Received HM02 on Route 5","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm03","quantity":1,"method":"gift","location":"route_6","area":null,"requires":["badge:quake"],"hint":"Received HM03 on Route 6","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm06","quantity":1,"method":"gift","location":"undella_town","area":null,"requires":["badge:jet"],"hint":"Received HM06 in Undella Town","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"hm05","quantity":1,"method":"gift","location":"victory_road","area":null,"requires":["badge:wave","boss:ghetsis"],"hint":"Received HM05 at Victory Road","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"super_rod","quantity":1,"method":"gift","location":"nuvema_town","area":null,"requires":["flag:champion"],"hint":"Received the Super Rod from Cedric Juniper","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"light_stone","quantity":1,"method":"gift","location":"dragonspiral_tower","area":null,"requires":["flag:champion"],"hint":"The Light Stone (White 2), from N after the Hall of Fame","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}},
+{"item":"lunar_wing","quantity":1,"method":"gift","location":"marvelous_bridge","area":null,"requires":["flag:champion"],"hint":"The Lunar Wing, found on Marvelous Bridge after the Hall of Fame","source":{"curated":"gen5_curated.KEY_GIFTS (Bulbapedia)"}}
+]
+}

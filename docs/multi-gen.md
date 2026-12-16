@@ -257,6 +257,7 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 | trainers, wild tables and the rest | a converter: `tools/data/tgxdata/expansion.py` reads the hack's tree (`trainers.party` or `trainer_parties.h`, `wild_encounters.json`, species and move tables, scripts) and `hack_build.py` builds the game. |
 | the hack's own level caps | `bosses` upserts with `enforced_level_cap` |
 | a hard mode | a second game id whose base is the hack, with `trainers` and `bosses` patches only |
+| an original game's own mode | the same, on the original game, with `hack.mode: true` (Black 2's Challenge Mode): the picker lists it with its generation, its card shows the mode's name from the parenthesis of its game name |
 
 ### What the loader implements, and what is design only
 

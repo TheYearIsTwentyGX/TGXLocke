@@ -65,7 +65,7 @@ internal class MechanicsDto(
 
 @Serializable internal class BreedingDto(val location: String? = null, val label: String, val requires: List<String> = emptyList())
 
-@Serializable internal class HackDto(val base: String, val version: String? = null, val url: String? = null, val credits: String? = null)
+@Serializable internal class HackDto(val base: String, val version: String? = null, val url: String? = null, val credits: String? = null, val mode: Boolean = false)
 
 @Serializable internal class BadgeDto(val id: String, val num: Int, val name: String, val boss: String)
 
@@ -141,6 +141,7 @@ internal class SpeciesDto(
     val types: List<String>,
     @SerialName("base_stats") val baseStats: StatsDto? = null,
     val abilities: List<String> = emptyList(),
+    @SerialName("hidden_ability") val hiddenAbility: String? = null,
     @SerialName("growth_rate") val growthRate: String? = null,
     @SerialName("catch_rate") val catchRate: Int? = null,
     @SerialName("ev_yield") val evYield: Map<String, Int> = emptyMap(),

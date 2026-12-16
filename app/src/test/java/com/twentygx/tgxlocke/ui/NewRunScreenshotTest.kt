@@ -102,4 +102,7 @@ class NewRunScreenshotTest {
     // Taller still: 27 starters, nine rows.
     @Config(qualifiers = "w411dp-h2500dp-xxhdpi") @Test fun radicalRedLight() { enabled(); shoot(false, "radical_red") }
     @Config(qualifiers = "w411dp-h2500dp-xxhdpi") @Test fun radicalRedDark() { enabled(); shoot(true, "radical_red") }
+    // The picker grows with each generation: tall enough for Gen V and Black 2's Challenge Mode under it.
+    @Config(qualifiers = "w411dp-h2900dp-xxhdpi") @Test fun black2ChallengeLight() { enabled(); shoot(false, "black_2_challenge") }
+    @Config(qualifiers = "w411dp-h2900dp-xxhdpi") @Test fun black2ChallengeDark() { enabled(); shoot(true, "black_2_challenge") }
 }

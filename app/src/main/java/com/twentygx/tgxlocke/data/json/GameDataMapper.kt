@@ -130,7 +130,7 @@ internal object GameDataMapper {
             status = enumOf<GameStatus>(g.status, "game ${g.id}"),
             versionGroup = versionGroup,
             mechanics = g.mechanics?.let { mechanics(defaults, it, g.id) } ?: defaults,
-            hack = g.hack?.let { HackInfo(GameId(it.base), it.version, it.url, it.credits) },
+            hack = g.hack?.let { HackInfo(GameId(it.base), it.version, it.url, it.credits, it.mode) },
             evilTeam = g.evilTeam ?: "Team Rocket",
             counterpart = g.counterpart?.let(::GameId),
             players = g.players.map { PlayerCharacter(it.id, it.name) },
@@ -178,6 +178,7 @@ internal object GameDataMapper {
         types = s.types.map { type(it, "species ${s.id}") },
         family = s.family,
         abilities = s.abilities,
+        hiddenAbility = s.hiddenAbility,
         evolutions = s.evolutions.map { e ->
             Evolution(
                 to = e.to,

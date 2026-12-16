@@ -62,7 +62,14 @@ data class Game(
     val gameNames: Map<String, String> = emptyMap(),
 ) {
     val isPreview: Boolean get() = status == GameStatus.PREVIEW
-    val isHack: Boolean get() = hack != null
+    /** A ROM hack, or a variant of one; a mode of the original game ([HackInfo.mode]) is listed with its generation instead. */
+    val isHack: Boolean get() = hack != null && !hack.mode
+
+    /** A mode's own name, from the parenthesis of its game name (`Black 2 (Challenge Mode)` gives `Challenge Mode`); null for any other game. */
+    val modeName: String? get() = if (hack?.mode == true) name.substringAfter(" (", "").removeSuffix(")").ifEmpty { null } else null
+
+    /** The name without its mode (`Black 2`), for a card that shows the mode on its own line. */
+    val nameWithoutMode: String get() = if (modeName != null) name.substringBefore(" (") else name
 
     /** A run can be started in it. */
     val supported: Boolean get() = status == GameStatus.COMPLETE
@@ -123,6 +130,8 @@ data class Species(
     /** Ability ids; [GameData.abilityName] gives display names. */
     val abilities: List<String>,
     val evolutions: List<Evolution> = emptyList(),
+    /** Gen 5's Hidden Ability (Dream World, Hidden Grottoes), when the species has one apart from [abilities]. */
+    val hiddenAbility: String? = null,
     val gender: GenderRule = GenderRule.MIXED,
     val baseStats: BaseStats? = null,
     val evolvesFrom: String? = null,
@@ -140,7 +149,10 @@ data class Species(
     /** The family can be obtained in this game without trading. */
     val obtainable: Boolean = true,
     val pokemondbUrl: String? = null,
-)
+) {
+    /** Every ability a caught one can have: its regular abilities, then its Hidden Ability. */
+    val allAbilities: List<String> get() = (abilities + listOfNotNull(hiddenAbility)).distinct()
+}
 
 enum class EvolutionMethod { LEVEL, ITEM, TRADE, TRADE_ITEM, FRIENDSHIP, BEAUTY }
 
