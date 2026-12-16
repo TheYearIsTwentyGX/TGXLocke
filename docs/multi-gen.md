@@ -281,6 +281,12 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 - **Classic.** Drayano's Classic patch drops the changes marked (Complete). It is a variant over Renegade Platinum that patches only `species` and `learnsets`.
 - **Checks.** `tgxdata/renegade_checks.py` (33 checks for Complete, 3 for Classic), each citing the doc line it reads; nuzlocke.app's `renplat` route and league lists are the second source (48 of its 57 places list exactly our species; the rest differ in layout only). `RenegadePlatinumTest` covers a run per starter and player, Lucas or Dawn's team, story order, the four League teams, lockout, damage under the chart, Classic, evolutions and the nzsav import. The pokemondb learnset cross-check does not apply: pokemondb has no Renegade Platinum learnsets.
 
+**Built from a hack's documentation, too:** Blaze Black 2 and Volt White 2 Redux (`data/games/blaze_black_2_redux` over Black 2, `volt_white_2_redux` over White 2, and each one's `_challenge` variant over it). `tools/data/tgxdata/redux_build.py` starts from the built Black 2 or White 2 data and applies Drayano's v1.4.1 documents, with Sword and Shield's numbers from PokeAPI as the docs' baseline, then diffs the result into an overlay. See `docs/data-schema.md`.
+
+- **Challenge Mode.** A variant over the Redux game, not a `hack.mode` overlay: it lists with the ROM hacks, patches `trainers` and `bosses`, and carries its own timeline (Lance).
+- **Status.** `preview`: learnsets have one source. Flipping `status` in the four `game.json` files (via `redux_build.py`) bundles them.
+- **Checks.** `tgxdata/redux_checks.py` (31 checks for each version, 7 for each Challenge Mode), each citing the doc line it reads; nuzlocke.app's `blazevolt2` lists are the second source (every Normal boss team agrees; 56 of its 58 places list our species). `ReduxTest` covers both versions' rules, a run per starter, Hugh's counter-pick, the teams and caps, the mini-bosses, Challenge Mode and Lance, Route 4's version bird and the nzsav ids.
+
 **Built from a hack's public data:** Radical Red (`data/games/radical_red`, and `radical_red_hardcore` over it). The hack's source is closed, so `tools/data/tgxdata/radred_build.py` starts from the built FireRed data and the expansion records the Emerald hacks already carry, then applies the Radical Red Pokédex's `data.js`. It cross-checks the dex against the official v4.1 documents, a ROM extraction and a community wiki (`radred_xcheck.py`), and diffs the result into an overlay on FireRed. Hardcore patches only `trainers` and `bosses`. See "Radical Red" in `docs/data-schema.md` for the sources, what agrees and what is not modelled.
 
 - **Rules.** FireRed's version group with `mechanics` overrides (per-move split, Gen 6+ chart and damage, 252 EVs, no badge boosts). Natures and movesets use the in-game heuristic over the expanded movepool, labelled "Smogon has no sets for this hack".
@@ -302,6 +308,14 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 
 - **Rules.** FireRed's version group with `mechanics` overrides (per-move split, Gen 6+ chart and damage, 1.5× crits, 252 EVs, no badge boosts). Swarms are tables with `swarm:<species>` conditions, read "Swarm: Joltik".
 - **Status.** `preview`: the wild tables and bosses have second sources, but the learnsets and move data have one. Flipping `status` to `complete` in the three `game.json` files (via `unbound_build.py`) bundles them.
+
+**Redux's known gaps:**
+- Only the Complete patch is modelled; the Classic patch and Easy Mode are not. The Challenge Mode level bug the docs describe is not modelled.
+- Postgame battles are trainers, not bosses. Colress at Twist Mountain is left out: his team is Pokéstar props.
+- Hugh's first battle, in Aspertia City, has no team in the docs; it is Black 2's, with Redux abilities.
+- 19 tables whose rates do not sum to 100 are scaled and marked approximate. Black 2's Route 8 tables are dropped where the docs give the Moor of Icirrus.
+- Legendaries in `Legendary Locations.txt` give no level. Mew, Celebi, Giratina and Keldeo are placed where you leave for Faraway Island, the Entralink, Unity Tower and Pledge Grove.
+- The docs' own level-cap guide disagrees with their teams for Drayden (Normal) and Wattson, Lenora and Hugh on Route 6 (Challenge); the caps follow the teams. nuzlocke.app's Challenge list has older teams for Brycen and Burgh.
 
 **Renegade Platinum's known gaps:**
 - Steel's Ghost and Dark resistances are inferred from the docs' silence, not stated.

@@ -68,7 +68,8 @@ import java.io.File
  * renders an Emerald hack built from its docs and calculator (data/games/run_and_bun): exact boss sets, caps, Gen 8 rules. `unbound-*`
  * renders a FireRed hack built from its engine source (data/games/unbound, a preview): day, night and swarm tables, Expert bosses. `emerald-kaizo-*`
  * renders an Emerald hack built from a recompilation (data/games/emerald_kaizo): its added fights as mini-bosses, a table that notes the
- * hack's encounter sheet. Skipped unless
+ * hack's encounter sheet. `redux-*` renders a Black 2 hack built from documentation (data/games/blaze_black_2_redux, a preview):
+ * Hugh by starter, the optional fights as mini-bosses, seasonal tables, Fairy. Skipped unless
  * Gradle runs with -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -85,6 +86,7 @@ class MultiGenScreenshotTest {
     private val runBun by lazy { runBlocking { gameDataRepository.load(GameId("run_and_bun")) } }
     private val kaizo by lazy { runBlocking { gameDataRepository.load(GameId("emerald_kaizo")) } }
     private val unbound by lazy { runBlocking { gameDataRepository.load(GameId("unbound")) } }
+    private val redux by lazy { runBlocking { gameDataRepository.load(GameId("blaze_black_2_redux")) } }
     private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
     private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
 
@@ -262,6 +264,32 @@ class MultiGenScreenshotTest {
     private fun ubLocation(dark: Boolean) = ub("location-route-2", dark) { LocationContent(it, "route_2", {}, noop) }
     private fun ubGarchomp(dark: Boolean) = ub("species-garchomp", dark) { SpeciesContent(it, "garchomp", null, {}, noop) }
 
+    /** A Blaze Black 2 Redux run with Tepig: Hugh beaten in Aspertia City, a Patrat on Route 19. */
+    private fun reduxState(): RunState {
+        val d = redux
+        var run = RunEdits.create("run-1", "Test", d.game.id, Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.EVERYTHING), "tepig", d, 1)
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(nickname = "Ember", level = 7, nature = "adamant", moves = listOf("tackle", "tail_whip", "ember")) }.ok()
+        run = RunEdits.beatBoss(run, "hugh_aspertia", 2)
+        run = EncounterEdits.log(run, "route_19", "patrat", EncounterStatus.CAPTURED, 3, 4).ok()
+        run = EncounterEdits.update(run, "route_19", 4) { it.copy(nickname = "Scout", level = 5, nature = "jolly") }.ok()
+        val route = RouteBuilder.build(run, d)
+        return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
+    }
+    private fun bb(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) =
+        shoot("redux-$name", dark, redux, state = ::reduxState, content = content)
+    private fun bbRoute(dark: Boolean) = bb("route", dark) { RouteTab(it, vm, PaddingValues(), actions) }
+    private fun bbBosses(dark: Boolean) = bb("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
+    private fun bbLocation(dark: Boolean) = bb("location-route-20", dark) { LocationContent(it, "route_20", {}, noop) }
+    private fun bbClefairy(dark: Boolean) = bb("species-clefairy", dark) { SpeciesContent(it, "clefairy", null, {}, noop) }
+
+    @Test fun reduxRouteLight() = bbRoute(false)
+    @Test fun reduxRouteDark() = bbRoute(true)
+    @Test fun reduxBossesLight() = bbBosses(false)
+    @Test fun reduxBossesDark() = bbBosses(true)
+    @Test fun reduxLocationLight() = bbLocation(false)
+    @Test fun reduxLocationDark() = bbLocation(true)
+    @Test fun reduxClefairyLight() = bbClefairy(false)
+    @Test fun reduxClefairyDark() = bbClefairy(true)
     @Test fun unboundRouteLight() = ubRoute(false)
     @Test fun unboundRouteDark() = ubRoute(true)
     @Test fun unboundBossesLight() = ubBosses(false)

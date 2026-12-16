@@ -37,6 +37,10 @@
   {"id":"black_2","name":"Black 2","generation":5,"region":"unova","accent":"slate","nzsav":"bl2"},
   {"id":"white_2","name":"White 2","generation":5,"region":"unova","accent":"tide","nzsav":"wh2"},
   {"id":"black_2_challenge","name":"Black 2 (Challenge Mode)","generation":5,"region":"unova","accent":"berry"},
-  {"id":"white_2_challenge","name":"White 2 (Challenge Mode)","generation":5,"region":"unova","accent":"berry"}
+  {"id":"white_2_challenge","name":"White 2 (Challenge Mode)","generation":5,"region":"unova","accent":"berry"},
+  {"id":"blaze_black_2_redux","name":"Blaze Black 2 Redux","generation":5,"region":"unova","accent":"berry","nzsav":"blazevolt2"},
+  {"id":"blaze_black_2_redux_challenge","name":"Blaze Black 2 Redux (Challenge Mode)","generation":5,"region":"unova","accent":"berry","nzsav":"blazevolt2_c"},
+  {"id":"volt_white_2_redux","name":"Volt White 2 Redux","generation":5,"region":"unova","accent":"gold"},
+  {"id":"volt_white_2_redux_challenge","name":"Volt White 2 Redux (Challenge Mode)","generation":5,"region":"unova","accent":"gold"}
 ]
 }
