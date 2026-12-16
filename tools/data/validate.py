@@ -34,6 +34,7 @@ from tgxdata import kaizo_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata import gen5_checks  # noqa: E402
+from tgxdata import gen6_checks  # noqa: E402
 from tgxdata import redux_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
@@ -454,6 +455,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: unbound_checks.spot_checks(g, D, check))(g) for g in ("unbound", "unbound_difficult", "unbound_insane")},
                **{g: (lambda g: lambda D: gen5_checks.spot_checks(g, D, check))(g)
                   for g in ("black", "white", "black_2", "white_2", "black_2_challenge", "white_2_challenge")},
+               **{g: (lambda g: lambda D: gen6_checks.spot_checks(g, D, check))(g) for g in ("x", "y", "omega_ruby", "alpha_sapphire")},
                **{g: (lambda g: lambda D: redux_checks.spot_checks(g, D, check))(g)
                   for g in ("blaze_black_2_redux", "volt_white_2_redux", "blaze_black_2_redux_challenge", "volt_white_2_redux_challenge")}}
 
@@ -494,7 +496,8 @@ POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen
                  "sapphire": "Ruby/Sapphire", "emerald": "Emerald", "gold": "Gold/Silver", "silver": "Gold/Silver", "crystal": "Crystal",
                  "platinum": "Platinum", "red": "Red/Blue", "blue": "Red/Blue", "yellow": "Yellow",
                  "heartgold": "HeartGold/SoulSilver", "soulsilver": "HeartGold/SoulSilver",
-                 "black": "Black/White", "white": "Black/White", "black_2": "Black 2/White 2", "white_2": "Black 2/White 2"}
+                 "black": "Black/White", "white": "Black/White", "black_2": "Black 2/White 2", "white_2": "Black 2/White 2", "x": "X/Y", "y": "X/Y",
+                 "omega_ruby": "Omega Ruby/Alpha Sapphire", "alpha_sapphire": "Omega Ruby/Alpha Sapphire"}
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):

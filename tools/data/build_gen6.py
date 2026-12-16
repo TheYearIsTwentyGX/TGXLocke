@@ -332,7 +332,7 @@ class Gen6:
             d = self.j("move", n)
             vals = {"power": d["power"], "accuracy": d["accuracy"], "pp": d["pp"], "type": d["type"]["name"], "effect_chance": d["effect_chance"]}
             for p in sorted(d.get("past_values", []), key=lambda p: -self.vg_order[p["version_group"]["name"]]):
-                if self.vg_order[p["version_group"]["name"]] >= order:  # in force up to that version group
+                if self.vg_order[p["version_group"]["name"]] > order:  # the values in force before that version group
                     for k in ("power", "accuracy", "pp", "effect_chance"):
                         if p.get(k) is not None:
                             vals[k] = p[k]
@@ -1381,7 +1381,7 @@ class Gen6:
                 for m in e["methods"]:
                     got |= {s["species"] for s in m["species"]}
             for r in specials:
-                if r.get("event_only"):
+                if r.get("event_only") or r.get("approximate"):  # the Friend Safari: which species depends on your friends
                     continue
                 got |= {r["species"]} if r.get("species") else set(r.get("species_options", []))
             pools[game] = got
