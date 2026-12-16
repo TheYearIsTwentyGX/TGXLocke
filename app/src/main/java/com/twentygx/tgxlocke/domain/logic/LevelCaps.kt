@@ -17,10 +17,13 @@ object LevelCaps {
      * The first boss in scope the run has not beaten; null when caps are off or all are
      * beaten. Optional fights (the early Route 22 rival) never set the cap.
      */
-    fun next(run: Run, data: GameData): LevelCap? {
+    fun next(run: Run, data: GameData): LevelCap? = next(run, progression(data))
+
+    /** [next] over [bosses] in progression order. A boss with alternate teams caps at its highest ([Boss.levelCap]). */
+    fun next(run: Run, bosses: List<Boss>): LevelCap? {
         val scope = run.ruleset.levelCaps
         if (scope == LevelCapScope.OFF) return null
-        val boss = progression(data).firstOrNull { !it.optional && scope.includes(it.group) && it.id !in run.victories } ?: return null
+        val boss = bosses.firstOrNull { !it.optional && scope.includes(it.group) && it.id !in run.victories } ?: return null
         return LevelCap(boss, boss.levelCap(run))
     }
 

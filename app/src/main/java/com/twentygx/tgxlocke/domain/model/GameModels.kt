@@ -419,6 +419,8 @@ enum class BossGroup(val id: String, val label: String, val single: String) {
     EVIL_TEAM("evil_team", "Team Rocket", "Team Rocket"),
     ELITE_FOUR("elite_four", "Elite Four", "Elite Four"),
     CHAMPION("champion", "Champion", "Champion"),
+    /** Notable optional or mid-game fights that are not a rival, gym leader or evil team (Run & Bun's Chelle, Eusine, Elder Li). */
+    MINI_BOSS("mini_boss", "Mini-bosses", "Mini-boss"),
     ;
 
     /** [label] in [game]: the evil team goes by the game's name for it ("Team Galactic"). */
@@ -453,6 +455,37 @@ data class RivalPaths(val name: String, val description: String, val options: Li
 /** One way the rival's team can go (Yellow: `jolteon`, `flareon`, `vaporeon`). */
 data class RivalPath(val id: String, val name: String, val description: String)
 
+/** How the game picks among a boss's alternate teams (`bosses.json` `alternate_teams.rule`). */
+enum class TeamRule(val id: String) {
+    /** The game draws one at fight time, so you can't know which until you are in the room. */
+    RANDOM("random"),
+    /** The weekday decides, which you can know in advance. */
+    DAY_OF_WEEK("day_of_week"),
+    /** You pick: your choice earlier in the game, or which of several fights you take. */
+    PLAYER_CHOICE("player_choice"),
+    /** Something else, which the note says. */
+    OTHER("other"),
+    ;
+
+    /** Whether you can know the team before the fight: only then does a picked team set the level cap. */
+    val knownInAdvance: Boolean get() = this == DAY_OF_WEEK || this == PLAYER_CHOICE
+
+    companion object {
+        fun fromId(id: String?): TeamRule = entries.firstOrNull { it.id == id } ?: OTHER
+    }
+}
+
+/** `alternate_teams`: a boss with several teams for the same player (starter, character, rival path), and how one is chosen. */
+data class AlternateTeams(val rule: TeamRule, val note: String? = null) {
+    /** How one of [count] teams is chosen, in a sentence: the data's note where it has one. */
+    fun describe(count: Int): String = note ?: when (rule) {
+        TeamRule.RANDOM -> "The game draws one of $count teams at random, so you can't tell which until the fight."
+        TeamRule.DAY_OF_WEEK -> "The team depends on the day of the week."
+        TeamRule.PLAYER_CHOICE -> "You choose which of $count teams you face."
+        TeamRule.OTHER -> "This boss has $count teams."
+    }
+}
+
 /** One party of a boss. Rivals and the Champion have one per player starter, and per [player] where the game has them. */
 data class BossVariant(
     /** The player's starter species this party answers; null for bosses with one party. */
@@ -467,6 +500,8 @@ data class BossVariant(
     /** Bag items the trainer uses (Full Restores etc.). */
     val items: List<String> = emptyList(),
     val doubleBattle: Boolean = false,
+    /** What to call this party among its alternates ("Team 2", "Monday"); null: "Team <n>". */
+    val label: String? = null,
 )
 
 data class Boss(
@@ -488,29 +523,59 @@ data class Boss(
     val nzsav: String? = null,
     /** What the data says about the fight itself (a multi battle, who fights beside you), boss and trainer notes together. */
     val notes: List<String> = emptyList(),
+    /** Set when [variants] holds several teams for the same player: how the game picks one. */
+    val alternates: AlternateTeams? = null,
 ) {
+    /**
+     * Every team that can face this player, in data order: the variants that share the selector
+     * (starter, player character, rival path) of the one that fits. A run with no player or path
+     * picked gets the first one's. More than one when the boss has [alternates].
+     */
+    fun teamsFor(playerStarter: String?, player: String? = null, rivalPath: String? = null): List<BossVariant> {
+        val forStarter = variants.filter { playerStarter != null && it.playerStarter == playerStarter }
+            .ifEmpty { variants.filter { it.playerStarter == null } }
+            .ifEmpty { variants }
+        val forPlayer = forStarter.filter { player != null && it.player == player }.ifEmpty { forStarter }
+        val fits = forPlayer.firstOrNull { rivalPath != null && it.rivalPath == rivalPath } ?: forPlayer.first()
+        return variants.filter { it.playerStarter == fits.playerStarter && it.player == fits.player && it.rivalPath == fits.rivalPath }
+    }
+
+    /** What to call team [index] among [teams]: its label, else "Team 2". */
+    fun teamLabel(teams: List<BossVariant>, index: Int): String = teams[index].label ?: "Team ${index + 1}"
+
+    /** The teams [run] can face. */
+    fun teamsFor(run: Run): List<BossVariant> = teamsFor(run.starter, run.player, run.rivalPath)
+
+    /** The index into [teamsFor] that [run] has picked (clamped), or null when it has not picked one. */
+    fun pickedTeam(run: Run): Int? = run.teamPicks[id]?.let { it.coerceIn(0, teamsFor(run).lastIndex) }
+
     /**
      * The party this run faces: the variant for its starter and, where the game has player
      * characters, its [player], and where it has rival paths, its [rivalPath]. A run with no
      * player or path picked gets the first one's.
      */
-    fun teamFor(playerStarter: String?, player: String? = null, rivalPath: String? = null): BossVariant {
-        val forStarter = variants.filter { playerStarter != null && it.playerStarter == playerStarter }
-            .ifEmpty { variants.filter { it.playerStarter == null } }
-            .ifEmpty { variants }
-        val forPlayer = forStarter.filter { player != null && it.player == player }.ifEmpty { forStarter }
-        return forPlayer.firstOrNull { rivalPath != null && it.rivalPath == rivalPath } ?: forPlayer.first()
+    fun teamFor(playerStarter: String?, player: String? = null, rivalPath: String? = null, pick: Int? = null): BossVariant {
+        val teams = teamsFor(playerStarter, player, rivalPath)
+        return teams[(pick ?: 0).coerceIn(0, teams.lastIndex)]
     }
 
-    /** The party [run] faces: [teamFor] its starter, player and rival path. */
-    fun teamFor(run: Run): BossVariant = teamFor(run.starter, run.player, run.rivalPath)
+    /** The party [run] faces: [teamFor] its starter, player and rival path, and the alternate it picked for this boss. */
+    fun teamFor(run: Run): BossVariant = teamFor(run.starter, run.player, run.rivalPath, run.teamPicks[id])
 
-    /** The cap this boss sets: the game's enforced cap when it has one, else its party's highest level. */
-    fun levelCap(playerStarter: String?, player: String? = null, rivalPath: String? = null): Int =
-        enforcedLevelCap ?: teamFor(playerStarter, player, rivalPath).party.maxOf { it.level }
+    /**
+     * The cap this boss sets: the game's enforced cap when it has one, else the party's highest
+     * level. Across alternates it is the highest of them, since you can't tell which you will
+     * meet; only a rule that is known in advance ([TeamRule.knownInAdvance]) lets a [pick] narrow it.
+     */
+    fun levelCap(playerStarter: String?, player: String? = null, rivalPath: String? = null, pick: Int? = null): Int {
+        enforcedLevelCap?.let { return it }
+        val teams = teamsFor(playerStarter, player, rivalPath)
+        val narrowed = if (alternates?.rule?.knownInAdvance == true && pick != null) listOf(teams[pick.coerceIn(0, teams.lastIndex)]) else teams
+        return narrowed.maxOf { t -> t.party.maxOf { it.level } }
+    }
 
     /** The cap this boss sets for [run]. */
-    fun levelCap(run: Run): Int = levelCap(run.starter, run.player, run.rivalPath)
+    fun levelCap(run: Run): Int = levelCap(run.starter, run.player, run.rivalPath, run.teamPicks[id])
 }
 
 data class Badge(val id: String, val num: Int, val name: String, val bossId: String)

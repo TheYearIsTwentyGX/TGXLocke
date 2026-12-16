@@ -98,11 +98,9 @@ CLASSES = ["Pokemon Trainer", "Team Aqua Grunt", "Team Magma Grunt", "Aqua Leade
 
 # --------------------------------------------------------------------------- bosses
 
-E, R, G = "evil_team", "rival", "gym_leader"
+E, R, G, M = "evil_team", "rival", "gym_leader", "mini_boss"
 # (id, name, kind, section, battle titles (fought one after the other), extra, nuzlocke.app id)
 # A rival entry's titles are the doc's three variants, told apart by the starter line May leads with.
-MINI_BOSS_NOTE = ("A boss the hack adds, not a rival: filed with the rivals here because the app has no group for it "
-                  "(nuzlocke.app lists it as a mini-boss).")
 
 BOSSES = [
     ("rival_route_103", "May (Route 103)", R, "Route 103", ["Pokemon Trainer May"], {"rival": True}, "r0"),
@@ -111,11 +109,11 @@ BOSSES = [
     ("grunt_museum_2", "Aqua Grunt (Oceanic Museum, second)", E, "Slateport Museum", [("Team Aqua Grunt", 2)], {}, "aq3"),
     ("brawly", "Brawly", G, "Dewford Gym", ["Leader Brawly"], {"badge": "knuckle", "gym": 1}, "1"),
     ("roxanne", "Roxanne", G, "Rustboro Gym", ["Leader Roxanne"], {"badge": "stone", "gym": 2}, "2"),
-    ("chelle_route_117", "Chelle (Route 117)", R, "Route 117", ["Pokemon Trainer Chelle"], {"notes": MINI_BOSS_NOTE}, "mb1"),
+    ("chelle_route_117", "Chelle (Route 117)", M, "Route 117", ["Pokemon Trainer Chelle"], {}, "mb1"),
     ("wattson", "Wattson", G, "Mauville's Gym", ["Leader Wattson"], {"badge": "dynamo", "gym": 3}, "3"),
     ("rival_cycling_road", "May (Cycling Road)", R, "Route 110 (Cycling Road)", ["Pokemon Trainer May"], {"rival": True}, "r1"),
     ("norman", "Norman", G, "Petalburg Gym", ["Leader Norman"], {"badge": "balance", "gym": 4}, "4"),
-    ("vito_fallarbor", "Winstrate Vito (Fallarbor Town)", R, "Fallarbor", ["Winstrate Vito"], {"notes": MINI_BOSS_NOTE}, "mb2"),
+    ("vito_fallarbor", "Winstrate Vito (Fallarbor Town)", M, "Fallarbor", ["Winstrate Vito"], {}, "mb2"),
     ("maxie_mt_chimney", "Maxie (Mt. Chimney)", E, "Mt. Chimney", ["Magma Leader Maxie"], {}, "mg1"),
     ("flannery", "Flannery", G, "Lavaridge Gym", ["Leader Flannery"], {"badge": "heat", "gym": 5}, "5"),
     ("shelly_weather_institute", "Shelly (Weather Institute)", E, "Weather Institute", ["Aqua Admin Shelly"], {}, "aq4"),
@@ -132,7 +130,7 @@ BOSSES = [
     ("archie_seafloor_cavern", "Archie (Seafloor Cavern)", E, "Seafloor Cavern, permanent Aurora Veil", ["Aqua Leader Archie"], {}, "aq7"),
     ("juan", "Juan", G, "Sootopolis Gym (1F)", ["Leader Juan"], {"badge": "rain", "gym": 8}, "8"),
     ("wally_victory_road", "Wally (Victory Road)", R, "Victory Road (1F)", ["Pokemon Trainer Wally"], {}, "w1"),
-    ("vito_victory_road", "Winstrate Vito (Victory Road)", R, "Victory Road (1F)", ["Winstrate Vito"], {"notes": MINI_BOSS_NOTE}, "mb3"),
+    ("vito_victory_road", "Winstrate Vito (Victory Road)", M, "Victory Road (1F)", ["Winstrate Vito"], {}, "mb3"),
     ("sidney", "Sidney", "elite_four", "Pokémon League", [("Elite Four Sidney", 1)], {}, "e1"),
     ("sidney_doubles", "Sidney (doubles)", "elite_four", "Pokémon League", [("Elite Four Sidney", 2)], {"doubles_choice": True}, "ed1"),
     ("phoebe", "Phoebe", "elite_four", "Pokémon League", [("Elite Four Phoebe", 1)], {}, "e2"),

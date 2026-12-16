@@ -854,12 +854,12 @@ class Build:
             rec["level_cap"] = max(v["max_level"] for v in variants)
             rec["enforced_level_cap"] = self.caps[phase][1 if hardcore else 0]
             rec["nzsav"] = b["nzsav"] + ("_hard" if hardcore else "")
+            if len(ids) > 1 and not b.get("rival") and not b.get("tag"):  # several teams for one fight
+                rec["alternate_teams"] = OrderedDict(rule="random", note=f"The game picks one of {len(ids)} teams at random.")
             rec["variants"] = variants
             notes = [b["notes"]] if b.get("notes") else []
             if b.get("ally"):
                 notes.append(f"Ally: {self.d['trainers'][b['ally']]['name']}.")
-            if len(ids) > 1 and not b.get("rival") and not b.get("tag"):
-                notes.append("The first team is shown; the others are in the trainer list.")
             if notes:
                 rec["notes"] = " ".join(notes)
             rec["_phase"] = phase

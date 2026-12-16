@@ -9,11 +9,13 @@ import com.twentygx.tgxlocke.domain.model.HackInfo
 import com.twentygx.tgxlocke.domain.model.Mechanics
 import com.twentygx.tgxlocke.domain.model.Stat
 import com.twentygx.tgxlocke.domain.model.StatModel
+import com.twentygx.tgxlocke.domain.model.TeamRule
 import com.twentygx.tgxlocke.domain.model.TypeChartEra
 import com.twentygx.tgxlocke.domain.model.VersionGroups
 import com.twentygx.tgxlocke.domain.model.Badge
 import com.twentygx.tgxlocke.domain.model.BaseStats
 import com.twentygx.tgxlocke.domain.model.Boss
+import com.twentygx.tgxlocke.domain.model.AlternateTeams
 import com.twentygx.tgxlocke.domain.model.BossGroup
 import com.twentygx.tgxlocke.domain.model.BossPokemon
 import com.twentygx.tgxlocke.domain.model.BossVariant
@@ -303,6 +305,7 @@ internal object GameDataMapper {
                 playerStarter = v.playerStarter,
                 player = v.player,
                 rivalPath = v.rivalPath,
+                label = v.label,
                 party = t.party.map { p ->
                     BossPokemon(p.species, p.level, p.moves, p.ability, p.heldItem, p.nature, p.gender, p.iv)
                 },
@@ -317,6 +320,7 @@ internal object GameDataMapper {
         rematch = b.rematch,
         enforcedLevelCap = b.enforcedLevelCap,
         nzsav = b.nzsav,
+        alternates = b.alternateTeams?.let { AlternateTeams(TeamRule.fromId(it.rule), it.note) },
         notes = (listOfNotNull(b.notes) + b.variants.mapNotNull { trainers[it.trainer]?.notes }).distinct(),
     )
 

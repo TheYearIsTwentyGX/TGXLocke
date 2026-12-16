@@ -736,7 +736,7 @@ class Build:
                 if len(ids) != 4 or tid not in ids:
                     raise SystemExit(f"{b['id']}: expected four Round 1 teams, got {ids}")
                 b["variants"] = [OrderedDict(player_starter=None, trainer=t) for t in ids]
-                b["notes"] = "Each first-round challenge draws one of four teams at random (Trainer Pokemon.txt)."
+                b["alternate_teams"] = OrderedDict(rule="random", note="Each first-round challenge draws one of four teams at random (Trainer Pokemon.txt).")
             out.append(b)
         # the battles the hack adds
         starters = self.base_game["starters"]

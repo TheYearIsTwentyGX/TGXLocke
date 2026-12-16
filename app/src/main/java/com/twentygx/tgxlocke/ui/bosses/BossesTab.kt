@@ -82,7 +82,11 @@ fun BossesTab(state: RunState, padding: PaddingValues, actions: RunActions) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(boss.name, style = MaterialTheme.typography.titleLarge)
                     Text(
-                        listOfNotNull(state.data.bossSubtitle(boss), if (beaten) "beaten" else null).joinToString(", "),
+                        listOfNotNull(
+                            state.data.bossSubtitle(boss),
+                            boss.teamsFor(state.run).size.takeIf { it > 1 }?.let { "$it possible teams" },
+                            if (beaten) "beaten" else null,
+                        ).joinToString(", "),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (beaten) c.leaf else c.inkMuted,
                     )

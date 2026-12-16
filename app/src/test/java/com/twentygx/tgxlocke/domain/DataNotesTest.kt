@@ -32,7 +32,7 @@ class DataNotesTest {
 
     @Test fun renegadePlatinumKeepsBossAndSpecialNotes() {
         val rp = load("renegade_platinum")
-        assertTrue(rp.bosses.any { it.notes.isNotEmpty() })
+        assertTrue(rp.bosses.any { it.alternates?.note.orEmpty().contains("one of four teams") })
         assertTrue(rp.specials.any { !it.notes.isNullOrBlank() })
     }
 
