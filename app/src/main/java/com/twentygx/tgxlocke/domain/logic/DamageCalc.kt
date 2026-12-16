@@ -72,7 +72,11 @@ data class Combatant(
     val playerSide: Boolean = false,
     /** The rules the stats are built with; [DamageCalc.calculate] sets the game's. */
     val mechanics: Mechanics = DamageCalc.DEFAULT_MECHANICS,
+    /** The Tera Type when this Pokémon has Terastallized (Gen 9), else null. */
+    val teraType: PokemonType? = null,
 ) {
+    /** The types it defends with: its Tera Type alone once Terastallized. */
+    val defendingTypes: List<PokemonType> get() = teraType?.let(::listOf) ?: species.types
     val base: BaseStats? get() = species.baseStats
 
     fun hp(): Int? = base?.let { Stats.hp(mechanics, it.hp, spread, level) }
@@ -121,6 +125,8 @@ sealed interface DamageOutcome {
         val attackStat: Int,
         val defenseStat: Int,
         val stab: Boolean,
+        /** 1.0, 1.5, or 2.0 for a Terastallized Pokémon's own type. */
+        val stabMultiplier: Double = if (stab) 1.5 else 1.0,
         val effectiveness: Double,
         val critical: Boolean,
         val burned: Boolean,
@@ -158,7 +164,9 @@ object DamageCalc {
         val attacker = input.attacker.copy(mechanics = m)
         val defender = input.defender.copy(mechanics = m)
         val move = input.move
-        val type = move.type
+        val tera = attacker.teraType.takeIf { m.terastal }
+        // Tera Blast takes the Tera Type of a Terastallized user.
+        val type = if (tera != null && move.id == "tera_blast") tera else move.type
         val rawPower = input.powerOverride ?: move.power
         if (move.category == MoveCategory.STATUS || rawPower == null || rawPower == 0) {
             return DamageOutcome.Blocked(DamageBlock.STATUS_MOVE)
@@ -187,14 +195,21 @@ object DamageCalc {
             if (defender.playerSide && defender.badgeBoosted(defStat, badges)) add("${m.statShort(defStat)} ×1.1 from your badges")
         }
 
-        val stab = type in attacker.species.types
+        val ownType = type in attacker.species.types
+        val stab = ownType || type == tera
+        // Terastallizing into one of its own types makes that type's STAB ×2 (8192/4096); any other STAB is ×1.5.
+        val stabMod = when {
+            tera != null && type == tera && ownType -> 8192
+            stab -> 6144
+            else -> 4096
+        }
         val flatImmune = defenderAbility != null && (
             (type == PokemonType.GROUND && defenderAbility == "levitate") ||
                 (type == PokemonType.FIRE && defenderAbility == "flash_fire") ||
                 (type == PokemonType.WATER && defenderAbility == "water_absorb") ||
                 (type == PokemonType.ELECTRIC && defenderAbility == "volt_absorb")
             )
-        val steps = if (flatImmune) listOf(0) else Gen3.typeSteps(data, type, defender.species.types)
+        val steps = if (flatImmune) listOf(0) else Gen3.typeSteps(data, type, if (m.terastal) defender.defendingTypes else defender.species.types)
         val effectiveness = steps.fold(1.0) { acc, s -> acc * s / 10.0 }
         val level = attacker.level
         val rolls = when (m.damageFormula) {
@@ -203,7 +218,7 @@ object DamageCalc {
             DamageFormula.GEN3 -> rollsGen3(physical, level, rawPower, attack, defense, input.critical, burned, stab, steps)
             DamageFormula.GEN4 -> rollsGen4(level, rawPower, attack, defense, input.critical, burned, stab, steps)
             DamageFormula.GEN5, DamageFormula.GEN6_PLUS ->
-                rollsModern(level, rawPower, attack, defense, if (input.critical) m.critMultiplier else null, burned, stab, steps)
+                rollsModern(level, rawPower, attack, defense, if (input.critical) m.critMultiplier else null, burned, stabMod, steps)
         }
         return DamageOutcome.Calculated(
             rolls = rolls,
@@ -213,6 +228,7 @@ object DamageCalc {
             attackStat = attack,
             defenseStat = defense,
             stab = stab,
+            stabMultiplier = stabMod / 4096.0,
             effectiveness = effectiveness,
             critical = input.critical,
             burned = input.burned && physical,
@@ -288,14 +304,14 @@ object DamageCalc {
     }
 
     /** Gen 5 on, as Smogon's `getBaseDamage` and `getFinalDamage`: 4096-scale modifiers, rounding half down. */
-    private fun rollsModern(level: Int, power: Int, attack: Int, defense: Int, crit: Double?, burned: Boolean, stab: Boolean, steps: List<Int>): List<Int> {
+    private fun rollsModern(level: Int, power: Int, attack: Int, defense: Int, crit: Double?, burned: Boolean, stabMod: Int, steps: List<Int>): List<Int> {
         if (0 in steps) return List(16) { 0 }
         var base = (2 * level / 5 + 2) * power * attack / defense / 50 + 2
         if (crit != null) base = Math.floor(base * crit).toInt()
         val effectiveness = steps.fold(1.0) { acc, s -> acc * s / 10.0 }
         return (0..15).map { i ->
             val rolled = base * (85 + i) / 100
-            val withStab = if (stab) rolled * 6144.0 / 4096 else rolled.toDouble()
+            val withStab = rolled * stabMod / 4096.0
             var d = Math.floor(pokeRound(withStab) * effectiveness).toInt()
             if (burned) d /= 2
             maxOf(1, d)

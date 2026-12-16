@@ -322,7 +322,13 @@ private fun BossMon(state: RunState, boss: Boss, prep: BossMonPrep, index: Int, 
             DexToken(species, size = 44.dp)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(species?.name ?: "#${p.speciesId}", style = MaterialTheme.typography.titleLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { species?.types?.forEach { TypeChip(it) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    species?.types?.forEach { TypeChip(it) }
+                    p.teraType?.takeIf { state.data.game.mechanics.terastal }?.let {
+                        Text("Tera", style = MaterialTheme.typography.labelSmall, color = c.inkMuted, modifier = Modifier.padding(start = 6.dp))
+                        TypeChip(it)
+                    }
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("Lv", style = MaterialTheme.typography.labelSmall, color = c.inkMuted)

@@ -62,6 +62,8 @@ data class Ruleset(
     val hideaways: Boolean = false,
     /** Count Max Raid Battle dens (Sword and Shield) as a place's encounter. Off: the raid tables are left out. */
     val maxRaidDens: Boolean = false,
+    /** Count Tera Raid Battles (Scarlet and Violet) as encounters. Off: the raid tables are left out, and the place with them. */
+    val teraRaids: Boolean = false,
     val subAreas: SubAreaMode = SubAreaMode.ONE_ENCOUNTER,
     val encounterSuggestions: Boolean = true,
     val nicknameClause: Boolean = true,

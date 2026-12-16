@@ -33,6 +33,8 @@ data class Mechanics(
     val smogonGen: String? = null,
     /** Where breeding (and so egg moves) first becomes possible; null when the game has no breeding. */
     val breeding: Breeding? = null,
+    /** Terastallization exists (Scarlet and Violet): a boss Pokémon may carry a Tera Type. */
+    val terastal: Boolean = false,
 ) {
     /** The game has Poké Radar or dual-slot tables, which a ruleset may opt into ([Ruleset.radarAndDualSlot]). */
     val hasOptInConditions: Boolean get() = "radar" in encounterConditions || "dual_slot" in encounterConditions

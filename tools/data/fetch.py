@@ -137,11 +137,18 @@ POKEMONDB_SAMPLE_GEN8 = ["grookey", "scorbunny", "sobble", "skwovet", "rookidee"
                          "eiscue", "morpeko", "cufant", "dracozolt", "duraludon", "dreepy", "zigzagoon", "corsola", "sirfetchd",
                          "eevee", "magikarp", "charmander", "riolu"]
 
+# Species whose Scarlet and Violet learnsets validate.py compares with pokemondb.net's /moves/9 pages (Scarlet/Violet tab).
+POKEMONDB_SAMPLE_GEN9 = ["sprigatito", "fuecoco", "quaxly", "lechonk", "tarountula", "nymble", "pawmi", "tandemaus", "fidough",
+                         "smoliv", "squawkabilly", "nacli", "charcadet", "tadbulb", "wattrel", "maschiff", "shroodle", "bramblin",
+                         "toedscool", "klawf", "capsakid", "rellor", "flittle", "tinkatink", "wiglett", "bombirdier", "finizen",
+                         "varoom", "cyclizar", "orthworm", "glimmet", "greavard", "flamigo", "cetoddle", "veluza", "dondozo",
+                         "tatsugiri", "frigibax", "gimmighoul", "eevee", "magikarp", "riolu"]
+
 
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5] + [(x, 6) for x in POKEMONDB_SAMPLE_GEN6] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8_BDSP] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8]:
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5] + [(x, 6) for x in POKEMONDB_SAMPLE_GEN6] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8_BDSP] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8] + [(x, 9) for x in POKEMONDB_SAMPLE_GEN9]:
         f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue

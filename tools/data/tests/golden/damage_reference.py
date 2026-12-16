@@ -45,7 +45,8 @@ def effectiveness(chart, move_type, defender_types):
 
 def rby_gsc(gen, c):
     """calculateRBYGSC, for a damaging move with no boosts, items or weather."""
-    eff = effectiveness(c["chart"], c["move_type"], c["defender_types"])
+    # Gen 9: a Terastallized defender has its Tera Type alone (gen789.ts, calculateSMSSSV).
+    eff = effectiveness(c["chart"], c["move_type"], [c["defender_tera"]] if c.get("defender_tera") else c["defender_types"])
     if eff[0] * (eff[1] if len(eff) > 1 else 1) == 0:
         return [0] * 39
     physical = c["category"] == "physical"
@@ -87,7 +88,8 @@ def rby_gsc(gen, c):
 
 def dpp(c):
     """calculateDPP, no items or abilities."""
-    eff = effectiveness(c["chart"], c["move_type"], c["defender_types"])
+    # Gen 9: a Terastallized defender has its Tera Type alone (gen789.ts, calculateSMSSSV).
+    eff = effectiveness(c["chart"], c["move_type"], [c["defender_tera"]] if c.get("defender_tera") else c["defender_types"])
     if 0.0 in eff:
         return [0] * 16
     physical = c["category"] == "physical"
@@ -113,7 +115,8 @@ def dpp(c):
 
 def bwxy(gen, c):
     """calculateBWXY / calculateSMSSSV core: getBaseDamage, crit, getFinalDamage."""
-    eff = effectiveness(c["chart"], c["move_type"], c["defender_types"])
+    # Gen 9: a Terastallized defender has its Tera Type alone (gen789.ts, calculateSMSSSV).
+    eff = effectiveness(c["chart"], c["move_type"], [c["defender_tera"]] if c.get("defender_tera") else c["defender_types"])
     total = 1.0
     for e in eff:
         total *= e
@@ -126,7 +129,8 @@ def bwxy(gen, c):
     base = math.floor(math.floor(math.floor(math.floor((2 * c["level"]) / 5 + 2) * c["power"]) * attack / defense) / 50 + 2)
     if c["crit"]:
         base = math.floor(base * (1.5 if gen > 5 else 2))
-    stab = 6144 if c["move_type"] in c["attacker_types"] else 4096
+    # util.ts getStabMod: +2048 for an original type, +2048 more when the Tera Type is the move's.
+    stab = 4096 + (2048 if c["move_type"] in c["attacker_types"] else 0) + (2048 if c.get("attacker_tera") == c["move_type"] else 0)
     burned = c["burned"] and physical
     out = []
     for i in range(16):
@@ -146,7 +150,7 @@ def rolls(c):
         return rby_gsc(int(f[-1]), c)
     if f == "gen4":
         return dpp(c)
-    return bwxy(5 if f == "gen5" else 6, c)
+    return bwxy(5 if f == "gen5" else 6, c)  # gen6_plus and gen9 share the formula
 
 
 # Base stats as each generation has them. Gen 1 Special is both spa and spd.
@@ -165,7 +169,7 @@ AZUMARILL = {"hp": 100, "atk": 50, "def": 80, "spa": 60, "spd": 80, "spe": 50}
 
 
 def case(name, formula, chart, attacker, a_types, defender, d_types, move_type, category, power, level=100,
-         defender_level=None, crit=False, burned=False, dv=15, statexp=10000, iv=31, ev=0):
+         defender_level=None, crit=False, burned=False, dv=15, statexp=10000, iv=31, ev=0, attacker_tera=None, defender_tera=None):
     c = {
         "name": name, "formula": formula, "chart": chart,
         "attacker_base": attacker, "attacker_types": a_types,
@@ -174,6 +178,10 @@ def case(name, formula, chart, attacker, a_types, defender, d_types, move_type, 
         "level": level, "defender_level": defender_level or level,
         "crit": crit, "burned": burned,
     }
+    if attacker_tera:
+        c["attacker_tera"] = attacker_tera
+    if defender_tera:
+        c["defender_tera"] = defender_tera
     if formula in ("gen1", "gen2"):
         c.update(dv=dv, statexp=statexp)
     else:
@@ -210,6 +218,13 @@ CASES = [
          "dragon", "physical", 80, level=50),
     case("Gen 6 burn halves after the roll", "gen6_plus", "gen6_plus", TYRANITAR, ["rock", "dark"], GENGAR, ["ghost", "poison"], "dark",
          "physical", 80, level=50, burned=True),
+    # Gen 9 Terastallization; checked against @smogon/calc 0.12.0 (npm) with the same species, levels and spreads.
+    case("Gen 9 Tera into its own type: Ground STAB x2", "gen9", "gen6_plus", GARCHOMP, ["dragon", "ground"], LUCARIO,
+         ["fighting", "steel"], "ground", "physical", 100, level=50, attacker_tera="ground"),
+    case("Gen 9 Tera into a new type: Fairy STAB x1.5", "gen9", "gen6_plus", GARCHOMP, ["dragon", "ground"], SALAMENCE,
+         ["dragon", "flying"], "fairy", "physical", 90, level=50, attacker_tera="fairy"),
+    case("Gen 9 a Tera Water defender takes Dragon neutrally", "gen9", "gen6_plus", GARCHOMP, ["dragon", "ground"], SALAMENCE,
+         ["dragon", "flying"], "dragon", "physical", 80, level=50, ev=252, defender_tera="water"),
 ]
 
 

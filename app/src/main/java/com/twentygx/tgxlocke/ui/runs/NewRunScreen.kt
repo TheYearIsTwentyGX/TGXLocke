@@ -131,7 +131,8 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
                 RulesetEditor(ruleset, onChange = { ruleset = it }, offerRadarAndDualSlot = data?.game?.mechanics?.hasOptInConditions == true,
                     offerSosAndIslandScan = data?.let(WildTables::hasOptInMethods) == true,
                     offerHideaways = data?.let(WildTables::hasHideaways) == true,
-                    offerMaxRaidDens = data?.let(WildTables::hasRaidDens) == true)
+                    offerMaxRaidDens = data?.let(WildTables::hasRaidDens) == true,
+                    offerTeraRaids = data?.let(WildTables::hasTeraRaids) == true)
             }
         }
         Button(

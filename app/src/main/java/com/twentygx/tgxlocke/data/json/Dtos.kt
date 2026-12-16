@@ -340,6 +340,7 @@ internal class TrainerMonDto(
     val nature: String? = null,
     val gender: String? = null,
     @SerialName("held_item") val heldItem: String? = null,
+    @SerialName("tera_type") val teraType: String? = null,
 )
 
 @Serializable internal class BossesFileDto(val bosses: List<BossDto>)

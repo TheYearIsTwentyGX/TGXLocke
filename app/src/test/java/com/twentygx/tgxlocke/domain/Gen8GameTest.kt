@@ -106,7 +106,7 @@ class Gen8GameTest {
         assertFalse(WildTables.counts(raid, Ruleset.Nuzlocke))
         assertTrue(WildTables.counts(raid, Ruleset.Nuzlocke.copy(maxRaidDens = true)))
         assertEquals("Max Raid", raid.method.label)
-        assertEquals("3★ dens", EncounterConditions.label("stars:3"))
+        assertEquals("3★", EncounterConditions.label("stars:3"))
         // A species found only in a zone's dens is a candidate only with dens on.
         val raidOnly = sword.location("bridge_field")!!.areas.flatMap { it.wild }.groupBy { it.speciesId }
             .filterValues { ws -> ws.all { it.method.isRaidDen } }.keys

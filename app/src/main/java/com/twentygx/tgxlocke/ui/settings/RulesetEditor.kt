@@ -26,7 +26,7 @@ import com.twentygx.tgxlocke.ui.theme.LockeShapes
  */
 @Composable
 fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier, offerRadarAndDualSlot: Boolean = false, offerSosAndIslandScan: Boolean = false,
-    offerHideaways: Boolean = false, offerMaxRaidDens: Boolean = false) {
+    offerHideaways: Boolean = false, offerMaxRaidDens: Boolean = false, offerTeraRaids: Boolean = false) {
     fun edit(t: Ruleset.() -> Ruleset) = onChange(ruleset.edit(t))
     Column(modifier) {
         ChoiceRow(
@@ -71,6 +71,12 @@ fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modif
             ToggleRow(
                 "Max Raid dens", ruleset.maxRaidDens, { edit { copy(maxRaidDens = it) } },
                 detail = "On: a Wild Area zone's raid dens count toward its encounter. Off: raids are left out.",
+            )
+        }
+        if (offerTeraRaids) {
+            ToggleRow(
+                "Tera Raid Battles", ruleset.teraRaids, { edit { copy(teraRaids = it) } },
+                detail = "On: Tera Raids count as an encounter, or one per star rating with one per area. Off: raids are left out.",
             )
         }
         ChoiceRow(

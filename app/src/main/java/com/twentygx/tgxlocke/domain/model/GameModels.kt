@@ -231,6 +231,9 @@ value class EncounterMethod(val id: String) {
     /** A Max Raid den: a run counts it only when [Ruleset.maxRaidDens] opts in. */
     val isRaidDen: Boolean get() = id == "max_raid"
 
+    /** A Tera Raid Battle: a run counts it only when [Ruleset.teraRaids] opts in. */
+    val isTeraRaid: Boolean get() = id == "tera_raid"
+
     private class Known(val label: String, val order: Int, val rod: Boolean = false)
 
     companion object {
@@ -259,6 +262,8 @@ value class EncounterMethod(val id: String) {
             "overworld_flying" to "Overworld (flying)", "overworld_ground" to "Overworld (ground)", "overworld_water" to "Overworld (water)",
             "berry_tree" to "Berry tree", "wanderer" to "Wanderer", "wanderer_water" to "Wanderer (water)", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",
+            // Scarlet and Violet: a Pokémon always standing at the same spot, and the Terastallized ones.
+            "fixed" to "Fixed spawn", "fixed_tera" to "Fixed spawn (Terastallized)",
         ).mapIndexed { i, (id, label) -> id to Known(label, i, rod = id.endsWith("_rod")) }.toMap()
 
         /** Every catalogued method, in display order. */
@@ -288,10 +293,12 @@ object EncounterConditions {
         val value = token.substringAfter(':', "")
         return when (kind) {
             "time" -> TIME[value] ?: GameData.prettify(value)
+            // Scarlet and Violet's biomes: `biome:rocky_area` reads "Rocky area".
+            "biome" -> value.replace('_', ' ').replaceFirstChar { it.uppercase() }
             "season" -> GameData.prettify(value)
             "weather" -> WEATHER[value] ?: GameData.prettify(value)
-            // Max Raid dens by star rating: `stars:3` reads "3★ dens".
-            "stars" -> "$value★ dens"
+            // Raids by star rating: `stars:3` reads "3★" (the method says Max Raid or Tera Raid).
+            "stars" -> "$value★"
             // A place with several swarming species has one table each: `swarm:joltik` reads "Swarm: Joltik".
             "swarm" -> if (value.isEmpty()) "Swarm" else "Swarm: ${GameData.prettify(value)}"
             "radar" -> "Poké Radar"
@@ -481,6 +488,8 @@ data class BossPokemon(
     val gender: String? = null,
     /** 0–31, the same for every stat. */
     val iv: Int? = null,
+    /** The Tera Type it Terastallizes into (Scarlet and Violet), or null. */
+    val teraType: PokemonType? = null,
 )
 
 /** A player character from `game.json` `players`: who the player is, which picks the rival. */

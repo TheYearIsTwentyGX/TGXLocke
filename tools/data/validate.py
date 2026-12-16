@@ -39,6 +39,7 @@ from tgxdata import gen6_checks  # noqa: E402
 from tgxdata import gen7_checks  # noqa: E402
 from tgxdata import bdsp_checks  # noqa: E402
 from tgxdata import gen8_checks  # noqa: E402
+from tgxdata import gen9_checks  # noqa: E402
 from tgxdata import redux_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 from tgxdata.cachedir import CACHE  # noqa: E402
@@ -500,6 +501,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: gen7_checks.spot_checks(g, D, check))(g) for g in ("sun", "moon", "ultra_sun", "ultra_moon")},
                **{g: (lambda g: lambda D: bdsp_checks.spot_checks(g, D, check))(g) for g in ("brilliant_diamond", "shining_pearl")},
                **{g: (lambda g: lambda D: gen8_checks.spot_checks(g, D, check))(g) for g in ("sword", "shield")},
+               **{g: (lambda g: lambda D: gen9_checks.spot_checks(g, D, check))(g) for g in ("scarlet", "violet")},
                **{g: (lambda g: lambda D: redux_checks.spot_checks(g, D, check))(g)
                   for g in ("blaze_black_2_redux", "volt_white_2_redux", "blaze_black_2_redux_challenge", "volt_white_2_redux_challenge")}}
 
@@ -543,12 +545,16 @@ POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen
                  "black": "Black/White", "white": "Black/White", "black_2": "Black 2/White 2", "white_2": "Black 2/White 2", "x": "X/Y", "y": "X/Y",
                  "omega_ruby": "Omega Ruby/Alpha Sapphire", "alpha_sapphire": "Omega Ruby/Alpha Sapphire",
                  "brilliant_diamond": "Brilliant Diamond/Shining Pearl", "shining_pearl": "Brilliant Diamond/Shining Pearl",
-                 "sword": "Sword/Shield", "shield": "Sword/Shield"}
+                 "sword": "Sword/Shield", "shield": "Sword/Shield", "scarlet": "Scarlet/Violet", "violet": "Scarlet/Violet"}
 
 # The Isle of Armor's move tutor (DLC): pokemondb's Sword/Shield tab lists these, the base game's data leaves them out.
 SWSH_DLC_TUTOR = {norm(m) for m in ("burning_jealousy", "coaching", "corrosive_gas", "dual_wingbeat", "expanding_force", "flip_turn",
                                     "grassy_glide", "lash_out", "meteor_beam", "misty_explosion", "poltergeist", "rising_voltage",
                                     "scale_shot", "scorching_sands", "skitter_smack", "steel_roller", "terrain_pulse", "triple_axel")}
+
+# TM172 to TM229 came with the Teal Mask and the Indigo Disk: pokemondb's Scarlet/Violet tab lists them, the base game's data
+# leaves them out.
+SV_BASE_TMS = 171
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):
@@ -607,6 +613,8 @@ def pokemondb_crosscheck(D, game):
             continue
         if POKEMONDB_TAB[game] == "Sword/Shield":
             theirs["tutor"] -= SWSH_DLC_TUTOR
+        if POKEMONDB_TAB[game] == "Scarlet/Violet":
+            theirs["tm"] = {n for n in theirs["tm"] if n <= SV_BASE_TMS}
         l = D["learn"][sid]
         mine = {"level_up": {(max(lvl, 1), norm(m)) for lvl, m in l["level_up"]},  # pokemondb lists evolution moves (0) at Lv1
                 "tm": {int(x[2:]) for x in l["machines"] if x.startswith("tm")},
