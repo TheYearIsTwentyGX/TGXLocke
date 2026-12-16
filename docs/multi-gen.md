@@ -77,6 +77,7 @@ The screenshots `docs/screenshots/gen2-*` show LeafGreen's data under Crystal's 
   - `slots[]` is optional.
 - `bosses.json`: `enforced_level_cap`.
 - `species.json`: `abilities` may be empty, and `female_percent` may be null (Gen 1).
+- `game.json`: `rival_paths`, and boss variants' `rival_path`, for a rival whose teams follow early battles rather than the starter (Yellow). A run stores the choice in `Run.rivalPath`, picked in New run and Run settings; `Boss.teamFor(run)` and `levelCap(run)` use it.
 
 ### Encounter methods
 

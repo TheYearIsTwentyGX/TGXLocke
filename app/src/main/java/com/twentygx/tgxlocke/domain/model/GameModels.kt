@@ -215,12 +215,12 @@ value class EncounterMethod(val id: String) {
         val SUPER_ROD = EncounterMethod("super_rod")
 
         private val CATALOGUE: Map<String, Known> = listOf(
-            "land" to "Grass or cave", "dark_grass" to "Dark grass", "rustling_grass" to "Rustling grass",
+            "land" to "Grass or cave", "safari" to "Safari Zone", "dark_grass" to "Dark grass", "rustling_grass" to "Rustling grass",
             "surf" to "Surfing", "rippling_water" to "Rippling water", "rock_smash" to "Rock Smash", "headbutt" to "Headbutt",
             "old_rod" to "Old Rod", "good_rod" to "Good Rod", "super_rod" to "Super Rod", "fishing_bubbles" to "Fishing in bubbles",
             "dust_cloud" to "Dust cloud", "shadows" to "Flying shadows", "honey_tree" to "Honey tree", "horde" to "Horde",
             "sos" to "SOS call", "island_scan" to "Island Scan", "overworld" to "Overworld", "symbol" to "Symbol encounter",
-            "wanderer" to "Wanderer", "safari" to "Safari Zone", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
+            "wanderer" to "Wanderer", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",
         ).mapIndexed { i, (id, label) -> id to Known(label, i, rod = id.endsWith("_rod")) }.toMap()
 

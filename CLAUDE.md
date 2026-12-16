@@ -1,6 +1,6 @@
 # TGXLocke
 
-A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. LeafGreen, FireRed, Ruby, Sapphire, Emerald, Gold, Silver, Crystal and Platinum are complete. So are two Emerald ROM hacks, Emerald Imperium and Inclement Emerald, each with a difficulty variant (overlays on Emerald, built from the hacks' source by `tools/data/tgxdata/hack_build.py`). Everything game-specific is keyed by game id, so other games slot in without changing the run model.
+A native Android Nuzlocke run tracker, the equivalent of nuzlocke.app. Red, Blue, Yellow, LeafGreen, FireRed, Ruby, Sapphire, Emerald, Gold, Silver, Crystal and Platinum are complete. So are two Emerald ROM hacks, Emerald Imperium and Inclement Emerald, each with a difficulty variant (overlays on Emerald, built from the hacks' source by `tools/data/tgxdata/hack_build.py`). Everything game-specific is keyed by game id, so other games slot in without changing the run model.
 
 ## Build
 

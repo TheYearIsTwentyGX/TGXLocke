@@ -8,9 +8,9 @@ python3 -I tools/data/build.py               # offline and deterministic; rewrit
 python3 -I tools/data/validate.py            # integrity checks, spot checks, pokemondb.net learnset cross-check
 ```
 
-- `fetch.py` downloads the decomp tarballs (the five pret decomps and the two Emerald hacks) and Smogon's ADV and GSC sets (pkmn/smogon `data/sets/gen3.json` and `gen2.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2), with a 2 s delay between requests, for the cross-check.
+- `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`) and the Emerald hacks (`tgxdata/hack_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`) and the Emerald hacks (`tgxdata/hack_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -19,7 +19,13 @@ python3 -I tools/data/tgxdata/platinum.py   # once; needs network. About 4,100 f
 python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/platinum and data/shared/platinum only
 ```
 
-`build.py` deletes only the games it builds and `shared/gen3`, so the two builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
+Red, Blue and Yellow have their own builder too. It reads the pokered and pokeyellow tarballs that `fetch.py` pins, and borrows species and move names from the Gen 2 and 3 output, so run it after `build.py`:
+
+```sh
+python3 -I tools/data/build_gen1.py         # offline; rewrites data/games/{red,blue,yellow} and data/shared/gen1 only
+```
+
+`build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
 
 To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.lock.json`, then run fetch, build and validate, and review the diff in `data/`.
 
@@ -41,6 +47,10 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/gen2_curated.py` | Hand-written Johto and Kanto knowledge: location order, gates, gifts and statics, bosses, per game where they differ |
 | `tgxdata/gen2_build.py` | Builds `data/shared/gen2` and `data/games/{gold,silver,crystal}` (called from `build.py`) |
 | `tgxdata/gen2_checks.py` | Gen 2 spot checks for `validate.py` |
+| `tgxdata/gen1.py` | pokered and pokeyellow readers: maps and their objects, wild and fishing tables, trainer parties and special moves, trades, prizes, hidden items, Gen 1 sprites and SGB palettes |
+| `tgxdata/gen1_curated.py` | Hand-written Kanto knowledge for Gen 1: location order, gates, gifts and statics, bosses (Yellow's rival paths) |
+| `tgxdata/gen1_build.py` | Builds `data/shared/gen1` and `data/games/{red,blue,yellow}` (called from `build_gen1.py`) |
+| `tgxdata/gen1_checks.py` | Gen 1 spot checks for `validate.py` |
 | `tgxdata/cdata.py` | A small C reader for pokeemerald-expansion trees: designated initializers and constant expressions, after the system `cpp` expands the source |
 | `tgxdata/expansion.py` | pokeemerald-expansion readers, for the modern layout (Imperium) and the old one (Inclement): species, forms, moves, abilities, learnsets, evolutions, items, trainer parties |
 | `tgxdata/hack_build.py` | Builds the Emerald hacks and their difficulty variants (`HACKS`), then turns each into an overlay on its base (`overlay_hacks`) |
@@ -55,6 +65,7 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/platinum_curated.py` | Hand-written Platinum knowledge: places in story order with their gates, bosses, gifts and statics, item gifts |
 | `tgxdata/platinum_checks.py` | Platinum spot checks for `validate.py` |
 | `tgxdata/gen4_trainers.py` | The Gen 4 trainer personality (`TrainerData_BuildParty`): nature, ability and gender |
+| `build_gen1.py` | Builds `data/games/{red,blue,yellow}` and `data/shared/gen1` (types, moves, machines, Smogon RBY sets, sprites) |
 | `build_platinum.py` | Builds `data/games/platinum` and `data/shared/platinum` (types, moves, machines, abilities, natures, Smogon DPP sets, sprites) |
 | `tests/` | stdlib unittest: `python3 -I -m unittest discover -s tools/data/tests -t tools/data`. `golden/` holds the pinned PokeAPI type charts and the damage-formula goldens (`damage_reference.py`, a port of @smogon/calc's mechanics) |
 | `build.py` | Assembles and writes JSON (`data/games`, `data/shared`; not `data/registry.json`) |

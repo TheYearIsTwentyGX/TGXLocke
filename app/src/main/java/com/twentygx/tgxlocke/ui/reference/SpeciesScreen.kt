@@ -40,6 +40,7 @@ import com.twentygx.tgxlocke.domain.logic.EvolutionText
 import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.ItemReference
 import com.twentygx.tgxlocke.domain.logic.Learnsets
+import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.WhereToFind
 import com.twentygx.tgxlocke.domain.model.Evolution
@@ -59,11 +60,11 @@ import com.twentygx.tgxlocke.ui.theme.ArchivoCondensed
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.LockeShapes
 
-enum class LearnTab(val label: String) {
-    LEVEL_UP("Level up"),
-    MACHINES("TM and HM"),
-    TUTORS("Tutor"),
-    EGG("Egg"),
+enum class LearnTab(val label: String, val method: LearnMethod) {
+    LEVEL_UP("Level up", LearnMethod.LEVEL_UP),
+    MACHINES("TM and HM", LearnMethod.MACHINE),
+    TUTORS("Tutor", LearnMethod.TUTOR),
+    EGG("Egg", LearnMethod.EGG),
 }
 
 @Composable
@@ -150,7 +151,7 @@ fun SpeciesContent(
         item { GroupHeading("Moves in ${data.game.name}") }
         item {
             PillSegments(
-                options = LearnTab.entries,
+                options = remember(data) { Learnsets.methodsIn(data).let { m -> LearnTab.entries.filter { it.method in m } } },
                 selected = tab,
                 label = { it.label },
                 onSelect = { tab = it },

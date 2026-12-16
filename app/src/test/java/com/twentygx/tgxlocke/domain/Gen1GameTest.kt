@@ -7,6 +7,7 @@ import com.twentygx.tgxlocke.domain.logic.DamageOutcome
 import com.twentygx.tgxlocke.domain.logic.EncounterEdits
 import com.twentygx.tgxlocke.domain.logic.EncounterLockout
 import com.twentygx.tgxlocke.domain.logic.EncounterOptions
+import com.twentygx.tgxlocke.domain.logic.Learnsets
 import com.twentygx.tgxlocke.domain.logic.LevelCaps
 import com.twentygx.tgxlocke.domain.logic.LocationReference
 import com.twentygx.tgxlocke.domain.logic.NzsavImport
@@ -23,6 +24,7 @@ import com.twentygx.tgxlocke.domain.model.EncounterMethod
 import com.twentygx.tgxlocke.domain.model.EncounterStatus
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
+import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.model.LevelCapScope
 import com.twentygx.tgxlocke.domain.model.MoveCategory
 import com.twentygx.tgxlocke.domain.model.PokemonType
@@ -86,6 +88,9 @@ class Gen1GameTest {
         assertEquals(listOf("pikachu"), yellow.starters)
         assertTrue(red.game.players.isEmpty() && red.game.rivalPaths == null)
         assertEquals(listOf("jolteon", "flareon", "vaporeon"), yellow.game.rivalPaths!!.options.map { it.id })
+        // No tutors and no eggs: the Pokémon page offers level up and TMs only.
+        for (d in games.values) assertEquals(setOf(LearnMethod.LEVEL_UP, LearnMethod.MACHINE), Learnsets.methodsIn(d))
+        assertEquals(LearnMethod.entries.toSet(), Learnsets.methodsIn(frData))
     }
 
     @Test
