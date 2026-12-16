@@ -291,6 +291,11 @@ Emerald Imperium and Inclement Emerald are Gen 3 games built with later generati
 - **Rules.** Emerald's version group with `mechanics` overrides (per-move split, Gen 6+ chart and damage, 1.5× crits, no EVs, no badge boosts). Bosses carry `enforced_level_cap`, the hack's own cap list.
 - **Checks.** `tgxdata/runbun_checks.py` (29 checks), each citing a document line, sheet or file; nuzlocke.app's `emrunbun` lists are the second source (all 35 league teams agree by species and level; 59 of its 71 places list the same species). `RunAndBunTest` covers the rules, a run per starter and player, May by starter, exact boss sets, doubles and the League's choice, the cap list and the next cap, Route 101 and lockout, damage with the split, Fairy and 1.5× crits, the changed evolutions and gifts, and the nzsav import.
 
+**Built from a hack's engine source:** Unbound (`data/games/unbound`, with `unbound_difficult` and `unbound_insane` over it). Its engine (CFRU) and species expansion (DPE) are public on their Unbound branches, so `tools/data/tgxdata/unbound_build.py` parses them with `decomp.py` under Unbound's defines, starting from the built FireRed data and the expansion records the other hacks carry for names, then diffs the result into an overlay on FireRed. The trainer sheets give each difficulty's bosses and caps; the Location Guide gives the specials and item places. See "Unbound" in `docs/data-schema.md`.
+
+- **Rules.** FireRed's version group with `mechanics` overrides (per-move split, Gen 6+ chart and damage, 1.5× crits, 252 EVs, no badge boosts). Swarms are tables with `swarm:<species>` conditions, read "Swarm: Joltik".
+- **Status.** `preview`: the wild tables and bosses have second sources, but the learnsets and move data have one. Flipping `status` to `complete` in the three `game.json` files (via `unbound_build.py`) bundles them.
+
 **Renegade Platinum's known gaps:**
 - Steel's Ghost and Dark resistances are inferred from the docs' silence, not stated.
 - Trainers without a detailed set in `Trainer Pokemon.txt` (the Elite Four and Cynthia among them) get the Gen 4 default moves (the last four level-up moves), IV 0 and their species' first ability; the real values are not documented. Natures the docs give as "?" are null.

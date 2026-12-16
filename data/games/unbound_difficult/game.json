@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"unbound_difficult",
+"id":"unbound_difficult",
+"name":"Pokémon Unbound (Difficult)",
+"status":"preview",
+"hack":{"base":"unbound","notes":"Difficult difficulty: its own boss teams, from the Difficult sheet of the 2.1.1.1 trainer documentation; the level caps are the same as Expert's."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}

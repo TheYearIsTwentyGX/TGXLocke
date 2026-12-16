@@ -89,13 +89,15 @@ class GameCatalogTest {
         val hacks = groups.single { it.hacks }
         assertEquals("ROM hacks", hacks.title)
         assertEquals(setOf("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict",
-            "run_and_bun", "radical_red", "radical_red_hardcore", "renegade_platinum", "renegade_platinum_classic"), hacks.games.map { it.id.value }.toSet())
-        assertTrue(hacks.games.all { it.supported })
+            "run_and_bun", "radical_red", "radical_red_hardcore", "unbound", "unbound_difficult", "unbound_insane",
+            "renegade_platinum", "renegade_platinum_classic"), hacks.games.map { it.id.value }.toSet())
+        // Unbound is a preview: listed, not playable.
+        assertEquals(setOf("unbound", "unbound_difficult", "unbound_insane"), hacks.games.filterNot { it.supported }.map { it.id.value }.toSet())
         // A hack is named by its root game, through any variant in between.
         for (h in hacks.games) {
             val root = when {
                 h.id.value.startsWith("renegade_platinum") -> "platinum"
-                h.id.value.startsWith("radical_red") -> "firered"
+                h.id.value.startsWith("radical_red") || h.id.value.startsWith("unbound") -> "firered"
                 else -> "emerald"
             }
             assertEquals(h.id.value, byId.getValue(root).name, h.hackOfName)

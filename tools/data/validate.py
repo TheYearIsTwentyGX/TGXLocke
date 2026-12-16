@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
-from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks, runbun_checks  # noqa: E402
+from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks, runbun_checks, unbound_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
@@ -439,7 +439,8 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                   for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")},
                **{g: (lambda g: lambda D: renegade_checks.spot_checks(g, D, check))(g) for g in ("renegade_platinum", "renegade_platinum_classic")},
                **{g: (lambda g: lambda D: radred_checks.spot_checks(g, D, check))(g) for g in ("radical_red", "radical_red_hardcore")},
-               "run_and_bun": lambda D: runbun_checks.spot_checks("run_and_bun", D, check)}
+               "run_and_bun": lambda D: runbun_checks.spot_checks("run_and_bun", D, check),
+               **{g: (lambda g: lambda D: unbound_checks.spot_checks(g, D, check))(g) for g in ("unbound", "unbound_difficult", "unbound_insane")}}
 
 
 def validate_registry(resolver):

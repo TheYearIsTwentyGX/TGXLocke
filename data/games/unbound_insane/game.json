@@ -1,0 +1,10 @@
+{
+"schema_version":2,
+"kind":"game",
+"game":"unbound_insane",
+"id":"unbound_insane",
+"name":"Pokémon Unbound (Insane)",
+"status":"preview",
+"hack":{"base":"unbound","notes":"Insane difficulty: its own boss teams, from the Insane sheet of the 2.1.1.1 trainer documentation; the level caps are the same as Expert's."},
+"patches":{"trainers":"patches/trainers.json","bosses":"patches/bosses.json"}
+}
