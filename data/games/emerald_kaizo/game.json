@@ -141,7 +141,7 @@
 {"type":"location","id":"birth_island","order":1320},
 {"type":"location","id":"navel_rock","order":1330}
 ],
-"counts":{"species":386,"locations":87,"encounter_tables":131,"special_encounters":40,"items":309,"item_locations":618,"trainers":527,"bosses":46,"tutors":30},
+"counts":{"species":386,"locations":87,"encounter_tables":134,"special_encounters":40,"items":309,"item_locations":618,"trainers":527,"bosses":46,"tutors":30},
 "sources":[
 {"id":"emerald_kaizo_decomp","url":"https://github.com/CreamElDudJafar/Pokemon-Emerald-Kaizo","commit":"967905dcb797e7c93a5930909704374e4ab9ad60","role":"authoritative: every number, table, party and script, read with UPDATE1_1 defined (version 1.1)"},
 {"id":"emerald_kaizo_db","url":"https://github.com/Isotarge/emerald-kaizo-db","commit":"bf5210c2fc71d5309f23bb3cdd4961a13cac53b2","role":"cross-check (version 1.0): species, learnsets, moves and trainers dumped from the ROM; the wild tables sheet"},

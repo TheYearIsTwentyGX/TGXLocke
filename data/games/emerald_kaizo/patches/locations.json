@@ -56,7 +56,7 @@
 "route_126":{"order":860},
 "route_126_underwater":{"order":870},
 "sootopolis_city":{"order":880},
-"cave_of_origin":{"order":890},
+"cave_of_origin":{"encounter_areas":["cave_of_origin_entrance","cave_of_origin_1f","cave_of_origin_unused_ruby_sapphire_map1","cave_of_origin_unused_ruby_sapphire_map2","cave_of_origin_unused_ruby_sapphire_map3"],"areas":[{"id":"cave_of_origin_entrance","name":"Cave Of Origin Entrance","map":"MAP_CAVE_OF_ORIGIN_ENTRANCE","has_wild_encounters":true},{"id":"cave_of_origin_1f","name":"Cave Of Origin 1F","map":"MAP_CAVE_OF_ORIGIN_1F","has_wild_encounters":true},{"id":"cave_of_origin_unused_ruby_sapphire_map1","name":"Cave Of Origin B1F","map":"MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP1","has_wild_encounters":true},{"id":"cave_of_origin_unused_ruby_sapphire_map2","name":"Cave Of Origin B2F","map":"MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP2","has_wild_encounters":true},{"id":"cave_of_origin_unused_ruby_sapphire_map3","name":"Cave Of Origin B3F","map":"MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3","has_wild_encounters":true},{"id":"cave_of_origin_b1f","name":"Cave Of Origin B4F","map":"MAP_CAVE_OF_ORIGIN_B1F","has_wild_encounters":false}],"order":890},
 "sky_pillar":{"order":900},
 "route_129":{"order":930},
 "route_130":{"order":940},

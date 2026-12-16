@@ -84,9 +84,34 @@ class KaizoBuild(HoennGameBuild):
             hb.build_hoenn_sprites = real
         sprites = {s["id"]: s["sprites"] for s in self.base_file("species")["species"]}
         for s in self.species:
+            # The hack sets many second abilities to the first (Bulbasaur: Overgrow/Overgrow): one ability.
+            s["abilities"] = list(dict.fromkeys(s["abilities"]))
             s["sprites"] = sprites[s["id"]]
             if s["id"] == "deoxys":
                 s["note"] = C.DEOXYS_NOTE
+
+    def build_locations(self):
+        """Emerald's places, plus the Cave of Origin floors the hack links again (``build_all``
+        builds with them taken off Emerald's unused maps)."""
+        super().build_locations()
+        for l in self.locations:
+            for a in l["areas"]:
+                if a["map"] in C.REUSED_MAPS:
+                    a["name"] = C.REUSED_MAPS[a["map"]]
+
+    def build_encounters(self):
+        """Emerald's tables, with a note on each that the hack's encounter sheet gives otherwise."""
+        super().build_encounters()
+        todo = dict(C.SHEET_DIFFERS)
+        for e in self.encounters:
+            if e["variant"] != "default":
+                continue
+            for m in e["methods"]:
+                note = todo.pop((e["area"], m["method"]), None)
+                if note:
+                    m["notes"] = (m["notes"] + " " + note) if m.get("notes") else note
+        if todo:
+            raise SystemExit(f"{GAME}: SHEET_DIFFERS names tables the build lacks: {sorted(todo)}")
 
     def prepare(self):
         super().prepare()
@@ -256,10 +281,20 @@ class KaizoBuild(HoennGameBuild):
         return out
 
 
-def build_all(B, defines=None):
-    """The whole game for the given defines (the lock's by default), in memory."""
+def build_all(B, defines=None, bosses=True):
+    """The whole game for the given defines (the lock's by default), in memory. The 1.0 build the
+    cross-check reads has no SHF, so it is built without bosses."""
     L = K.lock()
-    b = KaizoBuild(B, defines or L["decomp"]["defines"])
+    unused = HC.UNUSED_MAPS[BASE]
+    HC.UNUSED_MAPS[BASE] = unused - set(C.REUSED_MAPS)
+    try:
+        return _build_all(B, defines or L["decomp"]["defines"], bosses)
+    finally:
+        HC.UNUSED_MAPS[BASE] = unused
+
+
+def _build_all(B, defines, bosses):
+    b = KaizoBuild(B, defines)
     b.prepare()
     b.build_locations()
     b.build_moves()
@@ -273,13 +308,17 @@ def build_all(B, defines=None):
     b.build_items()
     b.build_tutors()
     b.build_trainers()
-    b.build_bosses()
-    b.build_timeline()
+    if bosses:
+        b.build_bosses()
+        b.build_timeline()
     return b
 
 
 def build(B):
+    from .kaizo_xcheck import XCheck
     b = build_all(B)
+    print(f"{GAME}: cross-checks")
+    XCheck(build_all(B, ["EMERALD"], bosses=False), b).run(strict=True)
     files = b.files()
     out = B.OUT / "games" / GAME
     if out.exists():

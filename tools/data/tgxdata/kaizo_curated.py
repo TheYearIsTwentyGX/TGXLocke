@@ -63,6 +63,36 @@ STATICS = [
      "notes": "Kaizo: the same level 100 Suicune as New Mauville's (one flag): battling either removes both."},
 ]
 
+# Emerald cut Cave of Origin to 1F -> B1F and left Ruby and Sapphire's three floors between them
+# unused. The hack links them again (1F -> map 1 -> map 2 -> map 3 -> B1F) and gives them wild
+# tables, so they are areas here, named by floor as the hack's encounter sheet names them.
+REUSED_MAPS = {
+    "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP1": "Cave Of Origin B1F",
+    "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP2": "Cave Of Origin B2F",
+    "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3": "Cave Of Origin B3F",
+    "MAP_CAVE_OF_ORIGIN_B1F": "Cave Of Origin B4F",
+}
+
+# Tables where the hack's encounter sheet (the wild-tables spreadsheet that the ROM dump and
+# nuzlocke.app both copy) disagrees with the game's data. The build keeps the game's table and says
+# so in the method's notes; kaizo_xcheck checks that these, and only these, differ.
+SHEET_DIFFERS = {
+    ("petalburg_city", "super_rod"): "The hack's encounter sheet has Whiscash here in place of Seaking. The rates and "
+                                     "levels shown are the game's.",
+    ("route104", "super_rod"): "The hack's encounter sheet has Golduck, Whiscash and Seaking here. The game's table is "
+                               "Magikarp and Gyarados, at level 65.",
+    ("route106", "good_rod"): "The hack's encounter sheet has Shellder at 60% and Spheal at 20%. The rates shown are "
+                              "the game's.",
+    ("route106", "super_rod"): "The hack's encounter sheet has Cloyster at 15% and Sealeo at 5%, and no Dewgong. The "
+                               "rates shown are the game's.",
+    ("route120", "surf"): "The hack's encounter sheet has Crawdaunt at 1% in place of Golduck. The rates shown are the "
+                          "game's.",
+    ("route122", "super_rod"): "The hack's encounter sheet gives level 65. The game's table is level 50.",
+    ("cave_of_origin_unused_ruby_sapphire_map2", "land"): "The hack's encounter sheet has only Duskull here, at levels "
+                                                          "5 to 66. The rates and levels shown are the game's.",
+    ("sky_pillar_5f", "land"): "The hack's encounter sheet gives Xatu level 16. The game's table is level 36.",
+}
+
 # Trainers whose script the scan finds on a map where no object can start it: the hack hides
 # Route 106's Douglas and Kyla for good (FLAG_HIDE_MT_CHIMNEY_TEAM_MAGMA), and their trainer slots
 # became May's Rustboro battles.
@@ -137,7 +167,8 @@ BOSSES = [
     ("archie_marine_cave", "Archie (Marine Cave)", "evil_team", "marine_cave", "TRAINER_ARCHIE_MARINE_CAVE", {"optional": True, "postgame": True}),
     ("shf_meteor_falls", "SHF (Meteor Falls)", "champion", "meteor_falls", "TRAINER_SHF",
      {"optional": True, "postgame": True,
-      "notes": "The hack's superboss, named for its author, in Steven's cave in Meteor Falls (where Emerald has Steven)."}),
+      "notes": "The hack's superboss, named for its author, in Steven's cave in Meteor Falls (where Emerald has Steven). "
+               "Added in 1.1: its team is from the game's data alone, as no guide lists it yet."}),
 ]
 
 # nuzlocke.app's emkaizo ids (leagues/emkaizo.txt). Rival ids there are split by the rival's
