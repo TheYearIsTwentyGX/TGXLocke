@@ -79,6 +79,9 @@ def spot_checks(game, D, check):
          mv["moonblast"]["type"] == "fairy" and mv["moonblast"]["power"] == 95 and mv["charm"]["type"] == "fairy"
          and mv["moonlight"]["type"] == "fairy" and mv["thunderbolt"]["power"] == 90 and mv["surf"]["power"] == 90
          and mv["hurricane"]["power"] == 110 and mv["knock_off"]["power"] == 65)
+    fact("Every move's power is a number: 0 for status moves, 1 where it varies (Guillotine, Low Kick)",
+         all(isinstance(m["power"], int) for m in mv.values()) and mv["growl"]["power"] == 0
+         and mv["guillotine"]["power"] == 1 and mv["low_kick"]["power"] == 1)
     M = D["machines"]
     hms = 5 if xy else 7
     fact(f"100 TMs and {hms} HMs: TM99 Dazzling Gleam, " + ("TM94 Rock Smash" if xy else "TM94 Secret Power, HM06 Rock Smash, HM07 Dive"),
@@ -175,6 +178,12 @@ def spot_checks(game, D, check):
          and all(BEATS[v["player_starter"]] in {m["species"] for m in T[v["trainer"]]["party"]}
                  or any(m["species"] in EVOS[BEATS[v["player_starter"]]] for m in T[v["trainer"]]["party"]) for v in rv))
     fact("Every boss has a nuzlocke.app id", all(b.get("nzsav") for b in bosses.values()))
+    # Level caps follow the timeline, so a gym in a city passed early (Lumiose, Petalburg) must wait its turn.
+    gym_order = [b["badge"] for b in D["bosses"] if b.get("badge")]
+    fact("Gym leaders come in badge order on the timeline", gym_order == badges)
+    league = [b["id"] for b in D["bosses"] if b["kind"] in ("elite_four", "champion")]
+    fact("Postgame bosses come after the Champion",
+         all(D["bosses"].index(b) > D["bosses"].index(bosses[league[-1]]) for b in D["bosses"] if b.get("postgame")))
     locs = {l["id"]: l for l in D["locs"]}
     fact("Victory Road needs the eighth badge", f"badge:{badges[-1]}" in locs["victory_road"]["requires"])
     fact("The ruleset hints include the Exp. Share", any("Exp. Share" in h for h in g.get("rule_hints", [])))

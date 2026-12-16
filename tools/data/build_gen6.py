@@ -340,8 +340,10 @@ class Gen6:
                         vals["type"] = p["type"]["name"]
             mid = self.move_by_num[n]
             cat = d["damage_class"]["name"]
+            # The contract's power: 0 for a status move, 1 for a damaging move whose power varies (Guillotine, Low Kick).
+            power = vals["power"] if vals["power"] is not None else (0 if cat == "status" else 1)
             rec = OrderedDict(id=mid, num=n, name=english(d["names"]), type=vals["type"], category=cat,
-                              power=vals["power"], accuracy=vals["accuracy"] or 0, pp=vals["pp"], priority=d["priority"])
+                              power=power, accuracy=vals["accuracy"] or 0, pp=vals["pp"], priority=d["priority"])
             if n in g5:
                 old = g5[n]
                 rec.update(target=old["target"], effect=old["effect"], effect_chance=vals["effect_chance"] or 0, flags=old["flags"])
@@ -1131,7 +1133,7 @@ class Gen6:
         if api != bp:
             self.report["Friend Safari: PokeAPI vs Bulbapedia"] = f"PokeAPI-only {sorted(api - bp)}, Bulbapedia-only {sorted(bp - api)}"
         opts = sorted(api | bp, key=self.species_num.get)
-        out.append(OrderedDict(id="friend_safari", type="friend_safari", name="Friend Safari", location="friend_safari", area=None,
+        out.append(OrderedDict(id="friend_safari", type="static", name="Friend Safari", location="friend_safari", area=None,
                                species_options=opts, level=30, requires=list(loc_req["friend_safari"]), approximate=True,
                                notes=("Each friend registered on your 3DS opens a safari of one type with two or three of these species "
                                       "(Lv30), chosen by their friend code. Which ones you can meet depends on your friends, so this is "
@@ -1309,21 +1311,31 @@ class Gen6:
                                    requires=sorted(set(loc_req[place] + req)), hint=hint, source={"curated": "gen6_curated.KEY_GIFTS (Bulbapedia)"}))
         return out
 
-    def timeline(self, locations, bosses):
-        by_place = defaultdict(list)
+    def timeline(self, vg, locations, bosses):
+        # A boss follows its place's first visit, unless the curated table says it comes after another
+        # boss: a gym in a city you pass through early (Clemont in Lumiose City), or a postgame fight.
+        after = {bid: opts["after"] for bid, _, _, _, _, opts in C.BOSSES[vg] if opts.get("after")}
+        by_place, by_boss = defaultdict(list), defaultdict(list)
         for b in bosses:
-            by_place[b["location"]].append(b)
+            (by_boss[after[b["id"]]] if b["id"] in after else by_place[b["location"]]).append(b)
         tl, n = [], 0
+
+        def place_boss(b):
+            nonlocal n
+            n += 10
+            b["order"] = n
+            tl.append(OrderedDict(type="boss", id=b["id"], order=n))
+            for later in by_boss.pop(b["id"], []):
+                place_boss(later)
+
         for l in locations:
             n += 10
             l["order"] = n
             tl.append(OrderedDict(type="location", id=l["id"], order=n))
             for b in by_place.pop(l["id"], []):
-                n += 10
-                b["order"] = n
-                tl.append(OrderedDict(type="boss", id=b["id"], order=n))
-        if by_place:
-            raise SystemExit(f"bosses at unknown places: {dict(by_place)}")
+                place_boss(b)
+        if by_place or by_boss:
+            raise SystemExit(f"bosses at unknown places or after unknown bosses: {dict(by_place)} {dict(by_boss)}")
         bosses.sort(key=lambda b: b["order"])
         return tl
 
@@ -1452,7 +1464,7 @@ def main():
         locations, encounters, raw, trades = b.build_places(game)
         specials = b.build_specials(game, raw, trades, locations)
         trainers, bosses = b.build_bosses(game, locations)
-        timeline = b.timeline(locations, bosses)
+        timeline = b.timeline(C.GAMES[game]["vg"], locations, bosses)
         item_locs = b.item_locations(game, locations)
         built[game] = (locations, encounters, specials, trainers, bosses, timeline, item_locs)
         b.report[f"{game}: boss placement"] = b.placed

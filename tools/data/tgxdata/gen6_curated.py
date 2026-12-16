@@ -302,7 +302,9 @@ VERSION_PLACES = {}
 # version where they differ (the first version first), and per starter through the section's
 # starter tags. ``bp`` lists the Bulbapedia pages whose {{Party}} blocks are the second source (a
 # double battle's team may be two parties). Options: badge, optional, postgame, rematch, double,
-# notes, names (by player id: the rival is the other character).
+# notes, names (by player id: the rival is the other character), after (a boss id: this one's timeline
+# stop follows that boss rather than its place's first visit, for a gym in a city you pass early or a
+# postgame fight).
 
 def _rival(player_names):
     return {"by_player": player_names}
@@ -329,7 +331,8 @@ BOSSES = {
             "names": {"calem": "Serena (Coumarine City)", "serena": "Calem (Coumarine City)"}}),
         ("ramos", "Ramos", "gym_leader", "coumarine_city", ["4"], {"badge": "plant", "bp": ["Ramos"]}),
         ("aliana_power_plant", "Aliana (Kalos Power Plant)", "evil_team", "kalos_power_plant", ["al1"], {"bp": ["Aliana"]}),
-        ("clemont", "Clemont", "gym_leader", "lumiose_city", ["5"], {"badge": "voltage", "bp": ["Clemont"]}),
+        ("clemont", "Clemont", "gym_leader", "lumiose_city", ["5"], {"badge": "voltage", "bp": ["Clemont"],
+            "after": "aliana_power_plant"}),
         ("rival_route_14", "Rival (Route 14)", "rival", "route_14", ["se3"], {"bp": ["Serena (game)"],
             "names": {"calem": "Serena (Route 14)", "serena": "Calem (Route 14)"}}),
         ("valerie", "Valerie", "gym_leader", "laverre_city", ["6"], {"badge": "fairy", "bp": ["Valerie"]}),
@@ -362,7 +365,7 @@ BOSSES = {
         ("wikstrom", "Wikstrom", "elite_four", "pokemon_league", ["e3"], {"bp": ["Wikstrom"]}),
         ("drasna", "Drasna", "elite_four", "pokemon_league", ["e4"], {"bp": ["Drasna"]}),
         ("diantha", "Diantha", "champion", "pokemon_league", ["c1"], {"bp": ["Diantha"]}),
-        ("az", "AZ", "mini_boss", "lumiose_city", ["c2"], {"bp": ["AZ"], "optional": True, "postgame": True,
+        ("az", "AZ", "mini_boss", "lumiose_city", ["c2"], {"bp": ["AZ"], "optional": True, "postgame": True, "after": "diantha",
             "notes": "After the Hall of Fame, in Lumiose City, at the end of the credits."}),
     ],
     "omega_ruby_alpha_sapphire": [
@@ -383,7 +386,7 @@ BOSSES = {
         ("leader_mt_chimney", "Maxie or Archie (Mt. Chimney)", "evil_team", "mt_chimney", ["max1", "arc1"], {"bp": ["Maxie", "Archie"],
             "names": {"omega_ruby": "Maxie (Mt. Chimney)", "alpha_sapphire": "Archie (Mt. Chimney)"}}),
         ("flannery", "Flannery", "gym_leader", "lavaridge_town", ["4"], {"badge": "heat", "bp": ["Flannery"]}),
-        ("norman", "Norman", "gym_leader", "petalburg_city", ["5"], {"badge": "balance", "bp": ["Norman"]}),
+        ("norman", "Norman", "gym_leader", "petalburg_city", ["5"], {"badge": "balance", "bp": ["Norman"], "after": "flannery"}),
         ("admin_southern_island", "Courtney or Matt, and a grunt (Southern Island)", "evil_team", "southern_island", ["ruby3", "saph3"],
             {"bp": ["Courtney", "Matt"], "double": True, "names": {"omega_ruby": "Courtney and a grunt (Southern Island)",
                                                                    "alpha_sapphire": "Matt and a grunt (Southern Island)"},
@@ -411,7 +414,7 @@ BOSSES = {
         ("glacia", "Glacia", "elite_four", "pokemon_league", ["e3"], {"bp": ["Glacia"]}),
         ("drake", "Drake", "elite_four", "pokemon_league", ["e4"], {"bp": ["Drake"]}),
         ("steven", "Steven", "champion", "pokemon_league", ["c"], {"bp": ["Steven Stone"]}),
-        ("zinnia_granite_cave", "Zinnia (Granite Cave)", "mini_boss", "granite_cave", ["z1"], {"bp": ["Zinnia"], "postgame": True,
+        ("zinnia_granite_cave", "Zinnia (Granite Cave)", "mini_boss", "granite_cave", ["z1"], {"bp": ["Zinnia"], "postgame": True, "after": "steven",
             "notes": "The Delta Episode."}),
         ("zinnia_sky_pillar", "Zinnia (Sky Pillar)", "mini_boss", "sky_pillar", ["z2"], {"bp": ["Zinnia"], "postgame": True,
             "notes": "The Delta Episode, before Rayquaza."}),
