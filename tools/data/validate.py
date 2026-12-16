@@ -37,6 +37,7 @@ from tgxdata import gen2_checks  # noqa: E402
 from tgxdata import gen5_checks  # noqa: E402
 from tgxdata import gen6_checks  # noqa: E402
 from tgxdata import gen7_checks  # noqa: E402
+from tgxdata import bdsp_checks  # noqa: E402
 from tgxdata import redux_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
@@ -460,6 +461,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                   for g in ("black", "white", "black_2", "white_2", "black_2_challenge", "white_2_challenge")},
                **{g: (lambda g: lambda D: gen6_checks.spot_checks(g, D, check))(g) for g in ("x", "y", "omega_ruby", "alpha_sapphire")},
                **{g: (lambda g: lambda D: gen7_checks.spot_checks(g, D, check))(g) for g in ("sun", "moon", "ultra_sun", "ultra_moon")},
+               **{g: (lambda g: lambda D: bdsp_checks.spot_checks(g, D, check))(g) for g in ("brilliant_diamond", "shining_pearl")},
                **{g: (lambda g: lambda D: redux_checks.spot_checks(g, D, check))(g)
                   for g in ("blaze_black_2_redux", "volt_white_2_redux", "blaze_black_2_redux_challenge", "volt_white_2_redux_challenge")}}
 
@@ -501,7 +503,8 @@ POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen
                  "platinum": "Platinum", "diamond": "Diamond/Pearl", "pearl": "Diamond/Pearl", "red": "Red/Blue", "blue": "Red/Blue", "yellow": "Yellow",
                  "heartgold": "HeartGold/SoulSilver", "soulsilver": "HeartGold/SoulSilver",
                  "black": "Black/White", "white": "Black/White", "black_2": "Black 2/White 2", "white_2": "Black 2/White 2", "x": "X/Y", "y": "X/Y",
-                 "omega_ruby": "Omega Ruby/Alpha Sapphire", "alpha_sapphire": "Omega Ruby/Alpha Sapphire"}
+                 "omega_ruby": "Omega Ruby/Alpha Sapphire", "alpha_sapphire": "Omega Ruby/Alpha Sapphire",
+                 "brilliant_diamond": "Brilliant Diamond/Shining Pearl", "shining_pearl": "Brilliant Diamond/Shining Pearl"}
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):
@@ -547,6 +550,8 @@ def pokemondb_crosscheck(D, game):
     for f in sorted(pdir.glob(f"*-moves-{gen}.html")):
         slug = f.name[:-len(f"-moves-{gen}.html")]
         sid = slug_to_id.get(slug)
+        if not sid and gen >= 8:
+            continue  # another Generation 8 game's sample: this game has no such species
         theirs = parse_pokemondb(f, POKEMONDB_TAB[game])
         if not sid or theirs is None:
             results.append((slug, ["could not parse page"]))

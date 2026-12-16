@@ -221,6 +221,9 @@ value class EncounterMethod(val id: String) {
     /** Calling for help (SOS) or the Island Scan: a run counts them only when [Ruleset.sosAndIslandScan] opts in. */
     val isOptIn: Boolean get() = id == "sos" || id == "island_scan"
 
+    /** A Grand Underground Hideaway's Pokémon: a run counts them only when [Ruleset.hideaways] opts in. */
+    val isHideaway: Boolean get() = id == "hideaway"
+
     private class Known(val label: String, val order: Int, val rod: Boolean = false)
 
     companion object {
@@ -244,7 +247,7 @@ value class EncounterMethod(val id: String) {
             // Sun and Moon's one rod, and the ambushes of Alola: a tree shakes, sand swirls, water splashes, a berry pile is shaken.
             "fishing_rod" to "Fishing Rod", "rustling_tree" to "Rustling tree", "sand_cloud" to "Sand cloud", "water_splashes" to "Water splashes",
             "berry_pile" to "Berry pile", "chase" to "Fleeing Pokémon",
-            "sos" to "SOS call", "island_scan" to "Island Scan", "overworld" to "Overworld", "symbol" to "Symbol encounter",
+            "sos" to "SOS call", "island_scan" to "Island Scan", "hideaway" to "Hideaway", "overworld" to "Overworld", "symbol" to "Symbol encounter",
             "wanderer" to "Wanderer", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",
         ).mapIndexed { i, (id, label) -> id to Known(label, i, rod = id.endsWith("_rod")) }.toMap()

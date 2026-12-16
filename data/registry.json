@@ -49,6 +49,8 @@
   {"id":"sun","name":"Sun","generation":7,"region":"alola","accent":"ochre","nzsav":"sun"},
   {"id":"moon","name":"Moon","generation":7,"region":"alola","accent":"slate","nzsav":"moon"},
   {"id":"ultra_sun","name":"Ultra Sun","generation":7,"region":"alola","accent":"gold","nzsav":"usun"},
-  {"id":"ultra_moon","name":"Ultra Moon","generation":7,"region":"alola","accent":"berry","nzsav":"umoon"}
+  {"id":"ultra_moon","name":"Ultra Moon","generation":7,"region":"alola","accent":"berry","nzsav":"umoon"},
+  {"id":"brilliant_diamond","name":"Brilliant Diamond","generation":8,"region":"sinnoh","accent":"tide","nzsav":"bd"},
+  {"id":"shining_pearl","name":"Shining Pearl","generation":8,"region":"sinnoh","accent":"berry","nzsav":"sp"}
 ]
 }

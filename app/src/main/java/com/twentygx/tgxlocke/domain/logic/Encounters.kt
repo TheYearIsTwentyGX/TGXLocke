@@ -53,16 +53,20 @@ object Gates {
 }
 
 /**
- * The wild tables a run counts: Poké Radar and dual-slot tables, and SOS and Island Scan ones,
- * only when the ruleset opts in.
+ * The wild tables a run counts: Poké Radar and dual-slot tables, SOS and Island Scan ones, and
+ * the Grand Underground's Hideaways, only when the ruleset opts in.
  */
 object WildTables {
     fun counts(w: WildEncounter, ruleset: Ruleset): Boolean =
         (ruleset.radarAndDualSlot || w.conditions.none(EncounterConditions::isOptIn)) &&
-            (ruleset.sosAndIslandScan || !w.method.isOptIn)
+            (ruleset.sosAndIslandScan || !w.method.isOptIn) &&
+            (ruleset.hideaways || !w.method.isHideaway)
 
     /** The game has SOS or Island Scan tables, which a ruleset may opt into ([Ruleset.sosAndIslandScan]). */
     fun hasOptInMethods(data: GameData): Boolean = data.locations.any { l -> l.areas.any { a -> a.wild.any { it.method.isOptIn } } }
+
+    /** The game has Grand Underground Hideaways, which a ruleset may opt into ([Ruleset.hideaways]). */
+    fun hasHideaways(data: GameData): Boolean = data.locations.any { l -> l.areas.any { a -> a.wild.any { it.method.isHideaway } } }
 
     fun of(area: Area, ruleset: Ruleset): List<WildEncounter> = area.wild.filter { counts(it, ruleset) }
 }

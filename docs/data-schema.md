@@ -256,7 +256,7 @@ Method objects:
 
 | Field | Notes |
 |---|---|
-| `method` | `land` (grass or cave floor), `surf`, `rock_smash`, `old_rod`, `good_rod` or `super_rod` in Gen 3. v2 opens the set: `headbutt`, `dark_grass`, `rustling_grass`, `rippling_water`, `fishing_bubbles`, `dust_cloud`, `shadows`, `honey_tree`, `honey`, `horde`, `sos`, `island_scan`, `overworld`, `symbol`, `wanderer`, `safari`, `bug_contest`, `raid`, `max_raid`, `tera_raid`, `gift_egg`, `trade`, and any other id (shown prettified). |
+| `method` | `land` (grass or cave floor), `surf`, `rock_smash`, `old_rod`, `good_rod` or `super_rod` in Gen 3. v2 opens the set: `headbutt`, `dark_grass`, `rustling_grass`, `rippling_water`, `fishing_bubbles`, `dust_cloud`, `shadows`, `honey_tree`, `honey`, `horde`, `sos`, `island_scan`, `hideaway`, `overworld`, `symbol`, `wanderer`, `safari`, `bug_contest`, `raid`, `max_raid`, `tera_raid`, `gift_egg`, `trade`, and any other id (shown prettified). |
 | `conditions[]` | v2, optional. Circumstance tokens: `time:morning`, `time:day`, `time:dusk`, `time:night`, `season:<season>`, `weather:<id>`, `swarm` (or `swarm:<species>` where a place has one table per swarming species), `radar`, `radio:<station>`, `dual_slot:<game>`, `daily:<id>`, `story:<flag>`. A method object without conditions is the default table. Conditions are not gates: a Poké Radar table has `conditions: ["radar"]` and `requires: ["item:poke_radar"]`. One area has at most one table per (method, conditions). |
 | `requires[]` | e.g. `["field_move:surf"]`, `["item:old_rod"]`. Pokémon Tower 3F–7F `land` adds `item:silph_scope`, because unidentified ghosts cannot be caught. Hoenn's underwater seaweed tables use method `surf` and add `field_move:dive`; Route 111's desert `land` adds `item:go_goggles`. |
 | `encounter_rate` | the map's raw encounter-rate byte. Higher means more frequent encounters; it is not a percentage. |
@@ -603,6 +603,24 @@ The Gen 7 games (`sun`, `moon`, `ultra_sun`, `ultra_moon`, nuzlocke.app keys `su
 - **Checks.** `tgxdata/gen7_checks.py` (about 40 per game) and `Gen7GameTest`, which covers the rules, a run per starter and player, SOS and Island Scan behind the toggle, day and night, exclusives, gates, the caps in trial order, Hau's and the champion's teams, and the nzsav keys.
 
 **Not modelled:** trainers other than the bosses; tutors (`tutors.json` is empty: the move tutors are in the learnsets' tutor tab); Ultra Space Wilds' wild Pokémon, Ultra Wormholes, Episode RR, the Battle Tree and the Battle Agency; Dusk Lycanroc (its Rockruff is an event).
+
+## Brilliant Diamond and Shining Pearl
+
+The Gen 8 remakes (`brilliant_diamond`, `shining_pearl`, nuzlocke.app keys `bd` and `sp`). `tools/data/tgxdata/bdsp.py` fetches and pins the sources, `bdsp_curated.py` holds what differs from Diamond and Pearl (places, the Grand Underground's Hideaways and their stages, specials, the TM field moves, rule hints), and `build_bdsp.py` writes `data/games/<id>` and `data/shared/brilliant_diamond_shining_pearl` (moves, abilities, natures, the chart, the TMs and Smogon's SS sets). Sprites are Ultra Sun's (`shared/gen7`).
+
+| Source | Used for |
+|---|---|
+| kwsch/PKHeX (pinned) | Species, level-up, egg, TM and tutor learnsets, evolutions, items and the bag, usable moves, move and item names; the gift, static and trade lists and each zone's wild slots, as checks |
+| The games' FieldEncountTable and Grand Underground tables (pinned commit, sha256) | Every wild table with its slots, conditions and levels; the Hideaways' Pokémon per stage and their rare ones |
+| Bulbapedia (CC BY-NC-SA; facts only; pages pinned by revision and sha256) | The second wild-table source, the Hideaways, honey trees, item placements, the bosses' parties |
+| PokeAPI api-data (pinned) | Move data rewound to Generation VIII, ability and item text; the second learnset source (493 of 493) |
+| domtronn/nuzlocke.data (`leagues/bdsp.txt`) | Which battles are bosses and their nzsav ids; a check on each team |
+| pkmn/smogon (pinned) | Recommended sets (SS) |
+
+- **Rules.** Gen 6+ damage, per-move split, the chart with Fairy, crits 1.5×, EVs to 252. No HMs: the field moves are TMs 93-100, each `field_moves` entry needing its TM and its badge, with `hm: null`. Breeding is Solaceon Town.
+- **Encounters.** Diamond and Pearl's methods and conditions (`time:*`, `swarm`, `radar`, `daily:great_marsh`, `daily:trophy_garden`, `munchlax_tree`) without `dual_slot`, plus `hideaway` tables in the `grand_underground` location, one area per Hideaway, with the stage conditions `story:strength`, `story:defog`, `story:icicle_badge`, `story:waterfall`, `story:national_dex` and `rare`. Hideaway tables are approximate and count only when the ruleset's `hideaways` is on.
+- **Status.** Both are `complete`.
+- **Checks.** `tgxdata/bdsp_checks.py` and `BdspGameTest`.
 
 ## Changes from v1
 

@@ -179,6 +179,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit, onDeleted: () -> Uni
             onChange = { rs -> vm.apply { r, now -> RunEdits.setRuleset(r, rs, now) } },
             offerRadarAndDualSlot = s.data.game.mechanics.hasOptInConditions,
             offerSosAndIslandScan = WildTables.hasOptInMethods(s.data),
+            offerHideaways = WildTables.hasHideaways(s.data),
         )
 
         if (run.hiddenLocationIds.isNotEmpty()) {

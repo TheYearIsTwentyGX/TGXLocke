@@ -129,7 +129,8 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
             }
             AnimatedVisibility(showRules) {
                 RulesetEditor(ruleset, onChange = { ruleset = it }, offerRadarAndDualSlot = data?.game?.mechanics?.hasOptInConditions == true,
-                    offerSosAndIslandScan = data?.let(WildTables::hasOptInMethods) == true)
+                    offerSosAndIslandScan = data?.let(WildTables::hasOptInMethods) == true,
+                    offerHideaways = data?.let(WildTables::hasHideaways) == true)
             }
         }
         Button(
