@@ -1258,5 +1258,78 @@
       "license": "CC BY-NC-SA 2.5: facts only, cited",
       "pages_lock": "dp_bulbapedia.lock.json"
     }
+  },
+  "bdsp": {
+    "note": "Brilliant Diamond and Shining Pearl (tgxdata/bdsp.py). PokeAPI is the 'pokeapi' pin above and nuzlocke.data the 'nuzlocke_data' pin; Bulbapedia pages are pinned by revision id and sha256 in bdsp_bulbapedia.lock.json; pokemondb.net /moves/8 is validate.py's learnset cross-check. Sprites are the Gen 7 store's (PokeAPI/sprites at the gen7 pin).",
+    "pkhex": {
+      "repo": "kwsch/PKHeX",
+      "url": "https://github.com/kwsch/PKHeX",
+      "commit": "95a9d43196354e62679eab04b0ae37ea67dfb9be",
+      "license": "GPL-3.0 for its code; only its data resources (dumps of BDSP's own tables) and the encounter lists in Encounters8b.cs are read, as facts",
+      "paths": "PKHeX.Core/Resources/byte/{personal,levelup,eggmove,evolve} (bdsp), Resources/legality/wild/Gen8 (bd, sp, underground), Resources/text, Legality/Encounters/Data/Gen8/Encounters8b.cs, PersonalInfo/Info/PersonalInfo8BDSP.cs"
+    },
+    "field_encount": {
+      "repo": "Manu098vm/Sys-EncounterBot.NET",
+      "url": "https://github.com/Manu098vm/Sys-EncounterBot.NET",
+      "commit": "f3ebb1677582d13a285eb313ee3ae147735e5118",
+      "license": "AGPL-3.0 for its code; the two resources are dumps of the games' FieldEncountTable_d and FieldEncountTable_p, read as facts",
+      "paths": {
+        "bd": "SysBot.Pokemon/Resources/FieldEncountTable_d.json",
+        "sp": "SysBot.Pokemon/Resources/FieldEncountTable_p.json"
+      },
+      "files": {
+        "SysBot.Pokemon/Resources/FieldEncountTable_d.json": "fa9e87c071e771de0d747927ec41b2d038e605a04faedcaebf955fcf1ca0c6df",
+        "SysBot.Pokemon/Resources/FieldEncountTable_p.json": "48c1f0c93239c1b55620653cfeabd7a47a774b78d25ef30be86984555da50fb9"
+      }
+    },
+    "underground": {
+      "repo": "SteveCookTU/bdsp_ug_generator",
+      "url": "https://github.com/SteveCookTU/bdsp_ug_generator",
+      "commit": "78b0d2e7cd929bded8d20ae2ee8f54d12c53a73f",
+      "license": "MIT",
+      "note": "Dumps of the Grand Underground's UgEncount_*, UgRandMark and UgSpecialPokemon tables",
+      "files": {
+        "UgRandMark.json": "9c633deedabc315efdad995a15935086fdee75f69a80b4a2291be3243b56cc1c",
+        "UgSpecialPokemon.json": "175941c41db9372f967991ef063c2771d05edac67f495ae052390f5f745a79a1",
+        "UgEncount_02.json": "4fe84290b6f587672bcea457d1e4f6902b6102ee2c1f518dfc350e3a3de80889",
+        "UgEncount_03.json": "2c41ef2933d75b9a90cf0c4a4f42481b51de48d2856033ac2989474d645be9b5",
+        "UgEncount_04.json": "4ab9e84ce81e5ad4c5e7ea776b4d926acadce98c1ef8a1d8d87cc2f65f7198cf",
+        "UgEncount_05.json": "e270371180701f26c8ccf2cf05137ac172bc9844a8615e09fc748efb52ecbc0d",
+        "UgEncount_06.json": "e0484a271df7243f3d1db89c1ec562d105adb4a82e6132147f72b94b03e2de0a",
+        "UgEncount_07.json": "ab02380532b952cdf8bed32143731a9bdeccf26355da45a0db37ba17bbe05b4b",
+        "UgEncount_08.json": "53a499f32cb3c4c5d64149b2eaab28b548afc4b18376dbef91eed4e59e5574af",
+        "UgEncount_09.json": "a66b0d0768783c3789bd2625f29bbe5d6bc01969c3db924414b5ed4e10800a5b",
+        "UgEncount_10.json": "6fa7f5c0887043041b66c4f92a94b581e6c734b5c5d4b75015146ecc727a067b",
+        "UgEncount_11.json": "2c8f1b3057ee5db71f73fd13a1b09e8694d99df2e035666207f0ae15b58b8552",
+        "UgEncount_12.json": "043f5e95b642c840e972f70738bc9b7985c261504ce58789891b3edc572108f1",
+        "UgEncount_20.json": "5771038b41347c5572e585541a7d45797a6d7d22b0a8bb7ac9c7164b101e8e5d"
+      }
+    },
+    "zone_ids": {
+      "repo": "TeamLumi/opendpr",
+      "url": "https://github.com/TeamLumi/opendpr",
+      "commit": "48d0941f90079c4ffa076464d2337aed16b0d6ac",
+      "license": "none stated: the ZoneID enum's names and numbers only, as facts",
+      "files": {
+        "Assets/Scripts/ZoneID.cs": "f3d7fb3571ddb54aad8abc24a1ab289f3a9dc297b55cf4f0451c838098544666"
+      }
+    },
+    "nuzlocke_data_files": {
+      "leagues/bdsp.txt": "29806fc5694eb18905026acedc69379f01f4b561a6113ca4f1656f94df5c17aa"
+    },
+    "smogon_sets": {
+      "url": "https://github.com/pkmn/smogon",
+      "commit": "798f96f9b7ccfb4e16fb8583348a895da120359c",
+      "path": "data/sets/gen8bdspou.json",
+      "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen8bdspou.json",
+      "sha256": "56a1cbc05bf6d65faaf379635d6f21b56f4a6930e63fc152d4596eca28db2a90",
+      "license": "MIT"
+    },
+    "bulbapedia": {
+      "url": "https://bulbapedia.bulbagarden.net",
+      "api": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "license": "CC BY-NC-SA 2.5: facts only, cited",
+      "pages_lock": "bdsp_bulbapedia.lock.json"
+    }
   }
 }

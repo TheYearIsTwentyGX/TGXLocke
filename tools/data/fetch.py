@@ -122,10 +122,18 @@ POKEMONDB_SAMPLE_GEN6 = ["chespin", "fennekin", "froakie", "bunnelby", "fletchli
                          "eevee", "riolu", "magikarp", "beldum"]
 
 
+# Species whose Brilliant Diamond and Shining Pearl learnsets validate.py compares with pokemondb.net's /moves/8 pages.
+POKEMONDB_SAMPLE_GEN8_BDSP = ["turtwig", "chimchar", "piplup", "starly", "bidoof", "kricketot", "shinx", "budew", "cranidos",
+                              "shieldon", "burmy", "combee", "pachirisu", "buizel", "cherubi", "shellos", "drifloon", "buneary",
+                              "glameow", "chingling", "stunky", "bronzor", "bonsly", "happiny", "chatot", "spiritomb", "gible",
+                              "munchlax", "hippopotas", "skorupi", "croagunk", "carnivine", "finneon", "snover", "abra", "geodude",
+                              "zubat", "ponyta", "machop", "togepi", "feebas", "larvitar", "eevee", "riolu", "magikarp"]
+
+
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5] + [(x, 6) for x in POKEMONDB_SAMPLE_GEN6]:
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1] + [(x, 5) for x in POKEMONDB_SAMPLE_GEN5] + [(x, 6) for x in POKEMONDB_SAMPLE_GEN6] + [(x, 8) for x in POKEMONDB_SAMPLE_GEN8_BDSP]:
         f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue

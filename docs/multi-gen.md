@@ -89,6 +89,7 @@ An unknown method still loads, with a prettified label. The known methods are:
 - the rods: `old_rod`, `good_rod`, `super_rod`, `fishing_bubbles`
 - `dust_cloud`, `shadows`, `honey_tree`
 - `horde`, `sos`, `island_scan` (the last two are opt-in: `EncounterMethod.isOptIn`, counted only when the ruleset's `sosAndIslandScan` is on)
+- `hideaway`: the Grand Underground's Hideaways (opt-in: `EncounterMethod.isHideaway`, counted only when the ruleset's `hideaways` is on)
 - Gen 6 terrain: `tall_grass`, `swamp`, `snow`, `sand`, `yellow_flowers`, `red_flowers`, `purple_flowers`, `rough_terrain`, `seaweed`
 - X and Y's ambushes: `ceiling`, `rustling_bush`, `dirt`, `sky`, `trash_can`
 - Alola: `fishing_rod` (the one rod), `rustling_tree`, `sand_cloud`, `water_splashes`, `berry_pile`, `chase`
@@ -112,6 +113,8 @@ Conditions describe circumstances, which you can choose or wait for. `requires[]
 | `dual_slot:<game>` | a GBA cartridge in the DS's slot |
 | `daily:<id>` | one-a-day spawns |
 | `story:<flag>` | a table that changes with the story without being a gate |
+| `rare` | a Hideaway's rare Pokémon, which can take the place of its usual ones |
+| `munchlax_tree` | the honey trees where Munchlax can appear (DPPt and BDSP) |
 | `variant:<id>` | added by the loader for a v1 `variant` other than `default` |
 
 A table without conditions is the default. The route's picker offers the union of every table's species. Odds after dupes (`Encounters.oddsAfterDupes`) and the place screen's tables (`LocationReference`) are keyed by `EncounterTable(method, conditions)` and labelled "Grass or cave, Night".
@@ -253,6 +256,29 @@ python3 -I tools/data/build_gen7.py     # offline
 
 - Trainers are the bosses only; `tutors.json` is empty (tutor moves are in the learnsets).
 - Ultra Space Wilds' wild Pokémon (only its legendaries, as specials), Ultra Wormholes, Episode RR, the Battle Tree and Battle Agency, Poké Pelago and the Festival Plaza are not modelled. Dusk Lycanroc's Rockruff is an event, so it is not reachable.
+
+## Brilliant Diamond and Shining Pearl
+
+`data/games/{brilliant_diamond,shining_pearl}` and `data/shared/brilliant_diamond_shining_pearl` come from PKHeX's dumps of the games' tables (pinned commit: species, learnsets, items, the gift and static lists and its wild slots), the games' FieldEncountTable and Grand Underground tables (pinned commit and sha256 in `sources.lock.json` under `bdsp`), Bulbapedia (each page pinned by revision and sha256 in `tools/data/bdsp_bulbapedia.lock.json`), PokeAPI and nuzlocke.data's `leagues/bdsp.txt`. The builder reuses the *built* Diamond and Pearl data for the place ids, story order and boss list, and Ultra Sun's for the sprites (`shared/gen7/sprites`, which covers every species up to 493), so it runs after `build_dp.py` and `build_gen7.py`.
+
+```sh
+python3 -I tools/data/tgxdata/bdsp.py   # once; needs network
+python3 -I tools/data/build_bdsp.py     # offline
+```
+
+- **Mechanics:** the `brilliant_diamond_shining_pearl` version group: Generation 8 rules (Gen 6+ damage, crits 1.5×, the chart with Fairy, EVs to 252, Smogon SS sets), Diamond and Pearl's encounter conditions without the GBA slot, breeding at the Solaceon Town Nursery. Moves are the games' 512 usable ones (PKHeX's `DummiedMoves`), with PokeAPI's Generation VIII numbers.
+- **Field moves:** TMs 93-100. They are used from the Pokétch, so each needs its TM and its badge (`item:tm96`, `badge:mine`) and `hm` is null.
+- **Wild tables:** the games' own slot tables: 12 grass slots with morning, day and night replacements, swarms, the Poké Radar, Surf and the three rods, honey trees (with the Munchlax trees), the Great Marsh and Trophy Garden daily Pokémon, and the roamers. Every build compares each table with Bulbapedia's catch tables and with PKHeX's slots and stops on a difference it does not explain.
+- **The Grand Underground:** one place (`grand_underground`, after Eterna City) with one area per Hideaway (18). Each has a `hideaway` table per stage: the start, `story:strength`, `story:defog`, `story:icicle_badge`, `story:waterfall` and `story:national_dex`, each gated by what it needs, plus its `rare` Pokémon. Which Pokémon a Hideaway shows is weighted by its type preferences per visit, so rates are an equal share and marked approximate; levels run 16-63 by badges. `Ruleset.hideaways` ("Grand Underground Hideaways" in the ruleset editor, off by default, shown only for games with Hideaways) decides whether they count: `WildTables.counts` is the rule, tested in `EncounterRulesTest` and `BdspGameTest`. With the rule off the place has no slots and leaves the route; with it on, it is one encounter, or one per Hideaway with one encounter per area.
+- **Specials:** the starters, the fossils (Cranidos and Shieldon in both versions, the other regions' after Dialga or Palkia), Eevee, the eggs, the trades, the roamers, the statics, Giratina at Turnback Cave after the Champion, and Ramanas Park's legendaries after the National Dex. Darkrai, Shaymin and Arceus are events.
+- **Bosses:** Diamond and Pearl's: Barry by starter, the gyms in that order, Team Galactic, the Elite Four and Cynthia, each team matched against Bulbapedia's BDSP parties (36 of 36) and nuzlocke.app's league file.
+- **Status:** both are complete. Learnsets have two sources (PKHeX and PokeAPI, all 493 species identical; pokemondb's `/moves/8` sample, 45 of 45), wild tables two (the slot tables and Bulbapedia), boss teams two.
+- **Checks:** `tgxdata/bdsp_checks.py` (24 per game) and `BdspGameTest`.
+
+### Known gaps
+
+- Trainers are the bosses only.
+- The Hideaways' type-preference weights are not modelled (an equal share each), nor the statues that raise them. Super Contests, the Battle Tower, Pokémon Hotels and the Amity Square walks are not modelled.
 
 ## ROM hacks: the overlay
 

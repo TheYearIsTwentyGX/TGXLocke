@@ -60,7 +60,9 @@ object VersionGroups {
         },
         group("lets_go", 7, "lets_go_pikachu", "lets_go_eevee") { copy(abilities = false, heldItems = false, encounterConditions = setOf("overworld")) },
         group("sword_shield", 8, "sword", "shield") { copy(encounterConditions = setOf("weather", "overworld", "max_raid")) },
-        group("brilliant_diamond_shining_pearl", 8, "brilliant_diamond", "shining_pearl") { copy(encounterConditions = setOf("time", "swarm", "radar")) },
+        group("brilliant_diamond_shining_pearl", 8, "brilliant_diamond", "shining_pearl") {
+            copy(encounterConditions = setOf("time", "swarm", "radar"), breeding = Breeding("solaceon_town", "the Solaceon Town Pokémon Nursery"))
+        },
         group("legends_arceus", 8, "legends_arceus") { copy(abilities = false, heldItems = false, encounterConditions = setOf("time", "weather", "overworld")) },
         group("scarlet_violet", 9, "scarlet", "violet") { copy(encounterConditions = setOf("time", "weather", "overworld", "tera_raid")) },
         group("legends_za", 9, "legends_za") { copy(encounterConditions = setOf("time", "overworld")) },

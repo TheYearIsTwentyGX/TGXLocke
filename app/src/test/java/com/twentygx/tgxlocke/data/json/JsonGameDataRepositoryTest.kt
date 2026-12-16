@@ -55,6 +55,7 @@ class JsonGameDataRepositoryTest {
                 "renegade_platinum", "renegade_platinum_classic", "heartgold", "soulsilver",
                 "black", "white", "black_2", "white_2", "black_2_challenge", "white_2_challenge", "x", "y",
                 "sun", "moon", "ultra_sun", "ultra_moon",
+                "brilliant_diamond", "shining_pearl",
             ),
             games.map { it.id.value },
         )

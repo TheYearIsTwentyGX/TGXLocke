@@ -25,7 +25,7 @@ import com.twentygx.tgxlocke.ui.theme.LockeShapes
  * toggle relabels the ruleset (it stays "Nuzlocke" only while it matches Nuzlocke).
  */
 @Composable
-fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier, offerRadarAndDualSlot: Boolean = false, offerSosAndIslandScan: Boolean = false) {
+fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modifier = Modifier, offerRadarAndDualSlot: Boolean = false, offerSosAndIslandScan: Boolean = false, offerHideaways: Boolean = false) {
     fun edit(t: Ruleset.() -> Ruleset) = onChange(ruleset.edit(t))
     Column(modifier) {
         ChoiceRow(
@@ -58,6 +58,12 @@ fun RulesetEditor(ruleset: Ruleset, onChange: (Ruleset) -> Unit, modifier: Modif
             ToggleRow(
                 "SOS and Island Scan encounters", ruleset.sosAndIslandScan, { edit { copy(sosAndIslandScan = it) } },
                 detail = "On: allies called in battle and the Island Scan's species of the day count as a place's encounter.",
+            )
+        }
+        if (offerHideaways) {
+            ToggleRow(
+                "Grand Underground Hideaways", ruleset.hideaways, { edit { copy(hideaways = it) } },
+                detail = "On: the Hideaways' Pokémon count, as the Grand Underground's encounter or one per Hideaway with one per area.",
             )
         }
         ChoiceRow(

@@ -58,6 +58,8 @@ data class Ruleset(
     val radarAndDualSlot: Boolean = false,
     /** Count Pokémon that join by calling for help (SOS) and the Island Scan's daily species. Off: those tables are left out. */
     val sosAndIslandScan: Boolean = false,
+    /** Count the Pokémon of the Grand Underground's Hideaways. Off: their tables are left out, and the place with them. */
+    val hideaways: Boolean = false,
     val subAreas: SubAreaMode = SubAreaMode.ONE_ENCOUNTER,
     val encounterSuggestions: Boolean = true,
     val nicknameClause: Boolean = true,

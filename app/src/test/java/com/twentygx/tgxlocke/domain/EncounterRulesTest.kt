@@ -59,6 +59,24 @@ class EncounterRulesTest {
     }
 
     @Test
+    fun `Hideaway tables count only when the ruleset opts in`() {
+        val hideaway = WildEncounter("geodude", EncounterMethod("hideaway"), 10, 16, 63)
+        val later = WildEncounter("onix", EncounterMethod("hideaway"), 10, 25, 63, conditions = listOf("story:strength"))
+        val off = Ruleset.Nuzlocke
+        assertFalse(off.hideaways)
+        assertFalse(WildTables.counts(hideaway, off))
+        assertFalse(WildTables.counts(later, off))
+        val on = off.copy(hideaways = true)
+        assertTrue(WildTables.counts(hideaway, on))
+        assertTrue(WildTables.counts(later, on))
+        // The other opt-ins don't let Hideaways in, and Hideaways don't let them in.
+        assertFalse(WildTables.counts(hideaway, off.copy(sosAndIslandScan = true, radarAndDualSlot = true)))
+        assertFalse(WildTables.counts(WildEncounter("crabrawler", EncounterMethod("sos"), 100, 10), on))
+        assertEquals("Hideaway", EncounterMethod("hideaway").label)
+        assertFalse(WildTables.hasHideaways(data))
+    }
+
+    @Test
     fun `dupes match the whole evolution family`() {
         val run = newRun(starter = "bulbasaur")
         assertTrue(DupesClause.isDupe("ivysaur", run, data))

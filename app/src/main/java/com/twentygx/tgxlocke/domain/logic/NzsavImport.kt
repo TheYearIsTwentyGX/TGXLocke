@@ -55,6 +55,7 @@ object NzsavImport {
         "bl" to GameId("black"), "wh" to GameId("white"), "bl2" to GameId("black_2"), "wh2" to GameId("white_2"),
         "x" to GameId("x"), "y" to GameId("y"),
         "sun" to GameId("sun"), "moon" to GameId("moon"), "usun" to GameId("ultra_sun"), "umoon" to GameId("ultra_moon"),
+        "bd" to GameId("brilliant_diamond"), "sp" to GameId("shining_pearl"),
         "incem" to GameId("inclement_emerald"), "emrunbun" to GameId("run_and_bun"), "renplat" to GameId("renegade_platinum"),
         "radred" to GameId("radical_red"), "radred_hard" to GameId("radical_red_hardcore"), "emkaizo" to GameId("emerald_kaizo"),
     )
