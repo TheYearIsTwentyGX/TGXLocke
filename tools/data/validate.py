@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
-from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks  # noqa: E402
+from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks, runbun_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
@@ -60,6 +60,9 @@ def validate_game(game, resolver=None):
     r = R.resolve(game)
     g = r.game
     shared = g["shared_data"]
+    own = DATA / "games" / game / "game.json"
+    if r.is_hack and own.is_file():  # the APK bundles a game when its own game.json says complete (app/build.gradle.kts)
+        check('"status"' in own.read_text(encoding="utf-8"), f"{game}: a hack's own game.json must state its status, or the app won't bundle it")
 
     def f(logical, key, default=None):
         doc = R.file(r, logical)
@@ -237,7 +240,9 @@ def validate_game(game, resolver=None):
             sp(p["species"], ctx)
             for m in p["moves"]:
                 mv(m, ctx)
-            check(1 <= len(p["moves"]) <= 4, f"{ctx}: {len(p['moves'])} moves")
+            # no moves only where the game gives none: level-up moves from an empty learnset (Run & Bun blanks unused species)
+            empty = not p.get("moves_custom") and not learn.get(p["species"], {}).get("level_up")
+            check(1 <= len(p["moves"]) <= 4 or (empty and not p["moves"]), f"{ctx}: {len(p['moves'])} moves")
             # null where the generator cannot derive them (Gen 4 trainer PIDs) or the game has none
             check(p.get("ability") is None or p["ability"] in abilities, f"{ctx}: ability")
             check(p.get("nature") is None or p["nature"] in natures, f"{ctx}: nature")
@@ -433,7 +438,8 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: (lambda g: lambda D: hack_checks.spot_checks(g, D, check, land_species, all_wild))(g)
                   for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")},
                **{g: (lambda g: lambda D: renegade_checks.spot_checks(g, D, check))(g) for g in ("renegade_platinum", "renegade_platinum_classic")},
-               **{g: (lambda g: lambda D: radred_checks.spot_checks(g, D, check))(g) for g in ("radical_red", "radical_red_hardcore")}}
+               **{g: (lambda g: lambda D: radred_checks.spot_checks(g, D, check))(g) for g in ("radical_red", "radical_red_hardcore")},
+               "run_and_bun": lambda D: runbun_checks.spot_checks("run_and_bun", D, check)}
 
 
 def validate_registry(resolver):

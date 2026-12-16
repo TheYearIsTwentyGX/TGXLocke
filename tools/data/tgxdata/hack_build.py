@@ -95,6 +95,13 @@ HACKS["inclement_emerald"] = dict(
                                                note="Strict level caps (GetLevelCap levelCapsStrict); boss levels follow the caps.")},
     nzsav="incem",
 )
+# Closed source: built by tgxdata/runbun_build.py from the hack's published data files and documents.
+HACKS["run_and_bun"] = dict(
+    lock="run_and_bun", flavor="legacy", name="Pokémon Run & Bun", version="1.07",
+    url="https://drive.google.com/drive/folders/1M-PdZrACBkGPpceTanCq_ltbGNT24lR8",  # sources.lock.json run_and_bun.docs.folder
+    credits="Run & Bun by dekzeh, built on rh-hideout's pokeemerald-expansion and pret's pokeemerald.",
+    starter_map="MAP_ROUTE101", caps=None, level_rule="runbun", variants={}, nzsav="emrunbun", builder="runbun",
+)
 
 # Maps whose MAPSEC the hack added, placed into the curated Emerald progression:
 # (location id, name, [MAPSEC_* or MAP_*], region, requires, kind, after location id)
@@ -978,7 +985,7 @@ class HackBuild(HoennGameBuild):
                 v.update(trainer=t["id"], max_level=t["max_level"], party_size=len(t["party"]))
                 variants.append(v)
             rec = OrderedDict(id=bid, name=name, kind=kind, location=loc, area=area)
-            for k in ("badge", "gym", "optional", "postgame", "rematch"):
+            for k in ("badge", "gym", "optional", "postgame", "rematch", "notes"):
                 if k in extra:
                     rec[k] = extra[k]
             if bid in nz:
@@ -1100,14 +1107,11 @@ class HackBuild(HoennGameBuild):
                                            notes="No competitive sets: Smogon's ADV sets assume Gen 3 rules and this hack's "
                                                  "Pokémon, moves and split differ. The app falls back to its in-game heuristic.",
                                            species=OrderedDict()))
-        src = self.lock[self.lock_key]
-        leaders = C.BADGE_LEADERS["emerald"]
         game = OrderedDict(**header(g, "game"))
         game.update(
             id=g, name=self.title, generation=3, region="hoenn", status=self.status, shared_data="shared/gen3", counterpart=None,
             evil_team="Teams Magma and Aqua", starters=[self.src.species_id(c) for c in self.starter_consts], players=C.PLAYERS,
-            badges=[{"id": b, "num": i + 1, "name": b.capitalize() + " Badge", "leader": leaders[i],
-                     "boss": next(x["id"] for x in self.bosses if x.get("badge") == b)} for i, b in enumerate(C.BADGES)],
+            badges=self.badge_list(),
             encounter_methods=[{"id": k, "requires": v} for k, v in self.METHOD_REQUIRES.items()
                                if k in C.METHOD_REQUIRES or any(m["method"] == k for e in self.encounters for m in e["methods"])],
             timeline=self.timeline,
@@ -1118,18 +1122,30 @@ class HackBuild(HoennGameBuild):
                     "special_encounters": len(self.special), "items": len(self.items), "item_locations": len(self.placements),
                     "trainers": len(trainers), "bosses": len(bosses), "tutors": len(self.tutors), "moves": len(self.moves),
                     "abilities": len(self.abilities)},
-            sources=[
-                {"id": self.lock_key, "url": src["url"], "commit": src["commit"],
-                 "role": "authoritative for all numeric data, scripts and sprites (facts extracted with credit; the repository has no licence)"},
-                {"id": "pokeemerald", "url": self.lock["pokeemerald"]["url"], "commit": self.lock["pokeemerald"]["commit"],
-                 "role": "the base game this hack is an overlay on"},
-                {"id": "bulbapedia", "url": "https://bulbapedia.bulbagarden.net/",
-                 "role": "human context only: notes and progression gates inherited from Emerald (tools/data/tgxdata/hoenn_curated.py)"},
-            ],
+            sources=self.game_sources(),
             hack=OrderedDict(base="emerald", version=self.cfg["version"], url=self.cfg["url"], credits=self.cfg["credits"]),
-            mechanics=GEN6_MECHANICS,
+            mechanics=self.game_mechanics(),
         )
         dump(self.out / "game.json", game)
+
+    def badge_list(self):
+        leaders = C.BADGE_LEADERS["emerald"]
+        return [{"id": b, "num": i + 1, "name": b.capitalize() + " Badge", "leader": leaders[i],
+                 "boss": next(x["id"] for x in self.bosses if x.get("badge") == b)} for i, b in enumerate(C.BADGES)]
+
+    def game_mechanics(self):
+        return GEN6_MECHANICS
+
+    def game_sources(self):
+        src = self.lock[self.lock_key]
+        return [
+            {"id": self.lock_key, "url": src["url"], "commit": src["commit"],
+             "role": "authoritative for all numeric data, scripts and sprites (facts extracted with credit; the repository has no licence)"},
+            {"id": "pokeemerald", "url": self.lock["pokeemerald"]["url"], "commit": self.lock["pokeemerald"]["commit"],
+             "role": "the base game this hack is an overlay on"},
+            {"id": "bulbapedia", "url": "https://bulbapedia.bulbagarden.net/",
+             "role": "human context only: notes and progression gates inherited from Emerald (tools/data/tgxdata/hoenn_curated.py)"},
+        ]
 
     def write_variant(self, vid, vcfg):
         """A difficulty variant: game.json over the hack plus whole trainers/bosses files (overlay() makes them patches)."""
@@ -1167,7 +1183,7 @@ def _order_trainer(t):
 
 def _order_boss(b):
     keys = ["id", "name", "kind", "location", "area", "order", "badge", "gym", "optional", "postgame", "rematch", "nzsav",
-            "level_cap", "enforced_level_cap", "variants"]
+            "level_cap", "enforced_level_cap", "notes", "variants"]
     return OrderedDict((k, b[k]) for k in keys if k in b)
 
 
@@ -1445,7 +1461,7 @@ def overlay(B, gid, base_gid="emerald"):
         for k, v in full_game.items():  # keys the whole game leaves out are inherited, never deleted
             if k in HEADER_KEYS or k in ("files", "patches"):
                 continue
-            if base_game.get(k) != v:
+            if base_game.get(k) != v or k == "status":  # status always: the app's bundler reads it from the hack's own game.json
                 own[k] = _merge_diff(base_game[k], v) if isinstance(base_game.get(k), dict) and isinstance(v, dict) and k != "hack" else v
     own["patches"] = patches
     B.dump(out / "game.json", own)
@@ -1458,6 +1474,10 @@ def build_hacks(B, lock):
     """Build every hack in HACKS as a whole game under data/games (before the sprite store step)."""
     builds = {}
     for gid, cfg in HACKS.items():
+        if cfg.get("builder") == "runbun":
+            from .runbun_build import build_runbun
+            builds[gid] = build_runbun(B, lock)
+            continue
         src = lock[cfg["lock"]]
         root = B.CACHE / "src" / src.get("dir", f"{cfg['lock']}-{src['commit']}")
         if not root.exists():

@@ -10,7 +10,7 @@ python3 -I tools/data/validate.py            # integrity checks, spot checks, po
 
 - `fetch.py` downloads the decomp tarballs (the seven pret decomps and the two Emerald hacks) and Smogon's ADV, GSC and RBY sets (pkmn/smogon `data/sets/gen3.json`, `gen2.json` and `gen1.json`), each at the commit pinned in `sources.lock.json`, and verifies their sha256. With `--pokemondb`, it also caches the pokemondb.net learnset pages (`/moves/3` for Gen 3, `/moves/2` for Gen 2, `/moves/1` for Gen 1), with a 2 s delay between requests, for the cross-check.
 - `build.py` fails loudly in three cases: the decomp contains a gift or static script that `curated.py` (or `hoenn_curated.py`) doesn't describe, a map section isn't assigned to a location, or a boss trainer is missing. It also fails if a Hoenn decomp disagrees with `shared/gen3`. Its last step moves every game's sprites into its generation's content-addressed store (`data/shared/gen3/sprites/`, `data/shared/gen2/sprites/`) (`tgxdata/sprite_store.py`), so identical sprites ship once.
-- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`) and Radical Red (`tgxdata/radred_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
+- `validate.py` validates every game under `data/games`, resolving ROM hacks over their base through `tgxdata/overlay.py` (the same semantics as the app's `OverlayResolver`). `--overlay-dir app/src/test/resources/fixtures` also validates the synthetic test hacks. Encounter rates are checked per (method, conditions) table. It exits non-zero if an integrity check or spot check fails. pokemondb mismatches are only reported. The cross-check runs for both FireRed and LeafGreen, and FireRed has its own spot checks (version exclusives, Game Corner prizes, trades, Deoxys's forme), and so do Ruby, Sapphire and Emerald (`tgxdata/hoenn_checks.py`), Gold, Silver and Crystal (`tgxdata/gen2_checks.py`), Red, Blue and Yellow (`tgxdata/gen1_checks.py`), HeartGold and SoulSilver (`tgxdata/hgss_checks.py`), the Emerald hacks (`tgxdata/hack_checks.py`), Renegade Platinum (`tgxdata/renegade_checks.py`), Radical Red (`tgxdata/radred_checks.py`) and Run & Bun (`tgxdata/runbun_checks.py`). It also checks `data/registry.json`, which is hand-maintained and which `build.py` never touches.
 
 Platinum has its own builder, which reads pret/pokeplatinum file by file through `tgxdata/remote.py` instead of a tarball:
 
@@ -44,6 +44,13 @@ Radical Red has no source tree either: its builder applies the Radical Red Poké
 ```sh
 python3 -I tools/data/tgxdata/radred.py     # once; needs network. data.js, the sheets as CSV, the ROM JSON, the wiki and nuzlocke.data (sha-checked)
 python3 -I tools/data/build_radred.py       # offline; cross-checks, then rewrites data/games/radical_red and radical_red_hardcore only
+```
+
+Run & Bun is built with the Emerald hacks (`build.py`, `build_hacks.py`) from a tree `tgxdata/runbun.py` synthesizes: rh-hideout's pokeemerald-expansion 1.3.0 with dekzeh/runandbundex's data files in place. Its documents, sheets, damage calculators and nuzlocke.data lists are pinned as `run_and_bun`. To rebuild only it:
+
+```sh
+python3 -I tools/data/tgxdata/runbun.py     # once; needs network. Docs, sheets (pinned by their cells), the dex files, both calculators, nuzlocke.data
+python3 -I tools/data/build_runbun.py       # offline; rewrites data/games/run_and_bun only
 ```
 
 `build.py` deletes only the games it builds and `shared/gen3`, so the builders don't undo each other. See `docs/multi-gen.md` for what Platinum models and what it doesn't.
@@ -101,6 +108,11 @@ To move to a newer decomp, update `commit`, `tarball` and `sha256` in `sources.l
 | `tgxdata/radred_build.py` | Builds Radical Red and its Hardcore mode over FireRed, then diffs each into an overlay |
 | `tgxdata/radred_checks.py` | Radical Red spot checks for `validate.py`, each citing a line of the official documents |
 | `build_radred.py` | Builds `data/games/radical_red` and `radical_red_hardcore` |
+| `tgxdata/runbun.py` | Run & Bun's sources: pinned reads of the docs, sheets (xlsx), dex files and calculators, `fetch()`, the synthesized tree, and parsers for Trainer Battles.txt, the cap list and the calculators' sets |
+| `tgxdata/runbun_curated.py` | Hand-written Run & Bun knowledge: doc sections onto Emerald's maps, the bosses in the hack's order with nuzlocke.app ids, gates, specials |
+| `tgxdata/runbun_build.py` | Builds Run & Bun over the synthesized tree (a `HackBuild` with the docs' trainers, bosses, items and specials), cross-checking the wild tables against the sheet and every set against both calculators |
+| `tgxdata/runbun_checks.py` | Run & Bun spot checks for `validate.py`, each citing its source, plus nuzlocke.app's `emrunbun` lists |
+| `build_runbun.py` | Builds `data/games/run_and_bun` |
 | `build_gen1.py` | Builds `data/games/{red,blue,yellow}` and `data/shared/gen1` (types, moves, machines, Smogon RBY sets, sprites) |
 | `build_platinum.py` | Builds `data/games/platinum` and `data/shared/platinum` (types, moves, machines, abilities, natures, Smogon DPP sets, sprites) |
 | `tests/` | stdlib unittest: `python3 -I -m unittest discover -s tools/data/tests -t tools/data`. `golden/` holds the pinned PokeAPI type charts and the damage-formula goldens (`damage_reference.py`, a port of @smogon/calc's mechanics) |

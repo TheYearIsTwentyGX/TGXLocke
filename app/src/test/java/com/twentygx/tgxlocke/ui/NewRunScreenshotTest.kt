@@ -97,6 +97,8 @@ class NewRunScreenshotTest {
     // Taller: 21 starters, seven rows.
     @Config(qualifiers = "w411dp-h2100dp-xxhdpi") @Test fun inclementLight() { enabled(); shoot(false, "inclement_emerald") }
     @Config(qualifiers = "w411dp-h2100dp-xxhdpi") @Test fun inclementDark() { enabled(); shoot(true, "inclement_emerald") }
+    @Test fun runAndBunLight() { enabled(); shoot(false, "run_and_bun") }
+    @Test fun runAndBunDark() { enabled(); shoot(true, "run_and_bun") }
     // Taller still: 27 starters, nine rows.
     @Config(qualifiers = "w411dp-h2500dp-xxhdpi") @Test fun radicalRedLight() { enabled(); shoot(false, "radical_red") }
     @Config(qualifiers = "w411dp-h2500dp-xxhdpi") @Test fun radicalRedDark() { enabled(); shoot(true, "radical_red") }

@@ -49,8 +49,8 @@ class JsonGameDataRepositoryTest {
         assertEquals(
             listOf(
                 "red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen",
-                "emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict", "radical_red",
-                "radical_red_hardcore", "platinum",
+                "emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict", "run_and_bun",
+                "radical_red", "radical_red_hardcore", "platinum",
                 "renegade_platinum", "renegade_platinum_classic", "heartgold", "soulsilver",
             ),
             games.map { it.id.value },

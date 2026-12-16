@@ -64,7 +64,8 @@ import java.io.File
  * Platinum (data/games/platinum): time-of-day tables, honey trees, the radar and dual-slot toggle, Barry by starter, Gen 4 evolutions.
  * `emerald-imperium-*` renders a real ROM hack (data/games/emerald_imperium); `renegade-platinum-*` renders
  * one built from documentation (data/games/renegade_platinum): its own tables, Fairy, Lucas or Dawn. `radical-red-*`
- * renders a FireRed hack (data/games/radical_red): 27 starters, day and night tables, raids, Gen 9 species. Skipped unless
+ * renders a FireRed hack (data/games/radical_red): 27 starters, day and night tables, raids, Gen 9 species. `run-and-bun-*`
+ * renders an Emerald hack built from its docs and calculator (data/games/run_and_bun): exact boss sets, caps, Gen 8 rules. Skipped unless
  * Gradle runs with -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -78,6 +79,7 @@ class MultiGenScreenshotTest {
     private val imperium by lazy { runBlocking { gameDataRepository.load(GameId("emerald_imperium")) } }
     private val renegade by lazy { runBlocking { gameDataRepository.load(GameId("renegade_platinum")) } }
     private val radRed by lazy { runBlocking { gameDataRepository.load(GameId("radical_red")) } }
+    private val runBun by lazy { runBlocking { gameDataRepository.load(GameId("run_and_bun")) } }
     private val crystal by lazy { data.withMechanics(VersionGroups.byId("crystal")!!.mechanics) }
     private val vm by lazy { RunViewModel("screenshot", ApplicationProvider.getApplicationContext<TgxLockeApp>().container) }
 
@@ -197,6 +199,32 @@ class MultiGenScreenshotTest {
     private fun rrLocation(dark: Boolean) = rr("location-route-1", dark) { LocationContent(it, "route_1", {}, noop) }
     private fun rrPancham(dark: Boolean) = rr("species-pancham", dark) { SpeciesContent(it, "pancham", null, {}, noop) }
 
+    /** A Run & Bun run as May with Turtwig: the rival beaten on Route 103, a Lillipup on Route 101. */
+    private fun runBunState(): RunState {
+        val d = runBun
+        var run = RunEdits.create("run-1", "Test", d.game.id, Ruleset.Nuzlocke.copy(levelCaps = LevelCapScope.EVERYTHING), "turtwig", d, 1, "may")
+        run = EncounterEdits.update(run, RouteBuilder.STARTER_KEY, 1) { it.copy(nickname = "Sprout", level = 8, nature = "adamant", moves = listOf("tackle", "withdraw", "absorb")) }.ok()
+        run = EncounterEdits.log(run, "route_101", "lillipup", EncounterStatus.CAPTURED, 2, 3).ok()
+        run = EncounterEdits.update(run, "route_101", 3) { it.copy(nickname = "Biscuit", level = 7, nature = "jolly") }.ok()
+        run = RunEdits.beatBoss(run, "rival_route_103", 4)
+        val route = RouteBuilder.build(run, d)
+        return RunState(run, d, route, RouteBuilder.placesBySlotKey(route), LevelCaps.next(run, d))
+    }
+    private fun rb(name: String, dark: Boolean, content: @Composable (RunState) -> Unit) =
+        shoot("run-and-bun-$name", dark, runBun, state = ::runBunState, content = content)
+    private fun rbRoute(dark: Boolean) = rb("route", dark) { RouteTab(it, vm, PaddingValues(), actions) }
+    private fun rbBosses(dark: Boolean) = rb("bosses", dark) { BossesTab(it, PaddingValues(), actions) }
+    private fun rbLocation(dark: Boolean) = rb("location-route-101", dark) { LocationContent(it, "route_101", {}, noop) }
+    private fun rbHaunter(dark: Boolean) = rb("species-haunter", dark) { SpeciesContent(it, "haunter", null, {}, noop) }
+
+    @Test fun runBunRouteLight() = rbRoute(false)
+    @Test fun runBunRouteDark() = rbRoute(true)
+    @Test fun runBunBossesLight() = rbBosses(false)
+    @Test fun runBunBossesDark() = rbBosses(true)
+    @Test fun runBunLocationLight() = rbLocation(false)
+    @Test fun runBunLocationDark() = rbLocation(true)
+    @Test fun runBunHaunterLight() = rbHaunter(false)
+    @Test fun runBunHaunterDark() = rbHaunter(true)
     @Test fun radRedRouteLight() = rrRoute(false)
     @Test fun radRedRouteDark() = rrRoute(true)
     @Test fun radRedLocationLight() = rrLocation(false)
