@@ -28,6 +28,7 @@ import com.twentygx.tgxlocke.ui.runs.GamePicker
 import com.twentygx.tgxlocke.ui.runs.PlayerPicker
 import com.twentygx.tgxlocke.ui.runs.RivalPathPicker
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
+import com.twentygx.tgxlocke.ui.settings.RuleHints
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.TgxLockeTheme
 import kotlinx.coroutines.runBlocking
@@ -82,6 +83,10 @@ class NewRunScreenshotTest {
                 GroupHeading(paths.name)
                 RivalPathPicker(paths, rivalPath!!, { rivalPath = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
             }
+            if (d.game.ruleHints.isNotEmpty()) {
+                GroupHeading("Rules")
+                RuleHints(d.game.ruleHints)
+            }
         }
     }
 
@@ -108,4 +113,7 @@ class NewRunScreenshotTest {
     // The picker grows with each generation: tall enough for Gen V and Black 2's Challenge Mode under it.
     @Config(qualifiers = "w411dp-h2900dp-xxhdpi") @Test fun black2ChallengeLight() { enabled(); shoot(false, "black_2_challenge") }
     @Config(qualifiers = "w411dp-h2900dp-xxhdpi") @Test fun black2ChallengeDark() { enabled(); shoot(true, "black_2_challenge") }
+    // X: the Gen 6 cards, Calem and Serena, and the game's rule hints (the Exp. Share) under Rules.
+    @Config(qualifiers = "w411dp-h3200dp-xxhdpi") @Test fun xLight() { enabled(); shoot(false, "x") }
+    @Config(qualifiers = "w411dp-h3200dp-xxhdpi") @Test fun xDark() { enabled(); shoot(true, "x") }
 }

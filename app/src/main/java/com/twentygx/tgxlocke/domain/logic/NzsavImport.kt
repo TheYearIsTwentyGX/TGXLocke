@@ -53,6 +53,7 @@ object NzsavImport {
         "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
         "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
         "bl" to GameId("black"), "wh" to GameId("white"), "bl2" to GameId("black_2"), "wh2" to GameId("white_2"),
+        "x" to GameId("x"), "y" to GameId("y"),
         "incem" to GameId("inclement_emerald"), "emrunbun" to GameId("run_and_bun"), "renplat" to GameId("renegade_platinum"),
         "radred" to GameId("radical_red"), "radred_hard" to GameId("radical_red_hardcore"), "emkaizo" to GameId("emerald_kaizo"),
     )

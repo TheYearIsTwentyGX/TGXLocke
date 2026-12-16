@@ -82,7 +82,7 @@ class GameCatalogTest {
         catalog.filter { it.id.value !in withData }.forEach { assertEquals(it.id.value, GameStatus.COMING_SOON, it.status) }
         // Every bundled game is in the catalog; the picker groups put the supported generations first, oldest first.
         assertTrue(withData.all { it in byId })
-        assertEquals(listOf(1, 2, 3, 4, 5, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 3), GameCatalog.groups(catalog).filter { it.hasSupported }.map { it.generation })
         // Every group in the picker has at least one game and a title; the hacks have one group, after the playable generations.
         val groups = GameCatalog.groups(catalog)
         assertTrue(groups.all { it.games.isNotEmpty() && (it.title.startsWith("Generation ") || it.hacks) })
@@ -147,6 +147,7 @@ class GameCatalogTest {
                 "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
                 "hg" to GameId("heartgold"), "ss" to GameId("soulsilver"),
                 "bl" to GameId("black"), "wh" to GameId("white"), "bl2" to GameId("black_2"), "wh2" to GameId("white_2"),
+                "x" to GameId("x"), "y" to GameId("y"),
                 "incem" to GameId("inclement_emerald"), "emrunbun" to GameId("run_and_bun"), "radred" to GameId("radical_red"),
                 "emkaizo" to GameId("emerald_kaizo"), "radred_hard" to GameId("radical_red_hardcore"),
                 "renplat" to GameId("renegade_platinum"),

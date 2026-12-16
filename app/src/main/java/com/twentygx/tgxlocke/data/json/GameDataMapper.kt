@@ -137,6 +137,7 @@ internal object GameDataMapper {
             counterpart = g.counterpart?.let(::GameId),
             players = g.players.map { PlayerCharacter(it.id, it.name) },
             rivalPaths = g.rivalPaths?.let { r -> RivalPaths(r.name, r.description, r.options.map { RivalPath(it.id, it.name, it.description) }) },
+            ruleHints = g.ruleHints,
         )
     }
 

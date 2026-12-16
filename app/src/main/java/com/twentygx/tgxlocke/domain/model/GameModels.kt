@@ -60,6 +60,8 @@ data class Game(
     val rivalPaths: RivalPaths? = null,
     /** Every known game's short name by id (the registry's), for wording that names another game. */
     val gameNames: Map<String, String> = emptyMap(),
+    /** Advice for choosing rules in this game (the Exp. Share that can't be turned off): shown, never enforced. */
+    val ruleHints: List<String> = emptyList(),
 ) {
     val isPreview: Boolean get() = status == GameStatus.PREVIEW
     /** A ROM hack, or a variant of one; a mode of the original game ([HackInfo.mode]) is listed with its generation instead. */
@@ -228,9 +230,14 @@ value class EncounterMethod(val id: String) {
 
         private val CATALOGUE: Map<String, Known> = listOf(
             "land" to "Grass or cave", "safari" to "Safari Zone", "dark_grass" to "Dark grass", "rustling_grass" to "Rustling grass",
-            "surf" to "Surfing", "rippling_water" to "Rippling water", "rock_smash" to "Rock Smash", "headbutt" to "Headbutt",
+            // Gen 6 terrain: X and Y's grass colours, swamp and snow, the flower beds; Omega Ruby and Alpha Sapphire's sand.
+            "tall_grass" to "Tall grass", "swamp" to "Swamp", "snow" to "Snow", "sand" to "Sand",
+            "yellow_flowers" to "Yellow flowers", "red_flowers" to "Red flowers", "purple_flowers" to "Purple flowers", "rough_terrain" to "Rough terrain",
+            "surf" to "Surfing", "rippling_water" to "Rippling water", "seaweed" to "Seaweed", "rock_smash" to "Rock Smash", "headbutt" to "Headbutt",
             "old_rod" to "Old Rod", "good_rod" to "Good Rod", "super_rod" to "Super Rod", "fishing_bubbles" to "Fishing in bubbles",
             "dust_cloud" to "Dust cloud", "shadows" to "Flying shadows", "honey_tree" to "Honey tree", "horde" to "Horde",
+            // X and Y's ambushes: a Pokémon drops, rustles or pops out.
+            "ceiling" to "From the ceiling", "rustling_bush" to "Rustling bush", "dirt" to "Dirt pile", "sky" to "From the sky", "trash_can" to "Trash can",
             "sos" to "SOS call", "island_scan" to "Island Scan", "overworld" to "Overworld", "symbol" to "Symbol encounter",
             "wanderer" to "Wanderer", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",

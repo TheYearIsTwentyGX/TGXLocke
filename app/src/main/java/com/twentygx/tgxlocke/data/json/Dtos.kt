@@ -30,6 +30,7 @@ internal class GameFileDto(
     val hack: HackDto? = null,
     val players: List<PlayerDto> = emptyList(),
     @SerialName("rival_paths") val rivalPaths: RivalPathsDto? = null,
+    @SerialName("rule_hints") val ruleHints: List<String> = emptyList(),
 )
 
 /** `game.json` `players[]`: the player characters to pick from, when the game's bosses differ by them. */

@@ -48,8 +48,10 @@ object VersionGroups {
         },
         group("black_white", 5, "black", "white") { copy(encounterConditions = setOf("season", "phenomenon")) },
         group("black_2_white_2", 5, "black_2", "white_2") { copy(encounterConditions = setOf("season", "phenomenon")) },
-        group("x_y", 6, "x", "y") { copy(encounterConditions = setOf("horde")) },
-        group("omega_ruby_alpha_sapphire", 6, "omega_ruby", "alpha_sapphire") { copy(encounterConditions = setOf("horde", "dexnav")) },
+        group("x_y", 6, "x", "y") { copy(encounterConditions = setOf("horde"), breeding = Breeding("route_7", "the Route 7 Day Care")) },
+        group("omega_ruby_alpha_sapphire", 6, "omega_ruby", "alpha_sapphire") {
+            copy(encounterConditions = setOf("horde", "dexnav"), breeding = Breeding("route_117", "the Route 117 Day Care"))
+        },
         group("sun_moon", 7, "sun", "moon") { copy(encounterConditions = setOf("time", "sos", "weather")) },
         group("ultra_sun_ultra_moon", 7, "ultra_sun", "ultra_moon") { copy(encounterConditions = setOf("time", "sos", "weather")) },
         group("lets_go", 7, "lets_go_pikachu", "lets_go_eevee") { copy(abilities = false, heldItems = false, encounterConditions = setOf("overworld")) },
