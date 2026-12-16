@@ -88,9 +88,10 @@ An unknown method still loads, with a prettified label. The known methods are:
 - `rock_smash`, `headbutt`
 - the rods: `old_rod`, `good_rod`, `super_rod`, `fishing_bubbles`
 - `dust_cloud`, `shadows`, `honey_tree`
-- `horde`, `sos`, `island_scan`
+- `horde`, `sos`, `island_scan` (the last two are opt-in: `EncounterMethod.isOptIn`, counted only when the ruleset's `sosAndIslandScan` is on)
 - Gen 6 terrain: `tall_grass`, `swamp`, `snow`, `sand`, `yellow_flowers`, `red_flowers`, `purple_flowers`, `rough_terrain`, `seaweed`
 - X and Y's ambushes: `ceiling`, `rustling_bush`, `dirt`, `sky`, `trash_can`
+- Alola: `fishing_rod` (the one rod), `rustling_tree`, `sand_cloud`, `water_splashes`, `berry_pile`, `chase`
 - `overworld`, `symbol`, `wanderer`
 - `safari`, `bug_contest`
 - `raid`, `max_raid`, `tera_raid`
@@ -203,6 +204,27 @@ python3 -I tools/data/build_gen6.py     # offline; run after build_gen5.py (it s
 
 - Items are the HMs, rods and the key items that gate specials, as in Gen 5. Trainers are the bosses only.
 - The Battle Maison, Kiloude's rival rematches, soaring in the sky and the Pokémon Bank are not modelled.
+
+## Sun, Moon, Ultra Sun and Ultra Moon
+
+`data/games/{sun,moon,ultra_sun,ultra_moon}` and `data/shared/{sun_moon,ultra_sun_ultra_moon,gen7}` come from PKHeX's dumps of the games' own tables (pinned commit; data resources only), Bulbapedia (each page pinned by revision and sha256 in `tools/data/gen7_bulbapedia.lock.json`; CC BY-NC-SA, facts only), PokeAPI, nuzlocke.data's leagues, and for the Ultra games Project Pokémon's trainer dump and SciresM's encounter dumps (sha256 in `sources.lock.json`). The builder reads no other built game.
+
+```sh
+python3 -I tools/data/tgxdata/gen7.py   # once; needs network
+python3 -I tools/data/build_gen7.py     # offline
+```
+
+- **Mechanics:** the `sun_moon` and `ultra_sun_ultra_moon` version groups: Gen 6+ damage (crits 1.5×), the Gen 6 chart (Gen 7 changed no matchups), per-move split, EVs to 252, Smogon SM sets, breeding at the Paniola Ranch Nursery. Moves are PokeAPI's rewound to Generation VII; status moves have power 0 and variable-power moves 1. Z-Moves are not in `moves.json`: a Z-Crystal changes one of a Pokémon's moves for one turn, which the game notes and rule hints say. Moves, species, forms and items differ between the pairs (Photon Geyser, the Ultra Beasts Poipole to Blacephalon, the Ultra games' items), so each pair has its own shared folder.
+- **Badges and field moves:** the Z-Crystals from trials and grand trials are the badges, in story order, each with its boss, so level caps and `badge:` gates follow the island challenge. The seven Poké Rides are field moves with no HM, each gated by the trial that gives it.
+- **Wild tables:** day and night tables come twice (`time:day`, `time:night`). Each area's `sos` table is the allies its Pokémon call, weighted by how often each caller appears (approximate); `island_scan` is one Pokémon on one weekday. `Ruleset.sosAndIslandScan` (off by default; "SOS and Island Scan encounters" in the ruleset editor, shown only for games with such tables) decides whether they count: `WildTables.counts` is the rule, tested in `EncounterRulesTest` and `Gen7GameTest`.
+- **Bosses:** totems (with their allies), captains, kahunas, Hau (the starter weak to yours), Gladion, Team Skull, the Aether Foundation, the Elite Four, and the champion (Kukui, or Hau in the Ultra games), by starter. Ultra Necrozma and the Ultra games' postgame captains are placed by `after`.
+- **Status:** all four are complete: learnsets have two sources (PKHeX and PokeAPI), boss teams two (Bulbapedia and nuzlocke.data's leagues, which agree on all but Olivia's levels and Ultra Necrozma; the Ultra games also the trainer dump, 55 of 55), and the Ultra games' wild tables two (Bulbapedia and SciresM's dump). Sun and Moon's wild species are checked against PKHeX's slots; their rates have Bulbapedia only.
+- **Checks:** `tgxdata/gen7_checks.py` (about 40 per game) and `Gen7GameTest`.
+
+### Known gaps
+
+- Trainers are the bosses only; `tutors.json` is empty (tutor moves are in the learnsets).
+- Ultra Space Wilds' wild Pokémon (only its legendaries, as specials), Ultra Wormholes, Episode RR, the Battle Tree and Battle Agency, Poké Pelago and the Festival Plaza are not modelled. Dusk Lycanroc's Rockruff is an event, so it is not reachable.
 
 ## ROM hacks: the overlay
 
