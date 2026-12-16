@@ -84,7 +84,7 @@ fun BossDetailScreen(vm: RunViewModel, bossId: String, onBack: () -> Unit) {
 fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> Unit, initialScope: Int = 0) {
     val c = Locke.colors
     val run = s.run
-    val team = boss.teamFor(run.starter, run.player)
+    val team = boss.teamFor(run)
     val victory = run.victories[boss.id]
     val rules = run.ruleset
     var scope by rememberSaveable { mutableStateOf(PrepScope.entries[initialScope]) }
@@ -101,7 +101,7 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
         item { ScreenHeader(title = boss.name, onBack = onBack, subtitle = s.data.bossSubtitle(boss)) }
         item {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
-                Text("${boss.levelCap(run.starter, run.player)}", style = MaterialTheme.typography.displayLarge, color = if (c.isDark) c.gold else c.goldInk)
+                Text("${boss.levelCap(run)}", style = MaterialTheme.typography.displayLarge, color = if (c.isDark) c.gold else c.goldInk)
                 Column(Modifier.padding(start = 14.dp, bottom = 10.dp)) {
                     Text("Level cap", style = MaterialTheme.typography.labelLarge, color = c.inkMuted)
                     Text("Highest level in the party", style = MaterialTheme.typography.titleSmall)

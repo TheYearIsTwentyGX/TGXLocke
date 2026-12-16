@@ -40,6 +40,7 @@ import com.twentygx.tgxlocke.domain.logic.EvolutionText
 import com.twentygx.tgxlocke.domain.logic.Gates
 import com.twentygx.tgxlocke.domain.logic.ItemReference
 import com.twentygx.tgxlocke.domain.logic.Learnsets
+import com.twentygx.tgxlocke.domain.model.LearnMethod
 import com.twentygx.tgxlocke.domain.logic.RunEdits
 import com.twentygx.tgxlocke.domain.logic.WhereToFind
 import com.twentygx.tgxlocke.domain.model.Evolution
@@ -59,11 +60,11 @@ import com.twentygx.tgxlocke.ui.theme.ArchivoCondensed
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.LockeShapes
 
-enum class LearnTab(val label: String) {
-    LEVEL_UP("Level up"),
-    MACHINES("TM and HM"),
-    TUTORS("Tutor"),
-    EGG("Egg"),
+enum class LearnTab(val label: String, val method: LearnMethod) {
+    LEVEL_UP("Level up", LearnMethod.LEVEL_UP),
+    MACHINES("TM and HM", LearnMethod.MACHINE),
+    TUTORS("Tutor", LearnMethod.TUTOR),
+    EGG("Egg", LearnMethod.EGG),
 }
 
 @Composable
@@ -150,7 +151,7 @@ fun SpeciesContent(
         item { GroupHeading("Moves in ${data.game.name}") }
         item {
             PillSegments(
-                options = LearnTab.entries,
+                options = remember(data) { Learnsets.methodsIn(data).let { m -> LearnTab.entries.filter { it.method in m } } },
                 selected = tab,
                 label = { it.label },
                 onSelect = { tab = it },
@@ -325,7 +326,7 @@ internal fun BaseStatsBlock(species: Species, mechanics: Mechanics) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Gen 1 has one Special stat: the contract sets spa and spd equal to it.
             val rows = if (mechanics.statModel == StatModel.GEN1_SPECIAL) {
-                listOf("HP" to stats.hp, Stat.ATK.short to stats.atk, Stat.DEF.short to stats.def, "Spc" to stats.spa, Stat.SPE.short to stats.spe)
+                listOf("HP" to stats.hp, Stat.ATK.short to stats.atk, Stat.DEF.short to stats.def, mechanics.statShort(Stat.SPA) to stats.spa, Stat.SPE.short to stats.spe)
             } else {
                 listOf("HP" to stats.hp) + Stat.entries.map { it.short to it.of(stats) }
             }

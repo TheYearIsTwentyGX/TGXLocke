@@ -48,7 +48,7 @@ class JsonGameDataRepositoryTest {
         val games = gameDataRepository.games().filter { it.supported }
         assertEquals(
             listOf(
-                "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen",
+                "red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen",
                 "emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict", "platinum",
             ),
             games.map { it.id.value },
@@ -66,7 +66,7 @@ class JsonGameDataRepositoryTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun `an unknown game is refused`(): Unit = runBlocking { gameDataRepository.load(GameId("yellow")); Unit }
+    fun `an unknown game is refused`(): Unit = runBlocking { gameDataRepository.load(GameId("diamond")); Unit }
 
     @Test
     fun `Ruby, Sapphire and Emerald map through the same loader, sprites included`() = runBlocking {

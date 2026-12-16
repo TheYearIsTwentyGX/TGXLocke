@@ -81,6 +81,7 @@ New token kinds or flag ids may be added later. An app that meets an unknown tok
 | `evil_team` | string? | the villain team's name for `evil_team` boss labels; omitted means Team Rocket. Ruby: `Team Magma`, Sapphire: `Team Aqua`, Emerald: `Teams Magma and Aqua` |
 | `starters` | string[] | species ids the player can pick |
 | `players` | object[]? | `{id, name, gender}`: the player characters, when bosses differ by them (Hoenn: `brendan`, `may`). A run picks one; boss variants name it in `player`. Absent in FRLG. |
+| `rival_paths` | object? | `{name, description, options[{id, name, description}]}`: when the rival's later teams follow how early battles went rather than the starter (Yellow: the rival's Eevee becomes `jolteon`, `flareon` or `vaporeon`). A run picks one; boss variants name it in `rival_path`. Absent elsewhere. |
 | `badges[]` | object | `{id, num 1-8, name, leader, boss}`; `boss` is a `bosses.json` id |
 | `field_moves{}` | map | `id → {requires[], badge, hm}` |
 | `story_flags[]` | object | `{id, name, description, implies?[], unobtainable?}` |
@@ -359,7 +360,7 @@ A trainer may also carry `notes`. A boss fought as two trainers (Tate & Liza, a 
 | `nzsav?` | the boss's id in a nuzlocke.app save (`r1`, `mt1`, `c1`), where it differs from the FRLG rule (gyms by badge number, `r`/`g`/`e` + story order, `c`); Hoenn and Inclement Emerald only |
 | `level_cap` | the highest level in the boss's party, maximised over its variants |
 | `enforced_level_cap` | v2, optional. A cap the game itself enforces (a hack's level caps, a difficulty mode). The app's level caps use it before `level_cap`. |
-| `variants[]` | `{player_starter, player?, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. Hoenn rivals have six, also keyed by `player`, a `game.json.players` id: Brendan's rival is May and May's is Brendan, and a few of their parties differ. |
+| `variants[]` | `{player_starter, player?, trainer, max_level, party_size}`. Rivals and the Champion have three variants, keyed by **the player's** starter (`player_starter`); others have one variant with `player_starter: null`. `trainer` refers to `trainers.json`. Hoenn rivals have six, also keyed by `player`, a `game.json.players` id: Brendan's rival is May and May's is Brendan, and a few of their parties differ. Yellow's rival has one variant per `rival_path` (a `game.json.rival_paths` option id) from the Pokémon Tower on, with `player_starter: null`. |
 
 The bosses are:
 
@@ -393,6 +394,18 @@ The Gen 2 games are built from **pret/pokegold** (Gold and Silver, one decomp wi
 - **Players.** Crystal's `game.json.players` lists Chris and Kris, for display; Gold and Silver have none.
 - **Sprites** are each decomp's front pics (pokegold's per-version fronts where they differ), in `shared/gen2/sprites`.
 
+## Red, Blue and Yellow
+
+The Gen 1 games are built from **pret/pokered** (Red and Blue, one decomp with `_RED`/`_BLUE` build blocks) and **pret/pokeyellow** by `tools/data/build_gen1.py`. `tgxdata/gen1.py` reads the asm, `gen1_curated.py` holds the hand-written facts (location order, gates, gifts and statics, the boss list), `gen1_build.py` writes the files and `gen1_checks.py` holds the spot checks. They write `schema_version` 2 and share `shared/gen1`: the 15 types and the Gen 1 chart, the 165 moves (ids, names and descriptions from Gen 2, which has the same numbers; Gen 1 has no move text), the TM/HM list, and Smogon's RBY sets (cartridge formats only).
+
+- **Species.** One Special stat: `spa` and `spd` both carry it. `abilities` is empty, `female_percent` null, `egg_groups` and `held_items` empty. Red and Blue mark their exclusives by family; Yellow has none.
+- **Encounters.** Grass and cave tables use Gen 1's slot odds (20/20/15/10/10/10/5/5/4/1). The Safari Zone's grass is the `safari` method. Surfing tables where the map has them. Every map the Super Rod lists also has the Old Rod (Magikarp Lv5) and Good Rod (Goldeen and Poliwag Lv10, 50% each); Red and Blue's Super Rod tables are per map with each fish equally likely, Yellow's four slots run 40/30/20/10. Pokémon Tower 3F–7F tables need `item:silph_scope`.
+- **Specials.** The starter (Yellow: Pikachu); gifts (the Magikarp salesman, Eevee, Lapras, the Hitmonlee or Hitmonchan choice, and in Yellow Bulbasaur, Charmander and Squirtle); the fossils (Dome or Helix, a choice, and Old Amber); statics (both Snorlax, the Power Plant's Voltorb and Electrode traps, the three birds, Mewtwo, and the uncatchable Marowak ghost); in-game trades; Celadon Game Corner prizes.
+- **Items.** Item balls, hidden items with `coords`, gifts (`GiveItem`, and Professor Oak's aides, whose `hint` gives the Pokédex count), marts and Game Corner TMs.
+- **Trainers.** Every placed trainer (parties marked Unused in the decomp are left out). Moves are Gen 1's defaults (the species' starting moves, then its level-up moves, the oldest dropping out), plus the special moves: Red and Blue's gym leader and Elite Four moves and the Champion's Sky Attack and starter move; Yellow's per-trainer table. `dvs` are 9/8/8/8 for every trainer.
+- **Bosses.** The rival seven times plus the Champion, the eight gyms, Giovanni in the Rocket Hideout and Silph Co., the Elite Four, and in Yellow Jessie and James four times (`jj1`–`jj4`). Red and Blue's rival is keyed by `player_starter`. Yellow's lab, Route 22 and S.S. Anne rival has one team; from the Pokémon Tower on its variants carry `rival_path`. `nzsav` ids follow nuzlocke.app's `red`, `blue` and `yel` lists.
+- **Sprites** are each decomp's front pics (Red and Blue's, Yellow's) on a 56×56 canvas in the species' Super Game Boy colours, and the party icons doubled, in `shared/gen1/sprites`.
+
 ## Emerald Imperium and Inclement Emerald
 
 Two ROM hacks of Emerald, each with a difficulty variant: `emerald_imperium` (and `emerald_imperium_easy`) and `inclement_emerald` (and `inclement_emerald_strict`). They are built from each hack's own source (`tools/data/tgxdata/expansion.py` reads a pokeemerald-expansion tree, `hack_build.py` builds the games, `hack_checks.py` holds the spot checks) and written as overlays on Emerald: `game.json` is a merge patch over Emerald's, and `patches/` replaces the files the hack regenerates. `docs/multi-gen.md` says why.
@@ -423,6 +436,9 @@ Every change is additive; nothing a v1 file says changes meaning.
 - `trainers.json`: Gen 2 party members carry `dvs{atk,def,spe,spc}`.
 - `encounters.json`: the `tree:<kind>` condition (Headbutt trees).
 - `tutors.json`: `cost` may be `{coins}`.
+- `game.json`: `rival_paths{}`; boss variants gain `rival_path`, an option id from it (Yellow).
+- `encounters.json`: the `safari` method (Gen 1's Safari Zone).
+- `item_locations.json`: `hint` (a gift's condition, e.g. Oak's aides).
 
 ## Provenance
 

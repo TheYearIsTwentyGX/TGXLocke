@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.PlayerCharacter
+import com.twentygx.tgxlocke.domain.model.RivalPaths
 import com.twentygx.tgxlocke.domain.model.Ruleset
 import com.twentygx.tgxlocke.domain.model.RulesetPreset
 import com.twentygx.tgxlocke.ui.AppViewModel
@@ -57,6 +58,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
     val catalog = app.games
     var starter by rememberSaveable { mutableStateOf<String?>(null) }
     var player by rememberSaveable { mutableStateOf<String?>(null) }
+    var rivalPath by rememberSaveable { mutableStateOf<String?>(null) }
     var gameId by rememberSaveable { mutableStateOf(app.defaultGameId()) }
     var data by remember { mutableStateOf<GameData?>(null) }
     LaunchedEffect(gameId) {
@@ -64,6 +66,8 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
         data = app.gameData(GameId(gameId))
         if (starter != null && starter !in data!!.starters) starter = null
         if (data!!.game.players.none { it.id == player }) player = data!!.game.players.firstOrNull()?.id
+        val paths = data!!.game.rivalPaths?.options.orEmpty()
+        if (paths.none { it.id == rivalPath }) rivalPath = paths.firstOrNull()?.id
     }
     val gameName = catalog.firstOrNull { it.id.value == gameId }?.name.orEmpty()
     var name by rememberSaveable { mutableStateOf("") }
@@ -99,6 +103,10 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
             data?.let { d ->
                 StarterPicker(d, starter, { starter = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             }
+            data?.game?.rivalPaths?.let { paths ->
+                GroupHeading(paths.name)
+                RivalPathPicker(paths, rivalPath ?: paths.options.first().id, { rivalPath = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            }
             GroupHeading("Rules")
             PillSegments(
                 options = RulesetPreset.entries,
@@ -124,7 +132,7 @@ fun NewRunScreen(app: AppViewModel, onBack: () -> Unit, onCreated: (String) -> U
             onClick = {
                 creating = true
                 scope.launch {
-                    val id = app.create(name, GameId(gameId), ruleset, starter, player)
+                    val id = app.create(name, GameId(gameId), ruleset, starter, player, rivalPath)
                     onCreated(id)
                 }
             },
@@ -148,6 +156,29 @@ fun PlayerPicker(players: List<PlayerCharacter>, selected: String, onSelect: (St
             modifier = Modifier.fillMaxWidth(),
         )
         Text("Who you play decides who your rival is.", style = MaterialTheme.typography.bodySmall, color = Locke.colors.inkMuted)
+    }
+}
+
+/**
+ * A game's rival paths as segments (Yellow: Jolteon, Flareon, Vaporeon), with what leads to the
+ * picked one. Early battles decide it in the game, so the run can change it once they're fought.
+ */
+@Composable
+fun RivalPathPicker(paths: RivalPaths, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PillSegments(
+            options = paths.options.map { it.id },
+            selected = selected,
+            label = { id -> paths.options.first { it.id == id }.name },
+            onSelect = onSelect,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        val picked = paths.options.firstOrNull { it.id == selected }
+        Text(
+            listOfNotNull(paths.description.ifEmpty { null }, picked?.description?.ifEmpty { null }).joinToString(" "),
+            style = MaterialTheme.typography.bodySmall,
+            color = Locke.colors.inkMuted,
+        )
     }
 }
 

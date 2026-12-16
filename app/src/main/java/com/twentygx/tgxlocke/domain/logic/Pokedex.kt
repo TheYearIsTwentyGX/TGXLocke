@@ -98,6 +98,13 @@ data class LearnsetView(
 )
 
 object Learnsets {
+    /**
+     * The ways a Pokémon learns moves in this game, for the Pokémon page's tabs: level up and
+     * machines always, tutors and eggs only where some species learns that way (none in Gen 1).
+     */
+    fun methodsIn(data: GameData): Set<LearnMethod> =
+        setOf(LearnMethod.LEVEL_UP, LearnMethod.MACHINE) + data.learnsets.values.asSequence().flatten().map { it.method }
+
     fun of(data: GameData, speciesId: String): LearnsetView {
         val entries = data.learnsets[speciesId].orEmpty()
         val levelUp = entries.filter { it.method == LearnMethod.LEVEL_UP && it.level != null }

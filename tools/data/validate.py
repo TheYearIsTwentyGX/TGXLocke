@@ -30,13 +30,14 @@ sys.path.insert(0, str(HERE))
 DATA = HERE.parent.parent / "data"
 
 from tgxdata import hack_checks, hoenn_checks, platinum_checks  # noqa: E402
+from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata.overlay import Resolver  # noqa: E402
 CACHE = HERE / ".cache"
 
 errors = []
 notes = []
-GAME_ORDER = ["leafgreen", "firered", "ruby", "sapphire", "emerald", "gold", "silver", "crystal"]
+GAME_ORDER = ["red", "blue", "yellow", "leafgreen", "firered", "ruby", "sapphire", "emerald", "gold", "silver", "crystal"]
 
 
 def err(msg):
@@ -251,6 +252,8 @@ def validate_game(game, resolver=None):
                 check(v["player_starter"] in g["starters"], ctx)
             if v.get("player"):
                 check(v["player"] in {p["id"] for p in g.get("players", [])}, f"{ctx}: player {v['player']}")
+            if v.get("rival_path"):  # Yellow: the rival's team follows the run's rival path
+                check(v["rival_path"] in {o["id"] for o in g.get("rival_paths", {}).get("options", [])}, f"{ctx}: rival path {v['rival_path']}")
         check(b["level_cap"] == max(trainers[v["trainer"]]["max_level"] for v in b["variants"]), f"{ctx}: level cap")
         check(b.get("enforced_level_cap") is None or b["enforced_level_cap"] >= 1, f"{ctx}: enforced level cap")
     for t in tutors:
@@ -424,6 +427,7 @@ def _gen2(game):
 SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firered,
                **{g: _hoenn(g) for g in ("ruby", "sapphire", "emerald")},
                **{g: _gen2(g) for g in ("gold", "silver", "crystal")},
+               **{g: (lambda g: lambda D: gen1_checks.spot_checks(g, D, check))(g) for g in ("red", "blue", "yellow")},
                "platinum": lambda D: platinum_checks.spot_checks(D, check),
                **{g: (lambda g: lambda D: hack_checks.spot_checks(g, D, check, land_species, all_wild))(g)
                   for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")}}
@@ -463,7 +467,7 @@ def norm(slug):
 
 POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen", "ruby": "Ruby/Sapphire",
                  "sapphire": "Ruby/Sapphire", "emerald": "Emerald", "gold": "Gold/Silver", "silver": "Gold/Silver", "crystal": "Crystal",
-                 "platinum": "Platinum"}
+                 "platinum": "Platinum", "red": "Red/Blue", "blue": "Red/Blue", "yellow": "Yellow"}
 
 
 def parse_pokemondb(path, tab="FireRed/LeafGreen"):

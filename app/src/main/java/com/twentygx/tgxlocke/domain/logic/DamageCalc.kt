@@ -183,8 +183,8 @@ object DamageCalc {
         val burned = input.burned && physical && attackerAbility != "guts"
 
         val notes = buildList {
-            if (attacker.playerSide && attacker.badgeBoosted(atkStat, badges)) add("${atkStat.short} ×1.1 from your badges")
-            if (defender.playerSide && defender.badgeBoosted(defStat, badges)) add("${defStat.short} ×1.1 from your badges")
+            if (attacker.playerSide && attacker.badgeBoosted(atkStat, badges)) add("${m.statShort(atkStat)} ×1.1 from your badges")
+            if (defender.playerSide && defender.badgeBoosted(defStat, badges)) add("${m.statShort(defStat)} ×1.1 from your badges")
         }
 
         val stab = type in attacker.species.types

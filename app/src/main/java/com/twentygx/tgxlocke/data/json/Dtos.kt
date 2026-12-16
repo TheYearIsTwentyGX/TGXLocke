@@ -29,11 +29,19 @@ internal class GameFileDto(
     @SerialName("evil_team") val evilTeam: String? = null,
     val hack: HackDto? = null,
     val players: List<PlayerDto> = emptyList(),
+    @SerialName("rival_paths") val rivalPaths: RivalPathsDto? = null,
 )
 
 /** `game.json` `players[]`: the player characters to pick from, when the game's bosses differ by them. */
 @Serializable
 internal class PlayerDto(val id: String, val name: String)
+
+/** `game.json` `rival_paths`: the rival's teams follow how early battles went (Yellow's Eevee). */
+@Serializable
+internal class RivalPathsDto(val name: String, val description: String = "", val options: List<RivalPathDto>)
+
+@Serializable
+internal class RivalPathDto(val id: String, val name: String, val description: String = "")
 
 /** `game.json` `mechanics`: overrides of the version group's defaults; every field optional. */
 @Serializable
@@ -345,6 +353,7 @@ internal class BossDto(
 internal class BossVariantDto(
     @SerialName("player_starter") val playerStarter: String? = null,
     val player: String? = null,
+    @SerialName("rival_path") val rivalPath: String? = null,
     val trainer: String,
 )
 

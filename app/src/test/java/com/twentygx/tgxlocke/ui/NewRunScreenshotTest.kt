@@ -26,6 +26,7 @@ import com.twentygx.tgxlocke.ui.components.GroupHeading
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
 import com.twentygx.tgxlocke.ui.runs.GamePicker
 import com.twentygx.tgxlocke.ui.runs.PlayerPicker
+import com.twentygx.tgxlocke.ui.runs.RivalPathPicker
 import com.twentygx.tgxlocke.ui.runs.StarterPicker
 import com.twentygx.tgxlocke.ui.theme.Locke
 import com.twentygx.tgxlocke.ui.theme.TgxLockeTheme
@@ -41,7 +42,7 @@ import java.io.File
 
 /**
  * The top of New run: the game picker over the real catalog (the ROM hacks in their own group),
- * then the player (Hoenn) and the starters. Skipped unless -Pscreenshots.
+ * then the player (Hoenn), the starters and the rival's path (Yellow). Skipped unless -Pscreenshots.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -66,6 +67,7 @@ class NewRunScreenshotTest {
         val d = if (initial == "firered" || initial == "leafgreen") frData else runBlocking { gameDataRepository.load(GameId(initial)) }
         var starter by remember { mutableStateOf<String?>(mapOf("emerald" to "mudkip", "firered" to "charmander", "leafgreen" to "charmander")[initial] ?: d.starters.last()) }
         var player by remember { mutableStateOf(d.game.players.firstOrNull()?.id) }
+        var rivalPath by remember { mutableStateOf(d.game.rivalPaths?.options?.first()?.id) }
         Column(Modifier.fillMaxSize().background(Locke.colors.ground).verticalScroll(rememberScrollState())) {
             ScreenHeader("New run", onBack = {})
             GroupHeading("Game")
@@ -76,6 +78,10 @@ class NewRunScreenshotTest {
             }
             GroupHeading("Starter")
             StarterPicker(d, starter, { starter = it }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            d.game.rivalPaths?.let { paths ->
+                GroupHeading(paths.name)
+                RivalPathPicker(paths, rivalPath!!, { rivalPath = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            }
         }
     }
 
@@ -84,6 +90,8 @@ class NewRunScreenshotTest {
     @Test fun fireRedLight() { enabled(); shoot(false, "firered") }
     @Test fun fireRedDark() { enabled(); shoot(true, "firered") }
     @Test fun leafGreenLight() { enabled(); shoot(false, "leafgreen") }
+    @Test fun yellowLight() { enabled(); shoot(false, "yellow") }
+    @Test fun yellowDark() { enabled(); shoot(true, "yellow") }
     @Test fun emeraldLight() { enabled(); shoot(false, "emerald") }
     @Test fun emeraldDark() { enabled(); shoot(true, "emerald") }
     // Taller: 21 starters, seven rows.

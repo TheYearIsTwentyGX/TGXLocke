@@ -51,6 +51,14 @@ data class Mechanics(
     val ivLabel: String get() = if (statModel.usesDvs) "DVs" else "IVs"
     val evLabel: String get() = if (statModel.usesDvs) "Stat Exp" else "EVs"
 
+    /** A stat's short name here: Gen 1's one Special is "Spc", whichever side of a move it's on. */
+    fun statShort(stat: Stat): String =
+        if (statModel == StatModel.GEN1_SPECIAL && (stat == Stat.SPA || stat == Stat.SPD)) "Spc" else stat.short
+
+    /** A stat's full name here: Gen 1's one Special is "Special". */
+    fun statLabel(stat: Stat): String =
+        if (statModel == StatModel.GEN1_SPECIAL && (stat == Stat.SPA || stat == Stat.SPD)) "Special" else stat.label
+
     /** Highest IV (31) or DV (15). */
     val maxIv: Int get() = if (statModel.usesDvs) 15 else 31
 

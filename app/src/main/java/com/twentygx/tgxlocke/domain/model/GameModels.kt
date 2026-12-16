@@ -56,6 +56,8 @@ data class Game(
     val nzsav: String? = null,
     /** The player characters a run picks from, when bosses differ by them (Brendan, May); empty otherwise. */
     val players: List<PlayerCharacter> = emptyList(),
+    /** The rival's paths, where its teams follow how early battles went rather than the starter (Yellow); null elsewhere. */
+    val rivalPaths: RivalPaths? = null,
     /** Every known game's short name by id (the registry's), for wording that names another game. */
     val gameNames: Map<String, String> = emptyMap(),
 ) {
@@ -213,12 +215,12 @@ value class EncounterMethod(val id: String) {
         val SUPER_ROD = EncounterMethod("super_rod")
 
         private val CATALOGUE: Map<String, Known> = listOf(
-            "land" to "Grass or cave", "dark_grass" to "Dark grass", "rustling_grass" to "Rustling grass",
+            "land" to "Grass or cave", "safari" to "Safari Zone", "dark_grass" to "Dark grass", "rustling_grass" to "Rustling grass",
             "surf" to "Surfing", "rippling_water" to "Rippling water", "rock_smash" to "Rock Smash", "headbutt" to "Headbutt",
             "old_rod" to "Old Rod", "good_rod" to "Good Rod", "super_rod" to "Super Rod", "fishing_bubbles" to "Fishing in bubbles",
             "dust_cloud" to "Dust cloud", "shadows" to "Flying shadows", "honey_tree" to "Honey tree", "horde" to "Horde",
             "sos" to "SOS call", "island_scan" to "Island Scan", "overworld" to "Overworld", "symbol" to "Symbol encounter",
-            "wanderer" to "Wanderer", "safari" to "Safari Zone", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
+            "wanderer" to "Wanderer", "bug_contest" to "Bug-Catching Contest", "raid" to "Raid",
             "max_raid" to "Max Raid", "tera_raid" to "Tera Raid", "gift_egg" to "Gift egg", "trade" to "Trade",
         ).mapIndexed { i, (id, label) -> id to Known(label, i, rod = id.endsWith("_rod")) }.toMap()
 
@@ -426,12 +428,20 @@ data class BossPokemon(
 /** A player character from `game.json` `players`: who the player is, which picks the rival. */
 data class PlayerCharacter(val id: String, val name: String)
 
+/** `game.json` `rival_paths`: what the choice is called ("Rival's Eevee") and its options. */
+data class RivalPaths(val name: String, val description: String, val options: List<RivalPath>)
+
+/** One way the rival's team can go (Yellow: `jolteon`, `flareon`, `vaporeon`). */
+data class RivalPath(val id: String, val name: String, val description: String)
+
 /** One party of a boss. Rivals and the Champion have one per player starter, and per [player] where the game has them. */
 data class BossVariant(
     /** The player's starter species this party answers; null for bosses with one party. */
     val playerStarter: String?,
     /** The [PlayerCharacter] id this party answers (Brendan's rival is May); null when it doesn't depend on the player. */
     val player: String? = null,
+    /** The [RivalPath] id this party answers (Yellow's rival evolves Eevee by how the early battles went); null elsewhere. */
+    val rivalPath: String? = null,
     val party: List<BossPokemon>,
     /** The `trainers.json` id behind this party. */
     val trainerId: String? = null,
@@ -460,18 +470,26 @@ data class Boss(
 ) {
     /**
      * The party this run faces: the variant for its starter and, where the game has player
-     * characters, its [player]. A run with no player picked gets the game's first player's.
+     * characters, its [player], and where it has rival paths, its [rivalPath]. A run with no
+     * player or path picked gets the first one's.
      */
-    fun teamFor(playerStarter: String?, player: String? = null): BossVariant {
+    fun teamFor(playerStarter: String?, player: String? = null, rivalPath: String? = null): BossVariant {
         val forStarter = variants.filter { playerStarter != null && it.playerStarter == playerStarter }
             .ifEmpty { variants.filter { it.playerStarter == null } }
             .ifEmpty { variants }
-        return forStarter.firstOrNull { player != null && it.player == player } ?: forStarter.first()
+        val forPlayer = forStarter.filter { player != null && it.player == player }.ifEmpty { forStarter }
+        return forPlayer.firstOrNull { rivalPath != null && it.rivalPath == rivalPath } ?: forPlayer.first()
     }
 
+    /** The party [run] faces: [teamFor] its starter, player and rival path. */
+    fun teamFor(run: Run): BossVariant = teamFor(run.starter, run.player, run.rivalPath)
+
     /** The cap this boss sets: the game's enforced cap when it has one, else its party's highest level. */
-    fun levelCap(playerStarter: String?, player: String? = null): Int =
-        enforcedLevelCap ?: teamFor(playerStarter, player).party.maxOf { it.level }
+    fun levelCap(playerStarter: String?, player: String? = null, rivalPath: String? = null): Int =
+        enforcedLevelCap ?: teamFor(playerStarter, player, rivalPath).party.maxOf { it.level }
+
+    /** The cap this boss sets for [run]. */
+    fun levelCap(run: Run): Int = levelCap(run.starter, run.player, run.rivalPath)
 }
 
 data class Badge(val id: String, val num: Int, val name: String, val bossId: String)

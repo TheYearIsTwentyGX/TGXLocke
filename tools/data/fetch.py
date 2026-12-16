@@ -40,6 +40,11 @@ POKEMONDB_SAMPLE_GEN4 = ["turtwig", "chimchar", "piplup", "starly", "bidoof", "k
                          "combee", "pachirisu", "buizel", "cherubi", "drifloon", "buneary", "glameow", "stunky", "bronzor", "gible",
                          "riolu", "hippopotas", "skorupi", "croagunk", "snover", "eevee", "gastly", "geodude", "magikarp", "togepi"]
 
+# Species whose Gen 1 learnsets validate.py compares with pokemondb.net's /moves/1 pages (Red/Blue and Yellow tabs).
+POKEMONDB_SAMPLE_GEN1 = ["bulbasaur", "charmander", "squirtle", "caterpie", "pidgey", "rattata", "pikachu", "nidoran-m", "clefairy",
+                         "jigglypuff", "zubat", "oddish", "diglett", "meowth", "psyduck", "mankey", "abra", "machop", "geodude",
+                         "gastly", "onix", "magikarp", "lapras", "eevee", "snorlax", "articuno", "dratini", "mewtwo", "mew", "jynx"]
+
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -49,10 +54,10 @@ def get(url):
 
 # Decomp tarballs in sources.lock.json: FRLG, the Hoenn games (Emerald; Ruby and Sapphire), Gen 2
 # (pokegold builds Gold and Silver; pokecrystal), then the ROM hacks built on pokeemerald (tgxdata/expansion.py).
-DECOMPS = ["pokefirered", "pokeemerald", "pokeruby", "pokegold", "pokecrystal", "emerald_imperium", "inclement_emerald"]
+DECOMPS = ["pokefirered", "pokeemerald", "pokeruby", "pokegold", "pokecrystal", "pokered", "pokeyellow", "emerald_imperium", "inclement_emerald"]
 
 # Smogon set files in sources.lock.json: lock key -> generation.
-SMOGON = {"smogon_sets": 3, "smogon_sets_gen2": 2}
+SMOGON = {"smogon_sets": 3, "smogon_sets_gen2": 2, "smogon_sets_gen1": 1}
 
 
 def fetch_decomp(lock, allow_mismatch, name="pokefirered"):
@@ -101,7 +106,7 @@ def fetch_smogon(lock, allow_mismatch, key="smogon_sets"):
 def fetch_pokemondb(delay):
     out = CACHE / "pokemondb"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4]:
+    for slug, gen in [(x, 3) for x in POKEMONDB_SAMPLE] + [(x, 2) for x in POKEMONDB_SAMPLE_GEN2] + [(x, 4) for x in POKEMONDB_SAMPLE_GEN4] + [(x, 1) for x in POKEMONDB_SAMPLE_GEN1]:
         f = out / f"{slug}-moves-{gen}.html"
         if f.exists():
             continue

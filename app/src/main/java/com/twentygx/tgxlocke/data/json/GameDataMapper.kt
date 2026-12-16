@@ -24,6 +24,8 @@ import com.twentygx.tgxlocke.domain.model.EvolutionMethod
 import com.twentygx.tgxlocke.domain.model.FieldMove
 import com.twentygx.tgxlocke.domain.model.Game
 import com.twentygx.tgxlocke.domain.model.PlayerCharacter
+import com.twentygx.tgxlocke.domain.model.RivalPath
+import com.twentygx.tgxlocke.domain.model.RivalPaths
 import com.twentygx.tgxlocke.domain.model.GameData
 import com.twentygx.tgxlocke.domain.model.GameId
 import com.twentygx.tgxlocke.domain.model.GenderRule
@@ -132,6 +134,7 @@ internal object GameDataMapper {
             evilTeam = g.evilTeam ?: "Team Rocket",
             counterpart = g.counterpart?.let(::GameId),
             players = g.players.map { PlayerCharacter(it.id, it.name) },
+            rivalPaths = g.rivalPaths?.let { r -> RivalPaths(r.name, r.description, r.options.map { RivalPath(it.id, it.name, it.description) }) },
         )
     }
 
@@ -294,6 +297,7 @@ internal object GameDataMapper {
             BossVariant(
                 playerStarter = v.playerStarter,
                 player = v.player,
+                rivalPath = v.rivalPath,
                 party = t.party.map { p ->
                     BossPokemon(p.species, p.level, p.moves, p.ability, p.heldItem, p.nature, p.gender, p.iv)
                 },

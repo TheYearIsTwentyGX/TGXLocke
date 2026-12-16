@@ -1,0 +1,12 @@
+{"__meta":{"name":"Kanto test","attempts":"1","game":"yel","id":"00000000-0000-4000-8000-000000000003","settings":"01110100NaN","created":"1796769299761","updated":"1796850460736"},
+"Starter":{"pokemon":"pikachu","status":1,"location":"Starter"},
+"Route 1":{"id":2,"pokemon":"pidgey","status":1,"location":"Route 1"},
+"Viridian Forest":{"id":6,"pokemon":"caterpie","status":5,"location":"Viridian Forest"},
+"Mt. Moon":{"id":10,"pokemon":"zubat","status":1,"location":"Mt. Moon"},
+"__team":["Starter","Route 1","Mt. Moon"],
+"__teams":[
+{"id":"r1","name":"Blue","group":"rival","team":[{"sprite":"pikachu","id":"Starter"}]},
+{"id":"r2","name":"Blue","group":"rival","team":[{"sprite":"pikachu","id":"Starter"}]},
+{"id":"1","name":"Brock","group":"gym-leader","team":[{"sprite":"pikachu","id":"Starter"}]},
+{"id":"jj1","name":"Jessie & James","group":"rocket","team":[{"sprite":"pikachu","id":"Starter"}]}
+]}

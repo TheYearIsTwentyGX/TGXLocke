@@ -57,7 +57,7 @@ fun BossesTab(state: RunState, padding: PaddingValues, actions: RunActions) {
         items(bosses, key = { it.id }) { boss ->
             val beaten = boss.id in state.run.victories
             val isNext = state.nextCap?.boss?.id == boss.id
-            val team = boss.teamFor(state.run.starter, state.run.player)
+            val team = boss.teamFor(state.run)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -70,7 +70,7 @@ fun BossesTab(state: RunState, padding: PaddingValues, actions: RunActions) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "${boss.levelCap(state.run.starter, state.run.player)}",
+                    "${boss.levelCap(state.run)}",
                     style = MaterialTheme.typography.displayMedium,
                     color = when {
                         beaten -> c.inkMuted
