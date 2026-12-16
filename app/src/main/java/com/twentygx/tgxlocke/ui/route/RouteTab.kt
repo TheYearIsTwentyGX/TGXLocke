@@ -381,14 +381,26 @@ private fun SlotRow(
             // Lockout: what a catch here would cost places further on (open slots only).
             if (encounter?.status == null) {
                 EncounterLockout.warning(slot, state.lockout, state.data, state::slotName)?.let {
-                    if (it.poolOnly) {
-                        PoolLockoutLine(it.text, Modifier.padding(top = 2.dp))
-                    } else {
-                        LockoutLine(it.text, Modifier.padding(top = 4.dp))
+                    when {
+                        it.poolOnly -> PoolLockoutLine(it.text, Modifier.padding(top = 2.dp))
+                        // A place many rows could empty says so once; here, a short marker that opens to the full sentence.
+                        it.short != null -> {
+                            var open by rememberSaveable(slot.key) { mutableStateOf(false) }
+                            LockoutLine(
+                                if (open) it.text else it.short,
+                                Modifier.padding(top = 4.dp).clickable(onClickLabel = if (open) "Show less" else "Show why") { open = !open },
+                            )
+                        }
+                        else -> LockoutLine(it.text, Modifier.padding(top = 4.dp))
                     }
                 }
-                EncounterLockout.lastFamilyNote(slot, state.lockout, state.data)?.let {
-                    Text(it, style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+                val crowded = EncounterLockout.crowdedNote(slot, state.lockout, state.data)
+                if (crowded != null) {
+                    LockoutLine(crowded, Modifier.padding(top = 4.dp))
+                } else {
+                    EncounterLockout.lastFamilyNote(slot, state.lockout, state.data)?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = c.inkMuted)
+                    }
                 }
             }
             if (species != null && run.ruleset.nicknameClause && encounter.nickname.isBlank() && encounter.isAvailable) {
