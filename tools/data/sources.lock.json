@@ -96,5 +96,29 @@
     "raw": "https://raw.githubusercontent.com/pkmn/smogon/798f96f9b7ccfb4e16fb8583348a895da120359c/data/sets/gen1.json",
     "sha256": "cf23b8c7bc70f6db5620a7c60c8cec25a7f6120553ab8297cc096dcb71aafcb1",
     "license": "MIT"
+  },
+  "renegade_platinum": {
+    "repo": "zhenga8533/renegade-platinum-wiki",
+    "url": "https://github.com/zhenga8533/renegade-platinum-wiki",
+    "commit": "7e8956b8f138deaece1ed9c3ee7be22dc1437438",
+    "path": "data/documentation",
+    "version": "1.3.0",
+    "released": "2019-04-16",
+    "author": "Drayano (Renegade Platinum); documentation mirrored verbatim by zhenga8533's Renegade Platinum Wiki",
+    "official": "Drayano's documentation ships in RenegadePlatinumV130.zip (PokéCommunity thread 'Pokémon Renegade Platinum'); each file's header reads 'Pokémon Renegade Platinum ... (v1.3.0)'.",
+    "license": "none stated: facts extracted with credit, for this personal, non-commercial app",
+    "files": {
+      "Wild Pokemon.txt": "39b3f85730e63eae16d65db9665b03c5267c9d32d4c74cb23340c48cabbba4d5",
+      "Pokemon Changes.txt": "148472c916c028ea5d75c1ebc57cb00386abe51fced7d95c1468c2cd087c1659",
+      "Trainer Pokemon.txt": "96eca49bd237f2d7a2458220d2f60e6ab736441643f328695b5f3212b2f1b4b6",
+      "Move Changes.txt": "bd9b4f3544e603878e0c30613318d624d6a2b20eb00ee759748abcbeab640476",
+      "Type Changes.txt": "a1388e25460e47875c9473a197bf3a58840803eb93b5bbe1a05d8feaabe49867",
+      "Evolution Changes.txt": "529890e1f3af978b3ec536016f97d3f04fc2ae6de1b4e1cbab23f3445c94ee86",
+      "Item Changes.txt": "8cf756eda779bca75d216d1f00dfe25438fc0fe4e49638b2bcc632b836f9bcdc",
+      "Trade Changes.txt": "1e531c7f7246977c513f1e01baf3eb4dc042f2f64b4426ac5e8ae7a311e0cd61",
+      "Special Events.txt": "1cf6dce2678e7357ac98443f5f7fd9b971c648a330e9e4bf9be90b58845c36e8",
+      "NPC Changes.txt": "86a4d6247f93f8ae90889a8108dd382e628e26f51c2474e1049672275a92aee7",
+      "Changelog.txt": "308a683c51a5e3fa8c1b35f0229ce66fdb121cc1208be84b2b20b1952a09b1cc"
+    }
   }
 }

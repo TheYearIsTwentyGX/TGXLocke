@@ -1,0 +1,13 @@
+{
+"schema_version":2,
+"kind":"patch",
+"target":"machines",
+"upsert":{
+"tm55":{"move":"scald"},
+"tm57":{"move":"wild_charge"},
+"tm62":{"move":"bug_buzz"},
+"tm83":{"move":"hyper_voice"},
+"tm85":{"move":"dazzling_gleam"},
+"tm88":{"move":"hurricane"}
+}
+}

@@ -50,6 +50,7 @@ class JsonGameDataRepositoryTest {
             listOf(
                 "red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen",
                 "emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict", "platinum",
+                "renegade_platinum", "renegade_platinum_classic",
             ),
             games.map { it.id.value },
         )

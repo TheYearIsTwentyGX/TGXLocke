@@ -21,6 +21,8 @@
   {"id":"diamond","name":"Diamond","generation":4,"region":"sinnoh","accent":"slate"},
   {"id":"pearl","name":"Pearl","generation":4,"region":"sinnoh","accent":"berry"},
   {"id":"platinum","name":"Platinum","generation":4,"region":"sinnoh","accent":"slate","nzsav":"pt"},
+  {"id":"renegade_platinum","name":"Renegade Platinum","generation":4,"region":"sinnoh","accent":"berry","nzsav":"renplat"},
+  {"id":"renegade_platinum_classic","name":"Renegade Platinum (Classic)","generation":4,"region":"sinnoh","accent":"berry"},
   {"id":"heartgold","name":"HeartGold","generation":4,"region":"johto","accent":"gold"},
   {"id":"soulsilver","name":"SoulSilver","generation":4,"region":"johto","accent":"slate"}
 ]

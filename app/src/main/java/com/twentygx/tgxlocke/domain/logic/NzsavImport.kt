@@ -51,7 +51,7 @@ object NzsavImport {
         "ruby" to GameId("ruby"), "saph" to GameId("sapphire"), "em" to GameId("emerald"),
         "fr" to GameId("firered"), "lg" to GameId("leafgreen"),
         "gold" to GameId("gold"), "silv" to GameId("silver"), "crys" to GameId("crystal"), "pt" to GameId("platinum"),
-        "incem" to GameId("inclement_emerald"),
+        "incem" to GameId("inclement_emerald"), "renplat" to GameId("renegade_platinum"),
     )
 
     /** True when [text] looks like a nuzlocke.app save rather than a TGXLocke export. */
@@ -237,12 +237,22 @@ object NzsavImport {
     /**
      * nuzlocke.app's boss ids. A boss whose data names its id ([com.twentygx.tgxlocke.domain.model.Boss.nzsav],
      * the Hoenn games) matches that; a rival id split by player character (`r1b` Brendan, `r1m`
-     * May, in a ROM hack's list) matches the one boss `r1`, whose variants differ by player. Otherwise the FRLG rule: gyms by badge number, rivals
-     * `r1`–`r7` in story order, Team Rocket `g1`/`g2`, the Elite Four `e1`–`e4` and the Champion `c`.
+     * May, in a ROM hack's list) matches the one boss `r1`, whose variants differ by player. An Elite Four or
+     * Champion team id (`e1b`, a member's second random team) matches the member whose data names any of its
+     * teams, and a Gen 4 Lucas id (`l1`, fought by a Dawn player) matches the boss named by its Dawn id (`d1`),
+     * whose variants differ by player. Otherwise the FRLG rule: gyms by badge number, rivals `r1`–`r7` in story
+     * order, Team Rocket `g1`/`g2`, the Elite Four `e1`–`e4` and the Champion `c`.
      */
     internal fun bossId(saveId: String, data: GameData): String? {
         data.bosses.firstOrNull { it.nzsav == saveId }?.let { return it.id }
         if (data.bosses.any { it.nzsav != null }) {
+            // An Elite Four member or Champion who draws one of several teams (`e1a`–`e1d`, `ca`–`cd`) is one boss.
+            Regex("(e\\d|c)[a-d]").matchEntire(saveId)?.let { team ->
+                return data.bosses.firstOrNull { b -> b.nzsav?.let { Regex("${team.groupValues[1]}[a-d]").matches(it) } == true }?.id
+            }
+            Regex("l(\\d+)").matchEntire(saveId)?.let { lucas ->
+                return data.bosses.firstOrNull { it.nzsav == "d${lucas.groupValues[1]}" }?.id
+            }
             val byPlayer = Regex("(r\\d+)[bm]").matchEntire(saveId) ?: return null
             return data.bosses.firstOrNull { it.nzsav == byPlayer.groupValues[1] }?.id
         }

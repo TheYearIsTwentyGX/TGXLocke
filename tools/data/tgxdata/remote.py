@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -40,7 +41,7 @@ class PinnedRepo:
         self.fetched = 0
 
     def url(self, path):
-        return f"https://raw.githubusercontent.com/{self.repo}/{self.commit}/{path}"
+        return f"https://raw.githubusercontent.com/{self.repo}/{self.commit}/{urllib.parse.quote(path)}"
 
     def cached(self, path):
         return self.root / path
