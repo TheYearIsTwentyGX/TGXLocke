@@ -1,0 +1,11 @@
+{
+"schema_version":2,
+"kind":"tutors",
+"game":"diamond",
+"tutors":[
+{"move":"draco_meteor","one_time":false,"location":"route_210","area":null,"requires":[],"species":["dratini","dragonair","dragonite","kingdra","vibrava","flygon","altaria","bagon","shelgon","salamence","latias","latios","rayquaza","gible","gabite","garchomp","dialga","palkia","giratina","arceus"],"notes":"Grandma Wilma's house teaches it to a Dragon-type with maximum friendship.","source":{"bulbapedia":"Move Tutor","pokeapi":"diamond-pearl learnsets (tutor)"}},
+{"move":"frenzy_plant","one_time":false,"location":"route_228","area":null,"requires":[],"species":["venusaur","meganium","sceptile","torterra"],"notes":"Teaches the move of a fully evolved first partner's type (Grass) at maximum friendship, as often as you like.","source":{"bulbapedia":"Move Tutor","pokeapi":"diamond-pearl learnsets (tutor)"}},
+{"move":"blast_burn","one_time":false,"location":"route_228","area":null,"requires":[],"species":["charizard","typhlosion","blaziken","infernape"],"notes":"Teaches the move of a fully evolved first partner's type (Fire) at maximum friendship, as often as you like.","source":{"bulbapedia":"Move Tutor","pokeapi":"diamond-pearl learnsets (tutor)"}},
+{"move":"hydro_cannon","one_time":false,"location":"route_228","area":null,"requires":[],"species":["blastoise","feraligatr","swampert","empoleon"],"notes":"Teaches the move of a fully evolved first partner's type (Water) at maximum friendship, as often as you like.","source":{"bulbapedia":"Move Tutor","pokeapi":"diamond-pearl learnsets (tutor)"}}
+]
+}

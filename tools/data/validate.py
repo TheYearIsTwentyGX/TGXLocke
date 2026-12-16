@@ -31,6 +31,7 @@ DATA = HERE.parent.parent / "data"
 
 from tgxdata import hack_checks, hgss_checks, hoenn_checks, platinum_checks, radred_checks, renegade_checks, runbun_checks, unbound_checks  # noqa: E402
 from tgxdata import kaizo_checks  # noqa: E402
+from tgxdata import dp_checks  # noqa: E402
 from tgxdata import gen1_checks  # noqa: E402
 from tgxdata import gen2_checks  # noqa: E402
 from tgxdata import gen5_checks  # noqa: E402
@@ -446,6 +447,7 @@ SPOT_CHECKS = {"leafgreen": spot_checks_leafgreen, "firered": spot_checks_firere
                **{g: _gen2(g) for g in ("gold", "silver", "crystal")},
                **{g: (lambda g: lambda D: gen1_checks.spot_checks(g, D, check))(g) for g in ("red", "blue", "yellow")},
                "platinum": lambda D: platinum_checks.spot_checks(D, check),
+               **{g: (lambda g: lambda D: dp_checks.spot_checks(g, D, check))(g) for g in ("diamond", "pearl")},
                **{g: (lambda g: lambda D: hgss_checks.spot_checks(g, D, check))(g) for g in ("heartgold", "soulsilver")},
                **{g: (lambda g: lambda D: hack_checks.spot_checks(g, D, check, land_species, all_wild))(g)
                   for g in ("emerald_imperium", "emerald_imperium_easy", "inclement_emerald", "inclement_emerald_strict")},
@@ -496,7 +498,7 @@ def norm(slug):
 
 POKEMONDB_TAB = {"leafgreen": "FireRed/LeafGreen", "firered": "FireRed/LeafGreen", "ruby": "Ruby/Sapphire",
                  "sapphire": "Ruby/Sapphire", "emerald": "Emerald", "gold": "Gold/Silver", "silver": "Gold/Silver", "crystal": "Crystal",
-                 "platinum": "Platinum", "red": "Red/Blue", "blue": "Red/Blue", "yellow": "Yellow",
+                 "platinum": "Platinum", "diamond": "Diamond/Pearl", "pearl": "Diamond/Pearl", "red": "Red/Blue", "blue": "Red/Blue", "yellow": "Yellow",
                  "heartgold": "HeartGold/SoulSilver", "soulsilver": "HeartGold/SoulSilver",
                  "black": "Black/White", "white": "Black/White", "black_2": "Black 2/White 2", "white_2": "Black 2/White 2", "x": "X/Y", "y": "X/Y",
                  "omega_ruby": "Omega Ruby/Alpha Sapphire", "alpha_sapphire": "Omega Ruby/Alpha Sapphire"}

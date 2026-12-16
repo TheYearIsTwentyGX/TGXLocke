@@ -1239,5 +1239,24 @@
       "license": "CC BY-NC-SA 2.5: facts only, cited",
       "pages_lock": "gen7_bulbapedia.lock.json"
     }
+  },
+  "diamond_pearl": {
+    "note": "Diamond and Pearl (tgxdata/dp.py). PokeAPI is the 'pokeapi' pin above, built on the built Platinum data. Bulbapedia pages are pinned by revision id and sha256 in dp_bulbapedia.lock.json; pokemondb.net /moves/4 is validate.py's learnset cross-check.",
+    "nuzlocke_data": {
+      "repo": "domtronn/nuzlocke.data",
+      "url": "https://github.com/domtronn/nuzlocke.data",
+      "commit": "baf5df5a00b5f0772a9e5c9867ec9fe6b2891278",
+      "license": "none stated: facts with credit"
+    },
+    "nuzlocke_data_files": {
+      "leagues/dp.txt": "fe3ecf3a031fe46eb6e48d3865e004e428f5e2fdb435db56b4363f68ffb1369d",
+      "routes/dp.txt": "f9edb26df4a55f35376cee818c8025639af43768dce05e42ca90e66f9b7909d5"
+    },
+    "bulbapedia": {
+      "url": "https://bulbapedia.bulbagarden.net",
+      "api": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "license": "CC BY-NC-SA 2.5: facts only, cited",
+      "pages_lock": "dp_bulbapedia.lock.json"
+    }
   }
 }
