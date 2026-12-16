@@ -42,7 +42,7 @@ EXTRA = {
     "include/constants/pokewalker_courses.h", "src/pokewalker.c", "files/poketool/trainer/trdata.json.txt",
     "src/data/npc_trade.json", "files/application/zukanlist/zkn_data/zukan_data.json", "src/unk_02097F6C.c",
     "src/scrcmd_c.c", "src/data/map_sections.h", "src/item.c", "include/constants/hidden_items.h",
-    "include/constants/std_script.h", "src/script_manager.c", "files/a/1/1/2", "include/npc_trade.h",
+    "include/constants/std_script.h", "src/script_manager.c", "files/a/1/1/2", "include/npc_trade.h", "src/field/rock_smash_item.c",
 }
 
 

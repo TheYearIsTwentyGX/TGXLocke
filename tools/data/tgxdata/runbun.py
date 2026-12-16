@@ -308,6 +308,9 @@ def _resolve_graphics(root, fallback):
     lays out differently are rewritten to 1.3.0's file; art 1.3.0 lacks (the Legends: Arceus species) is
     copied from the pinned Emerald Imperium tree (a later pokeemerald-expansion), whose sprites the app
     already carries. Returns {path the table names: where the file came from}."""
+    if not fallback.is_dir():  # tools/data/fetch.py caches it with the other decomp trees; this fetcher does not
+        raise SystemExit(f"run & bun: {fallback.name} (the pinned Emerald Imperium tree, which holds the Legends: Arceus art "
+                         f"expansion 1.3.0 lacks) is not cached; run tools/data/fetch.py")
     gfx = root / "src" / "data" / "graphics" / "pokemon.h"
     text = gfx.read_text(encoding="utf-8")
     borrowed = OrderedDict()

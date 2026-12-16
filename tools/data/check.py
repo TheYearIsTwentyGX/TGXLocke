@@ -17,9 +17,11 @@ it runs them from an empty data/ in the order each one needs the last:
     build_gen1.py     Red, Blue, Yellow
     build_hgss.py     HeartGold, SoulSilver
     build_gen5.py     Black, White, Black 2, White 2 and the Challenge Mode overlays
+    build_redux.py    Blaze Black 2 and Volt White 2 Redux, with Challenge Mode (over Black 2 and White 2)
     build_renegade.py Renegade Platinum (over Platinum)
     build_radred.py   Radical Red (over FireRed)
     build_unbound.py  Unbound (over FireRed)
+    build_kaizo.py    Emerald Kaizo (over Emerald)
 
 Exit status: 0 when the rebuild is byte-identical, 1 when files differ, 2 when a builder or a fetch fails.
 Standard library only.
@@ -40,10 +42,10 @@ REPO = HERE.parent.parent
 
 # Fetchers first (network), each run like its docstring says.
 FETCHERS = ["fetch.py", "tgxdata/platinum.py", "tgxdata/hgss.py", "tgxdata/gen5.py", "tgxdata/renegade.py",
-            "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py"]
+            "tgxdata/radred.py", "tgxdata/runbun.py", "tgxdata/unbound.py", "tgxdata/kaizo.py", "tgxdata/redux.py"]
 # Builders, in dependency order.
-BUILDERS = ["build.py", "build_platinum.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_renegade.py",
-            "build_radred.py", "build_unbound.py"]
+BUILDERS = ["build.py", "build_platinum.py", "build_gen1.py", "build_hgss.py", "build_gen5.py", "build_redux.py",
+            "build_renegade.py", "build_radred.py", "build_unbound.py", "build_kaizo.py"]
 # Committed files no builder writes.
 HAND_MAINTAINED = {"registry.json"}
 
@@ -66,8 +68,8 @@ def files(root):
 
 def compare(committed, rebuilt):
     """(missing from the rebuild, extra in the rebuild, differing), as sorted relative paths."""
-    a = {f for f in files(committed) if f not in HAND_MAINTAINED}
-    b = files(rebuilt)
+    a = files(committed) - HAND_MAINTAINED
+    b = files(rebuilt) - HAND_MAINTAINED
     both = sorted(a & b)
     differing = [f for f in both if not filecmp.cmp(committed / f, rebuilt / f, shallow=False)]
     return sorted(a - b), sorted(b - a), differing
