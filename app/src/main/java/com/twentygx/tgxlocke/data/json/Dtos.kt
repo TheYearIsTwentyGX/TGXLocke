@@ -223,6 +223,10 @@ internal class EncounterTableDto(
     val variant: String = "default",
     val requires: List<String> = emptyList(),
     val methods: List<EncounterMethodTableDto>,
+    /** Notes on the whole table of this area (the HGSS Safari Zone's block caveat). */
+    val notes: String? = null,
+    /** True where the table is approximated or unverified (docs/data-schema.md, "Data quality"). */
+    val approximate: Boolean = false,
 )
 
 @Serializable
@@ -232,6 +236,8 @@ internal class EncounterMethodTableDto(
     /** v2: the table's conditions (`time:night`, `swarm`); absent for the default table. */
     val conditions: List<String> = emptyList(),
     val species: List<EncounterSpeciesDto>,
+    val notes: String? = null,
+    val approximate: Boolean = false,
 )
 
 @Serializable
@@ -301,6 +307,7 @@ internal class ItemLocationDto(
     val price: Int? = null,
     val coins: Int? = null,
     @SerialName("chance_percent") val chancePercent: Double? = null,
+    val notes: String? = null,
 )
 
 @Serializable internal class TrainersFileDto(val trainers: List<TrainerDto>)
@@ -316,6 +323,7 @@ internal class TrainerDto(
     @SerialName("double_battle") val doubleBattle: Boolean = false,
     val items: List<String> = emptyList(),
     val party: List<TrainerMonDto>,
+    val notes: String? = null,
 )
 
 @Serializable
@@ -347,6 +355,7 @@ internal class BossDto(
     /** v2: a cap the game enforces (hacks, difficulty modes), instead of the party's highest level. */
     @SerialName("enforced_level_cap") val enforcedLevelCap: Int? = null,
     val nzsav: String? = null,
+    val notes: String? = null,
 )
 
 @Serializable

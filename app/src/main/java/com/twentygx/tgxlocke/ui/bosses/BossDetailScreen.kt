@@ -54,6 +54,7 @@ import com.twentygx.tgxlocke.ui.RunState
 import com.twentygx.tgxlocke.ui.RunViewModel
 import com.twentygx.tgxlocke.ui.calc.CalcStart
 import com.twentygx.tgxlocke.ui.calc.DamageCalcSheet
+import com.twentygx.tgxlocke.ui.components.DataNotes
 import com.twentygx.tgxlocke.ui.components.DexToken
 import com.twentygx.tgxlocke.ui.components.PillSegments
 import com.twentygx.tgxlocke.ui.components.ScreenHeader
@@ -108,6 +109,7 @@ fun BossDetailContent(s: RunState, boss: Boss, vm: RunViewModel, onBack: () -> U
                 }
             }
         }
+        if (boss.notes.isNotEmpty()) item { DataNotes(boss.notes, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
         val starterName = run.starter?.let(s.data::species)?.name
         if (boss.variants.size > 1 && starterName != null) {
             item {

@@ -236,6 +236,10 @@ internal object GameDataMapper {
         // Wild entries per area. A species' gate is its method's, plus the table's, plus
         // the area's own (Seafoam B3F needs Strength); the location's gate stays on the Location.
         val areaGates = f.locations.locations.flatMap { it.areas }.associate { it.id to it.requires }
+        val notesByArea = f.encounters.encounters
+            .filter { t -> t.requires.none { it in unreachable } }
+            .groupBy { it.area }
+            .mapValues { (_, tables) -> tables.mapNotNull { it.notes }.distinct() }
         val wildByArea = f.encounters.encounters
             .filter { t -> t.requires.none { it in unreachable } }
             .groupBy { it.area }
@@ -246,7 +250,7 @@ internal object GameDataMapper {
                         val gate = (m.requires + t.requires + areaGates[area].orEmpty()).distinct().map(::Requirement)
                         // A table variant other than the default is one more condition: its rates are a table of their own.
                         val conditions = m.conditions + listOfNotNull(t.variant.takeIf { it != "default" }?.let { "variant:$it" })
-                        m.species.map { WildEncounter(it.species, method, it.rate, it.minLevel, it.maxLevel, gate, conditions) }
+                        m.species.map { WildEncounter(it.species, method, it.rate, it.minLevel, it.maxLevel, gate, conditions, m.notes, m.approximate || t.approximate) }
                     }
                 }
             }
@@ -260,7 +264,7 @@ internal object GameDataMapper {
                 region = l.region,
                 areas = l.encounterAreas.map { id ->
                     val a = areasById[id]
-                    Area(id, a?.name ?: GameData.prettify(id), wildByArea[id].orEmpty(), a?.requires.orEmpty().map(::Requirement))
+                    Area(id, a?.name ?: GameData.prettify(id), wildByArea[id].orEmpty(), a?.requires.orEmpty().map(::Requirement), notesByArea[id].orEmpty())
                 },
                 requires = l.requires.map(::Requirement),
                 postgame = l.postgame,
@@ -312,6 +316,7 @@ internal object GameDataMapper {
         rematch = b.rematch,
         enforcedLevelCap = b.enforcedLevelCap,
         nzsav = b.nzsav,
+        notes = (listOfNotNull(b.notes) + b.variants.mapNotNull { trainers[it.trainer]?.notes }).distinct(),
     )
 
     /** A trainer without a location cannot be listed on a place, so it is skipped. */
@@ -329,6 +334,7 @@ internal object GameDataMapper {
         quantity = i.quantity,
         price = i.price ?: i.coins,
         chancePercent = i.chancePercent,
+        notes = i.notes,
     )
 
     private fun typeChart(t: TypesFileDto): Map<PokemonType, Map<PokemonType, Double>> =
