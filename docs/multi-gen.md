@@ -150,7 +150,7 @@ python3 -I tools/data/build_platinum.py     # offline; rewrites data/games/plati
 
 - TM08, TM61 and TM73 have no placement: they are sold for Battle Points, and the Battle Frontier's exchange stock isn't read.
 - Route 222 is gated on the Icicle Badge; the game's own blocker may come earlier.
-- The daily pools are spread evenly over the day's two slots, so their rates are rounded whole numbers.
+- The daily pools are spread evenly over the day's two slots, so their rates are rounded whole numbers; they are marked `approximate`.
 - The Underground isn't modelled.
 
 ## HeartGold and SoulSilver

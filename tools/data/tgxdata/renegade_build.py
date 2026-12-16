@@ -519,7 +519,11 @@ class Build:
                 share = sum(r for _, r in radar[0])
                 rest = apportion([r for _, r in land[0][0]], 100 - share)
                 sp = radar[0] + [[s, r] for (s, _), r in zip(land[0][0], rest) if r]
-                methods.append(mk("land", ["radar"], sp, radar[1], lv["land"]))
+                rm = mk("land", ["radar"], sp, radar[1], lv["land"])
+                rm["approximate"] = True
+                rm["notes"] = ("The docs list only the radar's own Pokémon and their 22% share; the rest is the morning table "
+                               "scaled to what is left, so those rates are approximate.")
+                methods.append(rm)
         for method in ("surf", "old_rod", "good_rod", "super_rod", "honey_tree"):
             tab = tables.get((method, None))
             if not tab:

@@ -76,20 +76,27 @@ fun ApproximateMark(modifier: Modifier = Modifier) {
             containerColor = c.surface,
             shape = LockeShapes.sheet,
         ) {
-            Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
-                Text("Approximate data", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "This table was not read straight from the game. It was worked out from the game's documentation or rules, so a rate or a level range may be a little off.",
-                    Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    "Use it as a guide. If the game shows something different, trust the game.",
-                    Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.inkMuted,
-                )
-            }
+            ApproximateSheetContent()
         }
+    }
+}
+
+/** What "Approximate" means, as the sheet shows it. */
+@Composable
+fun ApproximateSheetContent() {
+    val c = Locke.colors
+    Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
+            Text("Approximate data", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "This table was not read straight from the game. It was worked out from the game's documentation or rules, so a rate or a level range may be a little off.",
+                Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "Use it as a guide. If the game shows something different, trust the game.",
+                Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.inkMuted,
+            )
     }
 }
