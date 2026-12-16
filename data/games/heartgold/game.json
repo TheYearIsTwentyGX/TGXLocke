@@ -228,7 +228,7 @@
 {"type":"location","id":"sinjoh_ruins","order":1650}
 ],
 "files":{"species":"species.json","learnsets":"learnsets.json","tutors":"tutors.json","locations":"locations.json","encounters":"encounters.json","special_encounters":"special_encounters.json","items":"items.json","item_locations":"item_locations.json","trainers":"trainers.json","bosses":"bosses.json","sprites":"../../shared/heartgold_soulsilver/sprites/"},
-"counts":{"species":493,"locations":105,"encounter_tables":150,"special_encounters":56,"items":512,"item_locations":1096,"trainers":493,"bosses":60,"tutors":56},
+"counts":{"species":493,"locations":105,"encounter_tables":150,"special_encounters":55,"items":512,"item_locations":1096,"trainers":493,"bosses":60,"tutors":56},
 "notes":"One swarm a day, on one of 20 routes, once the National Pokédex is in hand (src/unk_02097F6C.c sSwarmMapLUT). Headbutt trees: each tree is a common or a rare tree for your Trainer ID. The default table is the common trees', 'Rare tree' the rare ones'. Some maps also have secret trees ('Secret tree'). The base Safari Zone tables only. Placing objects (Plains, Forest, Water…) in an area adds bonus Pokémon after days pass, and Baoba's area layout can be changed: neither is modelled. The Pokéwalker's routes give Pokémon outside the game (and only once a route is unlocked); they are not modelled as encounters.",
 "sources":[
 {"id":"pokeheartgold","url":"https://github.com/pret/pokeheartgold","commit":"cc6319b4efcdd98a80d9e13f38849f9e1150dacb","role":"authoritative for all numeric data, scripts, sprites"},

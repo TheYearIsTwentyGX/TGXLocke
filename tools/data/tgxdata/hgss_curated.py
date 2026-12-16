@@ -377,11 +377,9 @@ SPECIALS = [
     dict(id="suicune", type="static", name="Suicune", map="MAP_ROUTE_25", species="suicune", check="WildBattle SPECIES_SUICUNE, 40", legendary=True,
          requires=["flag:champion"], notes="Waits at Route 25 (Cerulean Cape) after the chase with Eusine: it flees from you in Johto first."),
     dict(id="snorlax", type="static", name="Snorlax", map="MAP_ROUTE_11", species="snorlax", check="WildBattle SPECIES_SNORLAX, 50",
-         requires=["flag:expn_card"], choice_group="snorlax",
-         notes="Asleep at Diglett's Cave's Route 11 entrance; the Poké Flute channel (EXPN Card) wakes it."),
-    dict(id="snorlax_route_12", type="static", name="Snorlax (Route 12)", map="MAP_ROUTE_12", species="snorlax", check="WildBattle SPECIES_SNORLAX, 50",
-         requires=["flag:expn_card"], choice_group="snorlax",
-         notes="The same Snorlax returns on Route 12 after a Hall of Fame entry if it was knocked out (scr_seq_0825_T10R0701.s)."),
+         requires=["flag:expn_card"],
+         notes="Asleep at Diglett's Cave's Route 11 entrance; the Poké Flute channel (EXPN Card) wakes it. If it is knocked out, "
+               "the same Snorlax comes back on Route 12 after a Hall of Fame entry (scr_seq_0825_T10R0701.s)."),
     dict(id="articuno", type="static", name="Articuno", map="MAP_SEAFOAM_ISLANDS_B4F", species="articuno", check="WildBattle SPECIES_ARTICUNO, 50",
          legendary=True, requires=[FM("strength")], notes="Deep in the Seafoam Islands."),
     dict(id="zapdos", type="static", name="Zapdos", map="MAP_ROUTE_10", species="zapdos", check="WildBattle SPECIES_ZAPDOS, 50",
@@ -422,6 +420,7 @@ SPECIALS = [
 ]
 # Script battles and gifts that are not run-relevant specials: (map, species, why).
 IGNORED_SCRIPT_MONS = [
+    ("MAP_ROUTE_12", "snorlax", "the Route 11 Snorlax again, after a knockout"),
     ("MAP_BURNED_TOWER_B1F", "suicune", "the beasts flee during the cutscene; Suicune is caught on Route 25"),
     ("MAP_SINJOH_RUINS_MYSTRI_STAGE", "palkia", "part of arceus_gift"), ("MAP_SINJOH_RUINS_MYSTRI_STAGE", "giratina", "part of arceus_gift"),
     ("MAP_VIOLET_POKECENTER_1F", "wooper", "part of primo_eggs"), ("MAP_VIOLET_POKECENTER_1F", "slugma", "part of primo_eggs"),
